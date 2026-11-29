@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10b5-1 Plans Dataset</title>
+  <meta name="description" content="Open research dataset of Rule 10b5-1 trading plan disclosures and insider trades, built from SEC EDGAR.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="#/">10b5-1 Plans Dataset</a>
+      <nav>
+        <a href="#/">Browse</a>
+        <a href="#/download">Download &amp; cite</a>
+        <a id="nav-methodology" href="https://github.com/Selbl/10b5_1_data/blob/main/docs/methodology.md">Methodology</a>
+        <a id="nav-repo" href="https://github.com/Selbl/10b5_1_data">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <p>Rule 10b5-1 plan adoptions, modifications and terminations disclosed by U.S. public companies
+        under Item 408 of Regulation S-K, linked to Form 4 insider trades. Built entirely from public
+        SEC EDGAR filings. Every row links to its source filing.</p>
+      <p class="release-line" id="release-line">Loading release…</p>
+    </section>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+
+    <section id="view-browse" class="view" hidden>
+      <form id="filters" class="filters" autocomplete="off">
+        <label class="grow">Search
+          <input id="f-q" type="search" placeholder="Company, ticker, CIK or insider name">
+        </label>
+        <label>Action
+          <select id="f-action">
+            <option value="">Any</option>
+            <option value="adopt">Adopted</option>
+            <option value="terminate">Terminated</option>
+            <option value="modify">Modified</option>
+          </select>
+        </label>
+        <label>Type
+          <select id="f-type">
+            <option value="">Any</option>
+            <option value="rule10b5_1">Rule 10b5-1</option>
+            <option value="non_rule10b5_1">Non-Rule 10b5-1</option>
+          </select>
+        </label>
+        <label>Filed from
+          <input id="f-from" type="date">
+        </label>
+        <label>to
+          <input id="f-to" type="date">
+        </label>
+        <fieldset class="checks">
+          <label><input id="f-nollm" type="checkbox"> Structured data only (hide LLM-extracted)</label>
+          <label><input id="f-review" type="checkbox"> Only rows flagged for review</label>
+        </fieldset>
+      </form>
+      <div id="summary" class="summary"></div>
+      <div class="table-wrap">
+        <table id="plans-table" class="data">
+          <thead>
+            <tr>
+              <th>Filed</th><th>Company</th><th>Insider</th><th>Action</th><th>Plan date</th>
+              <th>Ends</th><th class="num">Shares</th><th>Source</th><th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <button id="prev" type="button">Previous</button>
+        <span id="page-info"></span>
+        <button id="next" type="button">Next</button>
+      </div>
+    </section>
+
+    <section id="view-entity" class="view" hidden>
+      <p><a href="#/">&larr; All plans</a></p>
+      <h1 id="entity-title"></h1>
+      <p id="entity-sub" class="muted"></p>
+      <h2>Plan disclosures</h2>
+      <div class="table-wrap">
+        <table id="entity-plans" class="data">
+          <thead>
+            <tr><th>Filed</th><th>Insider</th><th>Action</th><th>Plan date</th><th>Ends</th>
+              <th class="num">Shares</th><th class="num">Linked trades</th><th>Source</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <h2>Form 4 trades under plans</h2>
+      <p class="muted">Trades linked to a plan by a Form 4 footnote or by the Rule 10b5-1 checkbox and the plan's dates. Links are inferred; see the methodology.</p>
+      <div class="table-wrap">
+        <table id="entity-trades" class="data">
+          <thead>
+            <tr><th>Date</th><th>Insider</th><th>Code</th><th class="num">Shares</th><th class="num">Price</th>
+              <th>Link</th><th>Source</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-download" class="view" hidden>
+      <h1>Download and cite</h1>
+      <p>Each monthly release is frozen and archived on Zenodo with its own DOI. Parquet keeps column types
+        and is the recommended format; gzipped CSV opens in Stata, R and Excel.</p>
+      <div id="downloads"></div>
+      <h2>Cite this release</h2>
+      <pre id="citation" class="citation"></pre>
+      <button id="copy-citation" type="button">Copy citation</button>
+      <h2>Load it</h2>
+      <pre class="code"><code id="snippet"></code></pre>
+      <h2>License</h2>
+      <p>Data: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Code: MIT.
+        Not produced or endorsed by the SEC. Values extracted by language models can be wrong; check
+        <code>source_url</code> for rows with <code>is_llm_extracted</code> or <code>needs_review</code>.</p>
+      <h2>Found an error?</h2>
+      <p>Use the <em>Report</em> link on any row, or open a
+        <a id="correction-link" href="https://github.com/Selbl/10b5_1_data/issues/new?template=correction.yml">data correction issue</a>.
+        Accepted corrections apply to every later release.</p>
+    </section>
+  </main>
+
+  <footer class="wrap site-footer">
+    <span>Source: SEC EDGAR public filings.</span>
+    <span id="footer-release"></span>
+  </footer>
+
+  <noscript><p class="wrap">The browser needs JavaScript to query the data. You can still download the files from the
+    <a href="https://github.com/Selbl/10b5_1_data/releases">GitHub releases</a>.</p></noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

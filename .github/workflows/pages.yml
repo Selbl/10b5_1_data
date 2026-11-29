@@ -1,0 +1,58 @@
+# Deploys the browse site to GitHub Pages with the data of the latest GitHub release.
+# Runs when a release is published, when site/ changes on main, or by hand.
+# One-time setup: Settings > Pages > Source: GitHub Actions.
+name: Pages
+
+on:
+  release:
+    types: [published]
+  push:
+    branches: [main]
+    paths: ["site/**", "src/tenb51/release/site.py", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Download the latest release's data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view --json tagName -q .tagName 2>/dev/null || true)
+          if [ -z "$tag" ]; then
+            echo "No release yet; deploying the site without data."
+            exit 0
+          fi
+          mkdir -p "release/$tag"
+          gh release download "$tag" --dir "release/$tag"
+          # The release body carries a line "Zenodo DOI: 10.5281/zenodo.NNN" (see docs/releasing.md).
+          doi=$(gh release view "$tag" --json body -q .body | sed -n 's/^Zenodo DOI: *//p' | head -1 | tr -d '\r')
+          10b5 release site "release/$tag" --site site --repo-url "${{ github.server_url }}/${{ github.repository }}" ${doi:+--doi "$doi"}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,16 @@
+{
+  "title": "Rule 10b5-1 Plan Disclosures and Insider Trades (EDGAR)",
+  "upload_type": "dataset",
+  "description": "<p>An open, versioned research dataset of Rule 10b5-1 trading plan adoptions, modifications and terminations disclosed under Item 408(a) of Regulation S-K (10-K Item 9B, 10-Q Part II Item 5), linked to Form 4 insider trades. Built entirely from public SEC EDGAR filings. Every row links to its source filing and records how it was extracted (XBRL tags, Form 4 XML, or a language model, with model and prompt version). Files: Parquet and gzipped CSV per table, a Frictionless datapackage.json, a data dictionary and release notes. Methodology: https://github.com/Selbl/10b5_1_data/blob/main/docs/methodology.md</p>",
+  "creators": [
+    {"name": "TODO, TODO", "affiliation": "Stanford Graduate School of Business"}
+  ],
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "keywords": ["Rule 10b5-1", "insider trading", "trading plans", "SEC EDGAR", "Item 408", "Form 4"],
+  "related_identifiers": [
+    {"identifier": "https://github.com/Selbl/10b5_1_data", "relation": "isSupplementedBy", "scheme": "url", "resource_type": "software"},
+    {"identifier": "https://purl.stanford.edu/bw831jc1565", "relation": "isDerivedFrom", "scheme": "url", "resource_type": "publication-thesis"}
+  ],
+  "language": "eng"
+}

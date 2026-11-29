@@ -1,0 +1,243 @@
+"""Release schema: the published tables, their columns, types and descriptions.
+
+This module is the single source of truth for the data dictionary, the
+Frictionless ``datapackage.json`` and the column order of every released file.
+
+The public schema is deliberately separate from the pipeline's warehouse
+models in ``tenb51.schema``: researchers cite and script against these column
+names, so they only change with a ``RELEASE_SCHEMA_VERSION`` bump (minor for
+additions, major for renames or removals). ``reconcile.py`` maps warehouse
+columns onto these.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+RELEASE_SCHEMA_VERSION = "1.0.0"
+
+EDGAR_ARCHIVE = "https://www.sec.gov/Archives/edgar/data"
+
+# Values allowed in ``extraction_method``; the same as tenb51.schema.ExtractionMethod.
+EXTRACTION_METHODS = ("xbrl", "form4_xml", "llm", "manual")
+
+
+@dataclass(frozen=True)
+class Column:
+    name: str
+    type: str  # one of: string, integer, number, boolean, date
+    description: str
+    required: bool = False
+    enum: tuple[str, ...] | None = None
+
+
+@dataclass(frozen=True)
+class Table:
+    name: str
+    description: str
+    primary_key: tuple[str, ...]
+    columns: tuple[Column, ...]
+    foreign_keys: tuple[tuple[str, str, str], ...] = field(default=())  # (column, table, column)
+
+    @property
+    def column_names(self) -> list[str]:
+        return [c.name for c in self.columns]
+
+    def column(self, name: str) -> Column:
+        for c in self.columns:
+            if c.name == name:
+                return c
+        raise KeyError(name)
+
+
+# Provenance columns shared by every row-level table that can come from an
+# extractor. Defined once so all tables describe them identically.
+def _provenance(source_desc: str) -> tuple[Column, ...]:
+    return (
+        Column("source_url", "string", f"Link to the source filing on EDGAR ({source_desc}). Every row has one.", required=True),
+        Column(
+            "extraction_method",
+            "string",
+            "How the row was produced: xbrl (Item 408 Inline XBRL tags), form4_xml (Form 4 XML or the SEC "
+            "Insider Transactions data sets), llm (read from filing text by a language model), manual (added "
+            "or fixed by a reviewed correction).",
+            required=True,
+            enum=EXTRACTION_METHODS,
+        ),
+        Column(
+            "is_llm_extracted",
+            "boolean",
+            "True when the row itself was found by a language model (extraction_method = llm). Filter it out "
+            "to keep only rows backed by structured SEC data.",
+            required=True,
+        ),
+        Column(
+            "llm_filled_fields",
+            "string",
+            "Semicolon-separated columns of a structured-data row whose values were filled from the LLM reading "
+            "because the structured source does not carry them (for example direction). Empty when none.",
+        ),
+        Column("passage_sha256", "string", "SHA-256 of the filing passage the values were read from, for reproducibility."),
+        Column("llm_provider", "string", "Extractor backend (for example ollama, mlx, anthropic). Empty when no LLM was used."),
+        Column("llm_model", "string", "Model identifier used for extraction. Empty when no LLM was used."),
+        Column("llm_quantization", "string", "Model quantization for local models (for example 8bit)."),
+        Column("llm_prompt_version", "string", "Version of the extraction prompt."),
+        Column("confidence", "number", "Confidence between 0 and 1. 1.0 for structured-data rows."),
+        Column(
+            "needs_review",
+            "boolean",
+            "True when the row failed a check: XBRL and LLM disagree, one source found the event and the other "
+            "did not, or a validation rule failed. Flagged rows are released, not dropped.",
+            required=True,
+        ),
+        Column("corrected", "boolean", "True when at least one value was changed by a reviewed user correction.", required=True),
+        Column("correction_ids", "string", "Semicolon-separated IDs of corrections applied to this row (see corrections_applied.csv)."),
+    )
+
+
+FILINGS = Table(
+    name="filings",
+    description="One row per 10-K, 10-Q or amendment screened for Item 408 trading-arrangement disclosures.",
+    primary_key=("accession",),
+    columns=(
+        Column("accession", "string", "EDGAR accession number, dashed form (0001234567-24-000123).", required=True),
+        Column("issuer_cik", "integer", "Issuer CIK.", required=True),
+        Column("issuer_name", "string", "Issuer name as filed."),
+        Column("ticker", "string", "Ticker where known, from SEC company tickers. For merging only; may be stale."),
+        Column("form", "string", "Form type (10-K, 10-Q, 10-K/A, 10-Q/A).", required=True),
+        Column("filing_date", "date", "Date filed with the SEC.", required=True),
+        Column("period_of_report", "date", "Fiscal period end the filing covers."),
+        Column("is_amendment", "boolean", "True for 10-K/A and 10-Q/A."),
+        Column("is_inline_xbrl", "boolean", "True when the filing is Inline XBRL."),
+        Column("has_ecd_xbrl", "boolean", "True when the filing carries ECD Item 408 trading-arrangement tags."),
+        Column("has_item408_passage", "boolean", "True when an Item 408 passage was found in the text."),
+        Column("n_plan_events", "integer", "Plan events released from this filing (0 when it reports none)."),
+        Column("superseded_by", "string", "Accession of a later amendment whose Item 408 disclosure replaces this one."),
+        Column("source_url", "string", "Link to the filing index on EDGAR.", required=True),
+    ),
+)
+
+PLANS = Table(
+    name="plans",
+    description=(
+        "One row per disclosed adoption, modification or termination of a Rule 10b5-1 plan or non-Rule "
+        "10b5-1 trading arrangement, from Item 408(a) of Regulation S-K (10-K Item 9B, 10-Q Part II Item 5)."
+    ),
+    primary_key=("plan_event_id",),
+    foreign_keys=(("filing_accession", "filings", "accession"), ("insider_id", "insiders", "insider_id")),
+    columns=(
+        Column("plan_event_id", "string", "Stable ID for this disclosure event: filing accession, a colon and a sequence number.", required=True),
+        Column("plan_id", "string", "ID of the plan. An adoption and its later termination share a plan_id when they can be matched.", required=True),
+        Column("issuer_cik", "integer", "Issuer CIK.", required=True),
+        Column("issuer_name", "string", "Issuer name as filed."),
+        Column("ticker", "string", "Ticker where known. For merging only."),
+        Column("insider_id", "string", "Insider ID (see insiders): cik:<owner CIK> when matched to Form 4 filings, otherwise name:<issuer CIK>:<normalised name>.", required=True),
+        Column("insider_cik", "integer", "Reporting-owner CIK when the name was matched to Form 4 filings."),
+        Column("insider_name", "string", "Insider name as disclosed.", required=True),
+        Column("insider_title", "string", "Title or role as disclosed (for example Chief Financial Officer, Director)."),
+        Column("action", "string", "Disclosed action.", required=True, enum=("adopt", "terminate", "modify")),
+        Column(
+            "arrangement_type",
+            "string",
+            "rule10b5_1 for a Rule 10b5-1(c) plan, non_rule10b5_1 for a non-Rule 10b5-1 trading arrangement.",
+            required=True,
+            enum=("rule10b5_1", "non_rule10b5_1", "unknown"),
+        ),
+        Column("action_date", "date", "Date of adoption, modification or termination as disclosed."),
+        Column("adoption_date", "date", "Adoption date of the plan: equal to action_date for adoptions, taken from the matched adoption for terminations."),
+        Column("plan_end_date", "date", "Scheduled expiry of the plan, if disclosed."),
+        Column("duration_text", "string", "Duration as written (for example 'until all shares are sold')."),
+        Column("direction", "string", "Whether the plan covers sales, purchases or both.", enum=("sale", "purchase", "both", "unknown")),
+        Column("aggregate_shares", "number", "Aggregate number of securities the plan covers, if disclosed as a number."),
+        Column("filing_accession", "string", "Accession of the 10-K or 10-Q that disclosed the event.", required=True),
+        Column("filing_form", "string", "Form type of the disclosing filing."),
+        Column("filing_date", "date", "Filing date of the disclosing filing.", required=True),
+        Column("period_of_report", "date", "Fiscal period end of the disclosing filing."),
+        Column("xbrl_llm_agree", "boolean", "For events read from both XBRL tags and text: True when they match on dates and share counts. Empty when only one source exists."),
+        Column("n_trades_linked", "integer", "Trades linked to this plan in plan_trade_links (on adoption rows)."),
+        *_provenance("the 10-K or 10-Q that disclosed the event"),
+    ),
+)
+
+TRADES = Table(
+    name="trades",
+    description="Form 4 transactions by insiders of issuers that appear in the plans table.",
+    primary_key=("trade_id",),
+    foreign_keys=(("insider_id", "insiders", "insider_id"),),
+    columns=(
+        Column("trade_id", "string", "Stable ID: Form 4 accession, a colon and the row key within the filing.", required=True),
+        Column("accession", "string", "Form 4 accession number.", required=True),
+        Column("form", "string", "4 or 4/A."),
+        Column("issuer_cik", "integer", "Issuer CIK.", required=True),
+        Column("ticker", "string", "Issuer trading symbol as reported on the Form 4."),
+        Column("insider_id", "string", "Insider ID (see insiders).", required=True),
+        Column("insider_cik", "integer", "Reporting-owner CIK."),
+        Column("insider_name", "string", "Reporting-owner name as filed."),
+        Column("is_director", "boolean", "Reporting owner is a director."),
+        Column("is_officer", "boolean", "Reporting owner is an officer."),
+        Column("is_ten_percent_owner", "boolean", "Reporting owner holds 10% or more."),
+        Column("officer_title", "string", "Officer title as reported."),
+        Column("filing_date", "date", "Form 4 filing date."),
+        Column("transaction_date", "date", "Transaction date."),
+        Column("security_title", "string", "Security title."),
+        Column("is_derivative", "boolean", "True for Table II (derivative) rows."),
+        Column("transaction_code", "string", "SEC transaction code (S, P, M, F, G and so on)."),
+        Column("shares", "number", "Number of securities in the transaction."),
+        Column("price", "number", "Price per security, if reported."),
+        Column("acquired_disposed", "string", "A (acquired) or D (disposed).", enum=("A", "D")),
+        Column("shares_owned_after", "number", "Securities owned following the transaction."),
+        Column("direct_indirect", "string", "D (direct) or I (indirect) ownership.", enum=("D", "I")),
+        Column("rule_10b5_1_checkbox", "boolean", "The Form 4 Rule 10b5-1 checkbox (AFF10B5ONE), on Forms 4 filed from April 2023."),
+        Column("footnote_mentions_plan", "boolean", "True when a footnote on this row refers to a 10b5-1 plan."),
+        Column("footnote_plan_adoption_date", "date", "Plan adoption date stated in a footnote, if any."),
+        *_provenance("the Form 4"),
+    ),
+)
+
+PLAN_TRADE_LINKS = Table(
+    name="plan_trade_links",
+    description="Links between plans and the Form 4 trades executed under them. Links are inferred; see link_method.",
+    primary_key=("plan_id", "trade_id"),
+    foreign_keys=(("trade_id", "trades", "trade_id"),),
+    columns=(
+        Column("plan_id", "string", "Plan (see plans.plan_id).", required=True),
+        Column("trade_id", "string", "Linked trade.", required=True),
+        Column(
+            "link_method",
+            "string",
+            "footnote_date: a Form 4 footnote gives this plan's adoption date. checkbox_window: the Rule 10b5-1 "
+            "checkbox is ticked and the trade falls between adoption and termination or expiry. manual: added "
+            "by a correction.",
+            required=True,
+            enum=("footnote_date", "checkbox_window", "manual"),
+        ),
+        Column("link_confidence", "number", "Between 0 and 1. Lower when several plans of the same insider overlap the trade date."),
+    ),
+)
+
+INSIDERS = Table(
+    name="insiders",
+    description="One row per insider appearing in plans or trades.",
+    primary_key=("insider_id",),
+    columns=(
+        Column("insider_id", "string", "cik:<owner CIK> when known, otherwise name:<issuer CIK>:<normalised name>.", required=True),
+        Column("insider_cik", "integer", "Reporting-owner CIK, when known."),
+        Column("insider_name", "string", "Name as most recently reported.", required=True),
+        Column("normalized_name", "string", "Lower-case name without titles or punctuation, used for matching."),
+        Column("issuer_ciks", "string", "Semicolon-separated CIKs of issuers this insider appears with."),
+        Column("latest_title", "string", "Most recent title disclosed in a plan event."),
+        Column("n_plan_events", "integer", "Plan events for this insider in the release."),
+        Column("n_trades", "integer", "Form 4 trades for this insider in the release."),
+    ),
+)
+
+TABLES: dict[str, Table] = {t.name: t for t in (FILINGS, PLANS, TRADES, PLAN_TRADE_LINKS, INSIDERS)}
+
+# Types used when casting into DuckDB.
+DUCKDB_TYPES = {
+    "string": "VARCHAR",
+    "integer": "BIGINT",
+    "number": "DOUBLE",
+    "boolean": "BOOLEAN",
+    "date": "DATE",
+}

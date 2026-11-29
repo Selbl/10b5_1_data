@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Methodology
+    url: https://github.com/Selbl/10b5_1_data/blob/main/docs/methodology.md
+    about: How the data are built, before reporting a suspected error.

@@ -1,0 +1,73 @@
+name: Data correction
+description: Report a wrong, missing or spurious row in a dataset release.
+title: "[Correction] "
+labels: ["correction"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve the data. Every row links to its source filing (`source_url`);
+        please check the value against that filing. Accepted corrections go into
+        `data/corrections/corrections.csv` and are applied to every later release,
+        so they survive re-extraction. See docs/corrections.md for how they are reviewed.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of problem is it?
+      options:
+        - A value is wrong
+        - A plan or trade is missing
+        - A row should not be in the data (not a 10b5-1 plan, duplicate, wrong company)
+        - A trade is linked to the wrong plan
+    validations:
+      required: true
+  - type: input
+    id: release
+    attributes:
+      label: Release version
+      placeholder: v2026.12
+    validations:
+      required: true
+  - type: dropdown
+    id: table
+    attributes:
+      label: Table
+      options: [plans, trades, plan_trade_links, filings, insiders]
+    validations:
+      required: true
+  - type: input
+    id: key
+    attributes:
+      label: Row ID
+      description: plan_event_id for plans, trade_id for trades, accession for filings. Leave empty for a missing row.
+      placeholder: 0001234567-24-000123:01
+  - type: input
+    id: field
+    attributes:
+      label: Column
+      description: The column with the wrong value, for example action_date. Leave empty for a missing or spurious row.
+  - type: input
+    id: old_value
+    attributes:
+      label: Value in the release
+  - type: input
+    id: new_value
+    attributes:
+      label: Correct value
+  - type: input
+    id: evidence_url
+    attributes:
+      label: Link to the filing that shows the correct value
+      placeholder: https://www.sec.gov/Archives/edgar/data/...
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Quote the sentence from the filing if you can. For a missing plan, give the insider, action, date and filing.
+  - type: input
+    id: credit
+    attributes:
+      label: How should we credit you? (optional)
+      description: Name or GitHub handle for the reported_by column. Leave empty to stay anonymous.

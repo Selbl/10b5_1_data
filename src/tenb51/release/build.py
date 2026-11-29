@@ -1,0 +1,447 @@
+"""Build a frozen, versioned dataset release from the pipeline database.
+
+Input: the pipeline warehouse (``data/warehouse.duckdb``), with one table per
+``tenb51.schema.ALL_MODELS`` key. ``reconcile.py`` turns its rows into the
+public tables of ``public_schema``; this module fills derived columns
+(``source_url`` when absent, ``is_llm_extracted``), applies user corrections,
+validates, and writes the files.
+
+Output, under ``<out>/<version>/``::
+
+    plans.parquet  plans.csv.gz   ... one pair per table
+    datapackage.json              Frictionless descriptor with the schema
+    DATA_DICTIONARY.md            human-readable column reference
+    RELEASE_NOTES.md              counts, LLM share, review flags, corrections
+    manifest.json                 version, schema version, sha256 and row counts
+    corrections_applied.csv       the accepted corrections used in this build
+    LICENSE-DATA.md, CITATION.cff copied from the repository
+"""
+
+from __future__ import annotations
+
+import csv
+import datetime as dt
+import gzip
+import hashlib
+import json
+import re
+import shutil
+from dataclasses import dataclass
+from pathlib import Path
+
+import duckdb
+
+from . import corrections as corr
+from .dictionary import render_data_dictionary
+from .public_schema import EDGAR_ARCHIVE, RELEASE_SCHEMA_VERSION, TABLES, Table
+from .reconcile import ReconcileStats, build_dependents, reconcile
+
+VERSION_RE = re.compile(r"^v(\d{4})\.(0[1-9]|1[0-2])(?:\.(\d+))?$")
+DATASET_NAME = "10b5-1-plans"
+DATASET_TITLE = "Rule 10b5-1 Plan Disclosures and Insider Trades (EDGAR)"
+LICENSE = {"name": "CC-BY-4.0", "path": "https://creativecommons.org/licenses/by/4.0/", "title": "Creative Commons Attribution 4.0"}
+
+
+class ReleaseError(RuntimeError):
+    pass
+
+
+@dataclass
+class ReleaseResult:
+    version: str
+    out_dir: Path
+    row_counts: dict[str, int]
+    problems: list[str]
+
+
+def default_version(today: dt.date | None = None) -> str:
+    today = today or dt.date.today()
+    return f"v{today:%Y.%m}"
+
+
+def check_version(version: str) -> None:
+    if not VERSION_RE.match(version):
+        raise ReleaseError(f"release version must look like vYYYY.MM or vYYYY.MM.N, got {version!r}")
+
+
+# ---------------------------------------------------------------- staging
+
+def _edgar_url_sql(accession_col: str, cik_col: str) -> str:
+    """EDGAR filing index URL from an accession and a CIK, in SQL."""
+    return (
+        f"'{EDGAR_ARCHIVE}/' || CAST(CAST({cik_col} AS BIGINT) AS VARCHAR) || '/' "
+        f"|| replace({accession_col}, '-', '') || '/' || {accession_col} || '-index.htm'"
+    )
+
+
+_URL_SOURCES = {
+    "filings": ("accession", "issuer_cik"),
+    "plans": ("filing_accession", "issuer_cik"),
+    "trades": ("accession", "issuer_cik"),
+}
+
+
+CORE = {"filings", "plans", "trades"}
+
+
+def stage_tables(con: duckdb.DuckDBPyConnection, corrections_dir: Path) -> tuple[ReconcileStats, corr.CorrectionReport]:
+    """Create the release tables in ``main`` from the warehouse attached as ``wh``.
+
+    Order matters: corrections to plans and trades apply before links and
+    insiders are derived, so a deleted or added plan is reflected everywhere.
+    """
+    stats = reconcile(con)
+    for name in CORE:
+        _derive(con, TABLES[name])
+    report = corr.apply_corrections(con, corrections_dir, CORE)
+    build_dependents(con, after_links=lambda: corr.apply_corrections(
+        con, corrections_dir, {"plan_trade_links"}, report))
+    corr.apply_corrections(con, corrections_dir, {"insiders"}, report)
+    return stats, report
+
+
+def _derive(con: duckdb.DuckDBPyConnection, table: Table) -> None:
+    cols = set(table.column_names)
+    name = table.name
+    if "source_url" in cols and name in _URL_SOURCES:
+        acc, cik = _URL_SOURCES[name]
+        con.execute(
+            f'UPDATE "{name}" SET source_url = {_edgar_url_sql(acc, cik)} '
+            f"WHERE (source_url IS NULL OR source_url = '') AND {acc} IS NOT NULL AND {cik} IS NOT NULL"
+        )
+    if "is_llm_extracted" in cols:
+        con.execute(f'''UPDATE "{name}" SET is_llm_extracted = (coalesce(extraction_method, '') = 'llm')''')
+    if "needs_review" in cols:
+        con.execute(f'UPDATE "{name}" SET needs_review = coalesce(needs_review, FALSE)')
+        if "xbrl_llm_agree" in cols:
+            con.execute(f'UPDATE "{name}" SET needs_review = TRUE WHERE xbrl_llm_agree = FALSE')
+    if "confidence" in cols:
+        con.execute(
+            f"UPDATE \"{name}\" SET confidence = 1.0 WHERE confidence IS NULL "
+            f"AND extraction_method IN ('xbrl', 'form4_xml', 'manual')"
+        )
+    if "corrected" in cols:
+        con.execute(f'UPDATE "{name}" SET corrected = coalesce(corrected, FALSE)')
+
+
+# ---------------------------------------------------------------- checks
+
+def validate(con: duckdb.DuckDBPyConnection) -> list[str]:
+    """Return a list of blocking errors. An empty list means the release can ship."""
+    errors: list[str] = []
+    for name, table in TABLES.items():
+        n = con.execute(f'SELECT count(*) FROM "{name}"').fetchone()[0]
+        if n == 0:
+            continue
+        pk = ", ".join(f'"{c}"' for c in table.primary_key)
+        dup = con.execute(
+            f'SELECT count(*) FROM (SELECT {pk} FROM "{name}" GROUP BY {pk} HAVING count(*) > 1)'
+        ).fetchone()[0]
+        if dup:
+            errors.append(f"{name}: {dup} duplicate primary key value(s) on ({pk})")
+        for c in table.columns:
+            if c.required:
+                nulls = con.execute(f'SELECT count(*) FROM "{name}" WHERE "{c.name}" IS NULL').fetchone()[0]
+                if nulls:
+                    errors.append(f"{name}.{c.name}: {nulls} empty value(s) in a required column")
+            if c.enum:
+                allowed = ", ".join("'" + v + "'" for v in c.enum)
+                bad = con.execute(
+                    f'SELECT count(*) FROM "{name}" WHERE "{c.name}" IS NOT NULL AND "{c.name}" NOT IN ({allowed})'
+                ).fetchone()[0]
+                if bad:
+                    errors.append(f"{name}.{c.name}: {bad} value(s) outside {list(c.enum)}")
+        if "source_url" in table.column_names:
+            bad = con.execute(
+                f"SELECT count(*) FROM \"{name}\" WHERE source_url NOT LIKE 'https://www.sec.gov/%'"
+            ).fetchone()[0]
+            if bad:
+                errors.append(f"{name}.source_url: {bad} link(s) not on www.sec.gov")
+        if "is_llm_extracted" in table.column_names:
+            bad = con.execute(
+                f"SELECT count(*) FROM \"{name}\" WHERE is_llm_extracted AND "
+                f"(llm_model IS NULL OR llm_model = '' OR llm_prompt_version IS NULL OR llm_prompt_version = '')"
+            ).fetchone()[0]
+            if bad:
+                errors.append(f"{name}: {bad} LLM-extracted row(s) without llm_model or llm_prompt_version")
+        for col, ref_table, ref_col in table.foreign_keys:
+            if con.execute(f'SELECT count(*) FROM "{ref_table}"').fetchone()[0] == 0:
+                continue
+            orphans = con.execute(
+                f'SELECT count(*) FROM "{name}" a WHERE a."{col}" IS NOT NULL AND NOT EXISTS '
+                f'(SELECT 1 FROM "{ref_table}" b WHERE b."{ref_col}" = a."{col}")'
+            ).fetchone()[0]
+            if orphans:
+                errors.append(f"{name}.{col}: {orphans} value(s) with no match in {ref_table}.{ref_col}")
+    if con.execute("SELECT count(*) FROM plans").fetchone()[0]:
+        bad = con.execute(
+            "SELECT count(*) FROM plans WHERE action_date IS NOT NULL AND plan_end_date IS NOT NULL "
+            "AND plan_end_date < action_date AND action = 'adopted'"
+        ).fetchone()[0]
+        if bad:
+            errors.append(f"plans: {bad} adoption(s) whose plan_end_date is before action_date")
+    return errors
+
+
+# ---------------------------------------------------------------- writing
+
+def _sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _order_by(table: Table) -> str:
+    return ", ".join(f'"{c}"' for c in table.primary_key)
+
+
+def write_tables(con: duckdb.DuckDBPyConnection, out: Path) -> dict[str, dict]:
+    files: dict[str, dict] = {}
+    for name, table in TABLES.items():
+        pq = out / f"{name}.parquet"
+        csv_plain = out / f"{name}.csv"
+        order = _order_by(table)
+        con.execute(
+            f"COPY (SELECT * FROM \"{name}\" ORDER BY {order}) TO '{pq.as_posix()}' "
+            f"(FORMAT PARQUET, COMPRESSION ZSTD, ROW_GROUP_SIZE 100000)"
+        )
+        con.execute(
+            f"COPY (SELECT * FROM \"{name}\" ORDER BY {order}) TO '{csv_plain.as_posix()}' "
+            f"(HEADER, DELIMITER ',', DATEFORMAT '%Y-%m-%d')"
+        )
+        # Gzip ourselves with mtime=0 so identical data gives identical bytes.
+        gz = out / f"{name}.csv.gz"
+        with csv_plain.open("rb") as src, gz.open("wb") as raw:
+            with gzip.GzipFile(filename=f"{name}.csv", mode="wb", fileobj=raw, mtime=0) as dst:
+                shutil.copyfileobj(src, dst)
+        csv_plain.unlink()
+        rows = con.execute(f'SELECT count(*) FROM "{name}"').fetchone()[0]
+        files[name] = {
+            "rows": rows,
+            "parquet": {"path": pq.name, "bytes": pq.stat().st_size, "sha256": _sha256(pq)},
+            "csv_gz": {"path": gz.name, "bytes": gz.stat().st_size, "sha256": _sha256(gz)},
+        }
+    return files
+
+
+def datapackage(version: str, files: dict[str, dict], released: str) -> dict:
+    resources = []
+    for name, table in TABLES.items():
+        fields = []
+        for c in table.columns:
+            f = {"name": c.name, "type": c.type, "description": c.description}
+            constraints = {}
+            if c.required:
+                constraints["required"] = True
+            if c.enum:
+                constraints["enum"] = list(c.enum)
+            if constraints:
+                f["constraints"] = constraints
+            fields.append(f)
+        schema: dict = {"fields": fields, "primaryKey": list(table.primary_key)}
+        if table.foreign_keys:
+            schema["foreignKeys"] = [
+                {"fields": col, "reference": {"resource": ref, "fields": ref_col}}
+                for col, ref, ref_col in table.foreign_keys
+            ]
+        resources.append({
+            "name": name,
+            "path": files[name]["csv_gz"]["path"],
+            "format": "csv",
+            "compression": "gz",
+            "mediatype": "text/csv",
+            "encoding": "utf-8",
+            "description": table.description,
+            "hash": f"sha256:{files[name]['csv_gz']['sha256']}",
+            "bytes": files[name]["csv_gz"]["bytes"],
+            "schema": schema,
+            "x_parquet": files[name]["parquet"],
+            "x_rows": files[name]["rows"],
+        })
+    return {
+        "profile": "data-package",
+        "name": DATASET_NAME,
+        "title": DATASET_TITLE,
+        "version": version.lstrip("v"),
+        "x_schema_version": RELEASE_SCHEMA_VERSION,
+        "created": released,
+        "licenses": [LICENSE],
+        "sources": [{"title": "SEC EDGAR", "path": "https://www.sec.gov/edgar"}],
+        "resources": resources,
+    }
+
+
+def release_stats(con: duckdb.DuckDBPyConnection) -> dict:
+    s: dict = {}
+    for name in ("plans", "trades"):
+        row = con.execute(
+            f"SELECT count(*), count(*) FILTER (WHERE is_llm_extracted), "
+            f"count(*) FILTER (WHERE needs_review), count(*) FILTER (WHERE corrected) FROM \"{name}\""
+        ).fetchone()
+        s[name] = dict(zip(("rows", "llm_rows", "needs_review", "corrected"), row, strict=True))
+    s["plans_by_year"] = con.execute(
+        "SELECT year(filing_date) y, count(*) FROM plans GROUP BY y ORDER BY y"
+    ).fetchall()
+    s["plans_by_method"] = con.execute(
+        "SELECT extraction_method, count(*) FROM plans GROUP BY 1 ORDER BY 2 DESC"
+    ).fetchall()
+    s["llm_models"] = con.execute(
+        "SELECT llm_provider, llm_model, llm_prompt_version, count(*) FROM plans "
+        "WHERE is_llm_extracted GROUP BY ALL ORDER BY 4 DESC"
+    ).fetchall()
+    s["filing_date_range"] = con.execute("SELECT min(filing_date), max(filing_date) FROM filings").fetchone()
+    return s
+
+
+def render_release_notes(version: str, released: str, stats: dict, report: corr.CorrectionReport,
+                         warnings: list[str], scoreboard: str | None,
+                         rstats: ReconcileStats | None = None) -> str:
+    p, t = stats["plans"], stats["trades"]
+    lo, hi = stats["filing_date_range"]
+    lines = [
+        f"# Release {version}",
+        "",
+        f"Released {released}. Schema version {RELEASE_SCHEMA_VERSION}. Data licensed CC BY 4.0.",
+        "",
+        "## Contents",
+        "",
+        "| Table | Rows | LLM-extracted | Flagged for review | Corrected |",
+        "|---|---:|---:|---:|---:|",
+        f"| plans | {p['rows']:,} | {p['llm_rows']:,} | {p['needs_review']:,} | {p['corrected']:,} |",
+        f"| trades | {t['rows']:,} | {t['llm_rows']:,} | {t['needs_review']:,} | {t['corrected']:,} |",
+        "",
+        f"Filings screened from {lo or 'n/a'} to {hi or 'n/a'}.",
+        "",
+        "### Plan events by filing year",
+        "",
+        "| Year | Events |",
+        "|---|---:|",
+        *[f"| {y} | {n:,} |" for y, n in stats["plans_by_year"]],
+        "",
+        "### Plan events by extraction method",
+        "",
+        "| Method | Events |",
+        "|---|---:|",
+        *[f"| {m} | {n:,} |" for m, n in stats["plans_by_method"]],
+        "",
+    ]
+    if stats["llm_models"]:
+        lines += [
+            "### Models used for LLM-extracted rows",
+            "",
+            "| Provider | Model | Prompt version | Rows |",
+            "|---|---|---|---:|",
+            *[f"| {a} | {b} | {c} | {n:,} |" for a, b, c, n in stats["llm_models"]],
+            "",
+        ]
+    if rstats:
+        lines += [
+            "## XBRL and LLM reconciliation",
+            "",
+            f"{rstats.matched:,} event(s) found by both XBRL tags and the LLM, {rstats.xbrl_only:,} by XBRL only, "
+            f"{rstats.llm_only:,} by the LLM only; {rstats.disagreements:,} flagged for review because the two "
+            f"readings differ or only one found the event. {rstats.superseded_filings:,} filing(s) superseded by an "
+            f"amendment, {rstats.duplicate_events_dropped:,} repeated disclosure(s) dropped, "
+            f"{rstats.terminations_matched:,} termination(s) matched to their adoption, "
+            f"{rstats.insiders_matched_to_cik:,} plan event(s) matched to a Form 4 reporting-owner CIK.",
+            "",
+        ]
+    if scoreboard:
+        lines += ["## Extraction accuracy", "", scoreboard.strip(), ""]
+    lines += [
+        "## Corrections",
+        "",
+        f"{len(report.applied)} correction(s) applied, {len(report.already_applied)} already reflected in the "
+        f"extracted data, {len(report.stale)} stale (not applied), {len(report.missing_row)} pointing at rows "
+        "not in this release.",
+    ]
+    for name, n in report.additions.items():
+        lines.append(f"{n} row(s) added by hand to {name}.")
+    for cid, why in report.stale:
+        lines.append(f"- {cid} not applied: {why}")
+    if warnings:
+        lines += ["", "## Build warnings", "", *[f"- {w}" for w in warnings]]
+    lines += [
+        "",
+        "## Citation",
+        "",
+        "Cite the version DOI shown on Zenodo for this release; see CITATION.cff.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def _copy_corrections(corrections_dir: Path, out: Path) -> None:
+    rows = [c for c in corr.load_corrections(corrections_dir / "corrections.csv") if c.status == "accepted"]
+    with (out / "corrections_applied.csv").open("w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(corr.CORRECTION_COLUMNS)
+        for c in rows:
+            w.writerow([getattr(c, k) for k in corr.CORRECTION_COLUMNS])
+
+
+def build_release(
+    database: Path,
+    out_root: Path,
+    version: str,
+    repo_root: Path,
+    *,
+    corrections_dir: Path | None = None,
+    scoreboard: Path | None = None,
+    released: str | None = None,
+    allow_errors: bool = False,
+) -> ReleaseResult:
+    """Build release ``version`` from ``database`` into ``out_root/version``."""
+    check_version(version)
+    database = Path(database)
+    if not database.exists():
+        raise ReleaseError(f"database not found: {database}")
+    out = Path(out_root) / version
+    if out.exists() and any(out.iterdir()):
+        raise ReleaseError(f"{out} already exists; releases are immutable, pick a new version")
+    out.mkdir(parents=True, exist_ok=True)
+    released = released or dt.date.today().isoformat()
+    corrections_dir = corrections_dir or repo_root / "data" / "corrections"
+
+    problems: list[str] = []
+    con = duckdb.connect()
+    try:
+        con.execute(f"ATTACH '{database.as_posix()}' AS wh (READ_ONLY)")
+        rstats, report = stage_tables(con, corrections_dir)
+        problems += rstats.notes
+        errors = validate(con)
+        if errors and not allow_errors:
+            shutil.rmtree(out)
+            raise ReleaseError("release blocked by validation errors:\n  " + "\n  ".join(errors))
+        problems += errors
+        files = write_tables(con, out)
+        stats = release_stats(con)
+    finally:
+        con.close()
+
+    (out / "datapackage.json").write_text(json.dumps(datapackage(version, files, released), indent=2) + "\n")
+    (out / "DATA_DICTIONARY.md").write_text(render_data_dictionary(version))
+    score_text = scoreboard.read_text() if scoreboard and scoreboard.exists() else None
+    (out / "RELEASE_NOTES.md").write_text(
+        render_release_notes(version, released, stats, report, problems, score_text, rstats)
+    )
+    _copy_corrections(corrections_dir, out)
+    for fname in ("LICENSE-DATA.md", "CITATION.cff"):
+        if (repo_root / fname).exists():
+            shutil.copy2(repo_root / fname, out / fname)
+    manifest = {
+        "dataset": DATASET_NAME,
+        "version": version,
+        "schema_version": RELEASE_SCHEMA_VERSION,
+        "released": released,
+        "license": LICENSE["name"],
+        "tables": files,
+        "stats": {"plans": stats["plans"], "trades": stats["trades"]},
+        "corrections": report.as_dict(),
+        "reconciliation": {k: v for k, v in vars(rstats).items() if k != "notes"},
+        "warnings": problems,
+    }
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=2, default=str) + "\n")
+    return ReleaseResult(version, out, {k: v["rows"] for k, v in files.items()}, problems)

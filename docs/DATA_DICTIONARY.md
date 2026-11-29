@@ -1,0 +1,163 @@
+# Data dictionary
+
+Schema version 1.0.0. Generated from `src/tenb51/release/public_schema.py`; do not edit by hand.
+
+Every table ships as Parquet (typed, recommended) and gzipped CSV (UTF-8, comma-separated, ISO dates, empty field for missing). `datapackage.json` holds the same schema in Frictionless form.
+
+Join keys: `issuer_cik` (all tables) to your own Compustat, CRSP or other data through a CIK link; `ticker` is provided for convenience but changes over time. `plans.plan_id` joins to `plan_trade_links.plan_id`, and `trade_id` joins links to `trades`. `insider_id` joins plans, trades and insiders.
+
+## Tables
+
+- [`filings`](#filings): One row per 10-K, 10-Q or amendment screened for Item 408 trading-arrangement disclosures.
+- [`plans`](#plans): One row per disclosed adoption, modification or termination of a Rule 10b5-1 plan or non-Rule 10b5-1 trading arrangement, from Item 408(a) of Regulation S-K (10-K Item 9B, 10-Q Part II Item 5).
+- [`trades`](#trades): Form 4 transactions by insiders of issuers that appear in the plans table.
+- [`plan_trade_links`](#plan_trade_links): Links between plans and the Form 4 trades executed under them. Links are inferred; see link_method.
+- [`insiders`](#insiders): One row per insider appearing in plans or trades.
+
+## filings
+
+One row per 10-K, 10-Q or amendment screened for Item 408 trading-arrangement disclosures.
+
+Primary key: `accession`.
+
+| Column | Type | Required | Description |
+|---|---|---|---|
+| `accession` | string | yes | EDGAR accession number, dashed form (0001234567-24-000123). |
+| `issuer_cik` | integer | yes | Issuer CIK. |
+| `issuer_name` | string |  | Issuer name as filed. |
+| `ticker` | string |  | Ticker where known, from SEC company tickers. For merging only; may be stale. |
+| `form` | string | yes | Form type (10-K, 10-Q, 10-K/A, 10-Q/A). |
+| `filing_date` | date | yes | Date filed with the SEC. |
+| `period_of_report` | date |  | Fiscal period end the filing covers. |
+| `is_amendment` | boolean |  | True for 10-K/A and 10-Q/A. |
+| `is_inline_xbrl` | boolean |  | True when the filing is Inline XBRL. |
+| `has_ecd_xbrl` | boolean |  | True when the filing carries ECD Item 408 trading-arrangement tags. |
+| `has_item408_passage` | boolean |  | True when an Item 408 passage was found in the text. |
+| `n_plan_events` | integer |  | Plan events released from this filing (0 when it reports none). |
+| `superseded_by` | string |  | Accession of a later amendment whose Item 408 disclosure replaces this one. |
+| `source_url` | string | yes | Link to the filing index on EDGAR. |
+
+## plans
+
+One row per disclosed adoption, modification or termination of a Rule 10b5-1 plan or non-Rule 10b5-1 trading arrangement, from Item 408(a) of Regulation S-K (10-K Item 9B, 10-Q Part II Item 5).
+
+Primary key: `plan_event_id`.
+References: `filing_accession` to `filings.accession`; `insider_id` to `insiders.insider_id`.
+
+| Column | Type | Required | Description |
+|---|---|---|---|
+| `plan_event_id` | string | yes | Stable ID for this disclosure event: filing accession, a colon and a sequence number. |
+| `plan_id` | string | yes | ID of the plan. An adoption and its later termination share a plan_id when they can be matched. |
+| `issuer_cik` | integer | yes | Issuer CIK. |
+| `issuer_name` | string |  | Issuer name as filed. |
+| `ticker` | string |  | Ticker where known. For merging only. |
+| `insider_id` | string | yes | Insider ID (see insiders): cik:<owner CIK> when matched to Form 4 filings, otherwise name:<issuer CIK>:<normalised name>. |
+| `insider_cik` | integer |  | Reporting-owner CIK when the name was matched to Form 4 filings. |
+| `insider_name` | string | yes | Insider name as disclosed. |
+| `insider_title` | string |  | Title or role as disclosed (for example Chief Financial Officer, Director). |
+| `action` | string | yes | Disclosed action. Values: `adopt`, `terminate`, `modify`. |
+| `arrangement_type` | string | yes | rule10b5_1 for a Rule 10b5-1(c) plan, non_rule10b5_1 for a non-Rule 10b5-1 trading arrangement. Values: `rule10b5_1`, `non_rule10b5_1`, `unknown`. |
+| `action_date` | date |  | Date of adoption, modification or termination as disclosed. |
+| `adoption_date` | date |  | Adoption date of the plan: equal to action_date for adoptions, taken from the matched adoption for terminations. |
+| `plan_end_date` | date |  | Scheduled expiry of the plan, if disclosed. |
+| `duration_text` | string |  | Duration as written (for example 'until all shares are sold'). |
+| `direction` | string |  | Whether the plan covers sales, purchases or both. Values: `sale`, `purchase`, `both`, `unknown`. |
+| `aggregate_shares` | number |  | Aggregate number of securities the plan covers, if disclosed as a number. |
+| `filing_accession` | string | yes | Accession of the 10-K or 10-Q that disclosed the event. |
+| `filing_form` | string |  | Form type of the disclosing filing. |
+| `filing_date` | date | yes | Filing date of the disclosing filing. |
+| `period_of_report` | date |  | Fiscal period end of the disclosing filing. |
+| `xbrl_llm_agree` | boolean |  | For events read from both XBRL tags and text: True when they match on dates and share counts. Empty when only one source exists. |
+| `n_trades_linked` | integer |  | Trades linked to this plan in plan_trade_links (on adoption rows). |
+| `source_url` | string | yes | Link to the source filing on EDGAR (the 10-K or 10-Q that disclosed the event). Every row has one. |
+| `extraction_method` | string | yes | How the row was produced: xbrl (Item 408 Inline XBRL tags), form4_xml (Form 4 XML or the SEC Insider Transactions data sets), llm (read from filing text by a language model), manual (added or fixed by a reviewed correction). Values: `xbrl`, `form4_xml`, `llm`, `manual`. |
+| `is_llm_extracted` | boolean | yes | True when the row itself was found by a language model (extraction_method = llm). Filter it out to keep only rows backed by structured SEC data. |
+| `llm_filled_fields` | string |  | Semicolon-separated columns of a structured-data row whose values were filled from the LLM reading because the structured source does not carry them (for example direction). Empty when none. |
+| `passage_sha256` | string |  | SHA-256 of the filing passage the values were read from, for reproducibility. |
+| `llm_provider` | string |  | Extractor backend (for example ollama, mlx, anthropic). Empty when no LLM was used. |
+| `llm_model` | string |  | Model identifier used for extraction. Empty when no LLM was used. |
+| `llm_quantization` | string |  | Model quantization for local models (for example 8bit). |
+| `llm_prompt_version` | string |  | Version of the extraction prompt. |
+| `confidence` | number |  | Confidence between 0 and 1. 1.0 for structured-data rows. |
+| `needs_review` | boolean | yes | True when the row failed a check: XBRL and LLM disagree, one source found the event and the other did not, or a validation rule failed. Flagged rows are released, not dropped. |
+| `corrected` | boolean | yes | True when at least one value was changed by a reviewed user correction. |
+| `correction_ids` | string |  | Semicolon-separated IDs of corrections applied to this row (see corrections_applied.csv). |
+
+## trades
+
+Form 4 transactions by insiders of issuers that appear in the plans table.
+
+Primary key: `trade_id`.
+References: `insider_id` to `insiders.insider_id`.
+
+| Column | Type | Required | Description |
+|---|---|---|---|
+| `trade_id` | string | yes | Stable ID: Form 4 accession, a colon and the row key within the filing. |
+| `accession` | string | yes | Form 4 accession number. |
+| `form` | string |  | 4 or 4/A. |
+| `issuer_cik` | integer | yes | Issuer CIK. |
+| `ticker` | string |  | Issuer trading symbol as reported on the Form 4. |
+| `insider_id` | string | yes | Insider ID (see insiders). |
+| `insider_cik` | integer |  | Reporting-owner CIK. |
+| `insider_name` | string |  | Reporting-owner name as filed. |
+| `is_director` | boolean |  | Reporting owner is a director. |
+| `is_officer` | boolean |  | Reporting owner is an officer. |
+| `is_ten_percent_owner` | boolean |  | Reporting owner holds 10% or more. |
+| `officer_title` | string |  | Officer title as reported. |
+| `filing_date` | date |  | Form 4 filing date. |
+| `transaction_date` | date |  | Transaction date. |
+| `security_title` | string |  | Security title. |
+| `is_derivative` | boolean |  | True for Table II (derivative) rows. |
+| `transaction_code` | string |  | SEC transaction code (S, P, M, F, G and so on). |
+| `shares` | number |  | Number of securities in the transaction. |
+| `price` | number |  | Price per security, if reported. |
+| `acquired_disposed` | string |  | A (acquired) or D (disposed). Values: `A`, `D`. |
+| `shares_owned_after` | number |  | Securities owned following the transaction. |
+| `direct_indirect` | string |  | D (direct) or I (indirect) ownership. Values: `D`, `I`. |
+| `rule_10b5_1_checkbox` | boolean |  | The Form 4 Rule 10b5-1 checkbox (AFF10B5ONE), on Forms 4 filed from April 2023. |
+| `footnote_mentions_plan` | boolean |  | True when a footnote on this row refers to a 10b5-1 plan. |
+| `footnote_plan_adoption_date` | date |  | Plan adoption date stated in a footnote, if any. |
+| `source_url` | string | yes | Link to the source filing on EDGAR (the Form 4). Every row has one. |
+| `extraction_method` | string | yes | How the row was produced: xbrl (Item 408 Inline XBRL tags), form4_xml (Form 4 XML or the SEC Insider Transactions data sets), llm (read from filing text by a language model), manual (added or fixed by a reviewed correction). Values: `xbrl`, `form4_xml`, `llm`, `manual`. |
+| `is_llm_extracted` | boolean | yes | True when the row itself was found by a language model (extraction_method = llm). Filter it out to keep only rows backed by structured SEC data. |
+| `llm_filled_fields` | string |  | Semicolon-separated columns of a structured-data row whose values were filled from the LLM reading because the structured source does not carry them (for example direction). Empty when none. |
+| `passage_sha256` | string |  | SHA-256 of the filing passage the values were read from, for reproducibility. |
+| `llm_provider` | string |  | Extractor backend (for example ollama, mlx, anthropic). Empty when no LLM was used. |
+| `llm_model` | string |  | Model identifier used for extraction. Empty when no LLM was used. |
+| `llm_quantization` | string |  | Model quantization for local models (for example 8bit). |
+| `llm_prompt_version` | string |  | Version of the extraction prompt. |
+| `confidence` | number |  | Confidence between 0 and 1. 1.0 for structured-data rows. |
+| `needs_review` | boolean | yes | True when the row failed a check: XBRL and LLM disagree, one source found the event and the other did not, or a validation rule failed. Flagged rows are released, not dropped. |
+| `corrected` | boolean | yes | True when at least one value was changed by a reviewed user correction. |
+| `correction_ids` | string |  | Semicolon-separated IDs of corrections applied to this row (see corrections_applied.csv). |
+
+## plan_trade_links
+
+Links between plans and the Form 4 trades executed under them. Links are inferred; see link_method.
+
+Primary key: `plan_id`, `trade_id`.
+References: `trade_id` to `trades.trade_id`.
+
+| Column | Type | Required | Description |
+|---|---|---|---|
+| `plan_id` | string | yes | Plan (see plans.plan_id). |
+| `trade_id` | string | yes | Linked trade. |
+| `link_method` | string | yes | footnote_date: a Form 4 footnote gives this plan's adoption date. checkbox_window: the Rule 10b5-1 checkbox is ticked and the trade falls between adoption and termination or expiry. manual: added by a correction. Values: `footnote_date`, `checkbox_window`, `manual`. |
+| `link_confidence` | number |  | Between 0 and 1. Lower when several plans of the same insider overlap the trade date. |
+
+## insiders
+
+One row per insider appearing in plans or trades.
+
+Primary key: `insider_id`.
+
+| Column | Type | Required | Description |
+|---|---|---|---|
+| `insider_id` | string | yes | cik:<owner CIK> when known, otherwise name:<issuer CIK>:<normalised name>. |
+| `insider_cik` | integer |  | Reporting-owner CIK, when known. |
+| `insider_name` | string | yes | Name as most recently reported. |
+| `normalized_name` | string |  | Lower-case name without titles or punctuation, used for matching. |
+| `issuer_ciks` | string |  | Semicolon-separated CIKs of issuers this insider appears with. |
+| `latest_title` | string |  | Most recent title disclosed in a plan event. |
+| `n_plan_events` | integer |  | Plan events for this insider in the release. |
+| `n_trades` | integer |  | Form 4 trades for this insider in the release. |

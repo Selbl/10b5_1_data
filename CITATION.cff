@@ -1,0 +1,43 @@
+# Citation metadata for the 10b5-1 plans dataset. GitHub shows a "Cite this repository"
+# box from this file. Fill in the TODO fields before the first release, and add the
+# Zenodo concept DOI once the first version is published.
+cff-version: 1.2.0
+message: >-
+  If you use this dataset, please cite the release you used (version DOI on Zenodo)
+  and the dissertation it builds on.
+type: dataset
+title: "Rule 10b5-1 Plan Disclosures and Insider Trades (EDGAR)"
+abstract: >-
+  An open, versioned research dataset of Rule 10b5-1 trading plan adoptions,
+  modifications and terminations disclosed under Item 408(a) of Regulation S-K,
+  linked to Form 4 insider trades. Built entirely from public SEC EDGAR filings,
+  with a source-filing link and extraction provenance on every row.
+authors:
+  - family-names: "TODO"
+    given-names: "TODO"
+    affiliation: "Stanford Graduate School of Business"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"
+repository-code: "https://github.com/Selbl/10b5_1_data"
+url: "https://selbl.github.io/10b5_1_data/"
+license: CC-BY-4.0
+keywords:
+  - Rule 10b5-1
+  - insider trading
+  - trading plans
+  - SEC EDGAR
+  - Regulation S-K Item 408
+  - Form 4
+# identifiers:
+#   - type: doi
+#     value: "10.5281/zenodo.TODO"
+#     description: "Concept DOI (all versions)"
+preferred-citation:
+  type: thesis
+  title: "Strategic Timing of Disclosure and Insider Trading under 10b5-1 Plans"
+  authors:
+    - family-names: "TODO"
+      given-names: "TODO"
+  institution:
+    name: "Stanford University"
+  year: 2025
+  url: "https://purl.stanford.edu/bw831jc1565"

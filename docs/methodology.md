@@ -1,0 +1,177 @@
+# Methodology
+
+This document describes how each release of the dataset is built. It is meant to
+be read alongside the data dictionary (`DATA_DICTIONARY.md`) and the release notes
+that ship with every release. Where a release departs from this description, its
+release notes say so.
+
+## 1. What the dataset covers
+
+Since April 2023, Item 408(a) of Regulation S-K requires companies to disclose,
+in each 10-Q (Part II, Item 5) and 10-K (Item 9B), whether any director or officer
+adopted, modified or terminated a Rule 10b5-1 trading plan or a non-Rule 10b5-1
+trading arrangement during the quarter, with the person's name and title, the date,
+the plan's duration and the aggregate number of securities covered. Some companies
+made similar disclosures voluntarily before then.
+
+The dataset has five tables:
+
+| Table | One row per |
+|---|---|
+| `plans` | disclosed adoption, modification or termination |
+| `filings` | 10-K, 10-Q or amendment screened |
+| `trades` | Form 4 transaction collected for insiders of screened issuers |
+| `plan_trade_links` | inferred link between a plan and a trade executed under it |
+| `insiders` | insider appearing in plans or trades |
+
+Coverage starts in 2020, as in the dissertation the dataset builds on. Releases
+before Item 408 took effect contain only voluntary disclosures and are read by the
+language model alone (there are no XBRL tags before 2024).
+
+## 2. Sources
+
+Only public SEC EDGAR data are used:
+
+- **10-K and 10-Q filings** (and amendments), found through the EDGAR full and daily
+  indexes. For each filing the pipeline extracts the Item 408 passage, and for Inline
+  XBRL filings it reads the Executive Compensation Disclosure (ECD) taxonomy
+  trading-arrangement tags (`Rule10b51ArrAdoptedFlag`, `Rule10b51ArrTrmntdFlag` and
+  their non-Rule counterparts, `TrdArrIndName`, `TrdArrIndTitle`, `TrdArrAdoptionDate`,
+  `TrdArrTerminationDate`, `TrdArrExpirationDate`, `TrdArrDuration`,
+  `TrdArrSecuritiesAggAvailAmt`, with the individual and arrangement axes).
+- **Form 4 filings**, from the SEC Insider Transactions Data Sets (quarterly bulk
+  files, which include the Rule 10b5-1 checkbox `AFF10B5ONE` and footnotes) and,
+  for the most recent quarter, the Form 4 XML itself.
+- **SEC company tickers**, to attach a ticker for convenience. Tickers change; merge
+  on `issuer_cik`.
+
+No licensed data (WRDS, Compustat, CRSP, IBES, ISS, Capital IQ) are used or
+redistributed. CIKs are provided so you can merge your own.
+
+## 3. Extraction
+
+### 3.1 Structured data (no model)
+
+XBRL tags and Form 4 XML are parsed deterministically. These rows have
+`extraction_method` `xbrl` or `form4_xml` and `confidence` 1.0.
+
+### 3.2 Language model reading
+
+A language model reads the Item 408 passage of **every** screened 10-K and 10-Q,
+whether or not it is tagged, plus plan-related Form 4 footnotes. Tagged filings are
+read too, because tags can be incomplete (in a sample of 2024 to 2026 filings, one
+in 26 filings that reported a plan did so in text only) and because agreement with
+the tags gives a free accuracy check.
+
+- Only the passage is sent, not the whole filing.
+- Output is constrained to a JSON schema at decoding time, then validated (dates
+  valid and in order, a person's name, a known action and plan type).
+- Temperature 0, a fixed seed, and a recorded model file hash, so a run can be
+  repeated.
+- The official release is built with a local open-weight model (the default is
+  recorded in `llm_model` and `llm_quantization` on every row). Users can re-run
+  extraction with other models; those results are their own, not the release.
+
+Every row records `llm_provider`, `llm_model`, `llm_quantization`,
+`llm_prompt_version` and the SHA-256 of the passage it was read from.
+
+## 4. Reconciliation
+
+Within each filing, each XBRL event is matched to the LLM's reading of the same
+event (same action, matching person name allowing for order, titles and middle
+initials).
+
+| Case | Released row | `xbrl_llm_agree` | `needs_review` |
+|---|---|---|---|
+| Both found it, dates, share counts and plan type agree | XBRL values; LLM fills fields the tags lack, listed in `llm_filled_fields` | true | false |
+| Both found it, values differ | XBRL values | false | true |
+| Tags only, LLM read the passage and found nothing | XBRL values | false | true |
+| Tags only, LLM did not run | XBRL values | empty | false |
+| LLM only, filing has tags for other events | LLM values | false | true |
+| LLM only, no tags in the filing | LLM values, `is_llm_extracted` true | empty | false |
+
+Flagged rows are released, not dropped, so users can choose. The release notes
+count each case.
+
+Other reconciliation rules:
+
+- **Amendments.** A 10-K/A or 10-Q/A that restates the Item 408 passage replaces the
+  original filing's events for the same period; the original is kept in `filings`
+  with `superseded_by` set. Amendments that do not touch Item 408 (for example a
+  10-K/A adding Part III) do not.
+- **Repeated disclosures.** The same event (same plan, action and date) disclosed in
+  two filings is kept once, from the earlier filing.
+- **Insider identity.** Names in 10-K/10-Q text are matched to Form 4 reporting
+  owners of the same issuer. A unique match gives `insider_cik` and an `insider_id`
+  of `cik:<CIK>`; otherwise the ID is `name:<issuer CIK>:<normalised name>`.
+- **Plans across filings.** An adoption gets a `plan_id` from the issuer, insider,
+  plan type and adoption date. A termination takes the `plan_id` of the same
+  insider's latest earlier adoption of the same type; when none is in the data
+  (usually a plan adopted before 2023), it gets its own `plan_id` and an empty
+  `adoption_date`.
+
+## 5. Linking trades to plans
+
+A trade is linked to a plan when either:
+
+1. a Form 4 footnote on the trade states a plan adoption date equal to the plan's
+   adoption date (`footnote_date`, confidence 1.0); or
+2. the trade has the Rule 10b5-1 checkbox ticked and falls between the plan's
+   adoption and its termination or scheduled end (`checkbox_window`, confidence
+   0.8, divided by the number of the insider's plans that overlap the trade date).
+
+Links are only made when the insider's plan disclosure was matched to a Form 4 CIK.
+The checkbox exists only on Forms 4 filed from April 2023.
+
+## 6. Validation
+
+Each release reports field-level precision and recall of the extractor against a
+hand-labelled gold set, stratified by year, form and company size, with deliberate
+hard cases (several insiders in one paragraph, amendments, "no plans adopted"
+statements). Part of the set is labelled twice to report inter-annotator
+agreement. For tagged filings the XBRL-versus-LLM agreement rate is reported too.
+These figures are in the release notes under "Extraction accuracy".
+
+A release is blocked automatically if any of the following fails: unique primary
+keys, required columns filled, allowed values only, every `source_url` on
+www.sec.gov, every LLM row carrying a model and prompt version, references between
+tables resolving, and no adoption whose scheduled end precedes its start.
+
+## 7. Corrections
+
+Users report errors through the "Data correction" issue form. Accepted corrections
+are recorded in `data/corrections/corrections.csv` (and missing rows in
+`data/corrections/additions/`) and re-applied to each new release after
+extraction, so they persist when the data are rebuilt. Corrected rows have
+`corrected = true` and list the correction IDs in `correction_ids`; each release
+ships the corrections it applied in `corrections_applied.csv`. If a correction no
+longer matches the data (the extracted value changed), it is not applied and is
+listed in the release notes as stale. See `docs/corrections.md`.
+
+## 8. Versions and citation
+
+Releases are monthly and named `vYYYY.MM` (`vYYYY.MM.N` for a fix within a month).
+A release is immutable once published: its files, checksums (`manifest.json`) and
+DOI never change. Each release is archived on Zenodo as a version of one record:
+cite the version DOI for replication, or the concept DOI for the dataset in
+general. The browse site shows the latest release; earlier ones stay on Zenodo and
+GitHub.
+
+The release schema has its own version (`schema_version` in `manifest.json`). New
+columns bump the minor version; renamed or removed columns bump the major version
+and are listed in the release notes.
+
+## 9. Known limitations
+
+- Disclosures name officers as defined in Rule 16a-1(f) and directors; other
+  employees' plans are not covered by Item 408.
+- Plans adopted before April 2023 appear only if they were voluntarily disclosed,
+  terminated later, or referenced in Form 4 footnotes.
+- Language model readings can be wrong, especially for dates written in prose,
+  several insiders in one sentence, and share amounts given as formulas. Use
+  `is_llm_extracted`, `needs_review` and `confidence` to restrict or weight rows,
+  and check `source_url` where it matters.
+- Trade-to-plan links are inferences. The checkbox does not say which plan a trade
+  belongs to when an insider has several.
+- Name matching between 10-K/10-Q text and Form 4 can fail for nicknames or name
+  changes; those insiders keep a name-based `insider_id`.
