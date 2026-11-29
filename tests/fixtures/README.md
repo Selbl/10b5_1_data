@@ -11,4 +11,6 @@ To add recorded fixtures from real filings, run on a machine that can reach EDGA
 TENB51_USER_AGENT="Name you@example.edu" python scripts/record_fixtures.py
 ```
 
-which copies a few known filings from the local cache into `tests/fixtures/recorded/`.
+which copies a few known filings from the local cache into `tests/fixtures/recorded/` as
+`<accession>_<document>.gz`. Those are real public SEC filings (see the `CASES` list in the
+script for why each one is there); `tests/test_recorded.py` runs the parsers against them.

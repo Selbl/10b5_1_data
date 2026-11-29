@@ -137,9 +137,10 @@ def _fact_value(el, conts) -> str:
 
 def _flag(f: Fact) -> bool | None:
     fmt = (f.fmt or "").lower()
-    if fmt.endswith("fixed-true"):
+    # ixt:fixed-true / ixt:fixed-false, and the older ixt:booleantrue / ixt:booleanfalse
+    if fmt.endswith(("fixed-true", "booleantrue")):
         return True
-    if fmt.endswith("fixed-false"):
+    if fmt.endswith(("fixed-false", "booleanfalse")):
         return False
     v = f.value.strip().lower()
     if v in _TRUE:
@@ -239,6 +240,12 @@ def extract_item408(
                 events.append((Action.terminate, ArrangementType.unknown))
         if not events:
             continue  # e.g. filing-level "false" flags: nothing adopted or terminated
+        # the same person tagged as both a Rule 10b5-1 and a non-Rule 10b5-1 adoption (or
+        # termination) without a TradingArrAxis split is usually a filer tagging slip
+        conflicting = any(
+            (act, ArrangementType.rule10b5_1) in events and (act, ArrangementType.non_rule10b5_1) in events
+            for act in (Action.adopt, Action.terminate)
+        )
         member = "|".join(f"{a}={m}" for a, m in key) or None
         if not name:
             res.unresolved_groups.append(member or "(no dimensions)")
@@ -261,7 +268,7 @@ def extract_item408(
                     duration_text=dur,
                     aggregate_shares=agg,
                     xbrl_member=member,
-                    needs_review=not first(g, "TrdArrIndName") and not inherited.get("name"),
+                    needs_review=conflicting or (not first(g, "TrdArrIndName") and not inherited.get("name")),
                 )
             )
     return res
