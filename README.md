@@ -31,8 +31,9 @@ export TENB51_USER_AGENT="Your Name you@university.edu"   # required by the SEC
 # 3. Recent Form 4s not yet in a bulk data set
 10b5 fetch form4-recent --since 2026-10-01
 
-# 4. LLM extraction on the queue (local model by default), then build a release
-10b5 extract ...
+# 4. LLM extraction on the queue (local model by default), XBRL cross-check, then a release
+10b5 extract --since 2024-01-01
+10b5 review
 10b5 release ...
 
 10b5 status   # row counts
@@ -41,6 +42,9 @@ export TENB51_USER_AGENT="Your Name you@university.edu"   # required by the SEC
 Everything is written to a DuckDB warehouse at `data/warehouse.duckdb`; raw EDGAR responses are
 cached under `data/raw/`, so re-runs download only what is new. Requests are capped at 8 per
 second by default (`TENB51_MAX_RPS`, max 10, per SEC fair-access rules).
+
+Extraction, paid-model options and the validation harness are described in
+[`docs/extract.md`](docs/extract.md).
 
 The shared data contract for all stages is [`src/tenb51/schema.py`](src/tenb51/schema.py).
 

@@ -107,7 +107,12 @@ def status() -> None:
 
 
 # Stages owned by other modules register themselves if present.
-for _name, _target in (("extract", "tenb51.extract.cli:extract"), ("release", "tenb51.release.cli:release")):
+for _name, _target in (
+    ("extract", "tenb51.extract.cli:extract"),
+    ("review", "tenb51.extract.cli:review"),
+    ("gold", "tenb51.extract.cli:gold"),
+    ("release", "tenb51.release.cli:release"),
+):
     _mod, _attr = _target.split(":")
     try:
         main.add_command(getattr(importlib.import_module(_mod), _attr), _name)

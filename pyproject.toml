@@ -18,10 +18,14 @@ dependencies = [
     "lxml>=5.0",
     "beautifulsoup4>=4.12",
     "duckdb>=1.0",
+    "httpx>=0.27",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.6"]
+# paid and in-process LLM backends for `10b5 extract`
+anthropic = ["anthropic>=2.0"]
+mlx = ["mlx-lm>=0.20", "outlines>=1.0"]
+dev = ["pytest>=8", "ruff>=0.6", "anthropic>=2.0"]
 
 [project.scripts]
 10b5 = "tenb51.cli:main"

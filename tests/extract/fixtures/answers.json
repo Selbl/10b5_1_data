@@ -1,0 +1,69 @@
+{
+  "0000000001-24-000001": {
+    "states_no_plans": false,
+    "plans": [
+      {
+        "insider_name": "Jane Q. Doe",
+        "insider_title": "Chief Financial Officer",
+        "action": "adopt",
+        "arrangement_type": "rule10b5_1",
+        "direction": "sale",
+        "plan_date": "2024-05-14",
+        "plan_end_date": "2025-05-30",
+        "duration_text": "until May 30, 2025",
+        "aggregate_shares": 40000,
+        "evidence": "On May 14, 2024, Jane Q. Doe, our Chief Financial Officer, adopted a Rule 10b5-1 trading arrangement"
+      },
+      {
+        "insider_name": "Robert Roe",
+        "insider_title": "Director",
+        "action": "terminate",
+        "arrangement_type": "rule10b5_1",
+        "direction": "unknown",
+        "plan_date": "2024-06-03",
+        "plan_end_date": null,
+        "duration_text": null,
+        "aggregate_shares": null,
+        "evidence": "On June 3, 2024, Robert Roe, a member of our Board of Directors, terminated a Rule 10b5-1 trading arrangement"
+      }
+    ]
+  },
+  "0000000002-24-000002": {
+    "states_no_plans": false,
+    "plans": [
+      {
+        "insider_name": "Alan Smithee",
+        "insider_title": "Chief Medical Officer",
+        "action": "adopt",
+        "arrangement_type": "rule10b5_1",
+        "direction": "sale",
+        "plan_date": "2024-09-09",
+        "plan_end_date": "2025-09-30",
+        "duration_text": "expiring on September 30, 2025",
+        "aggregate_shares": 12500,
+        "evidence": "On September 9, 2024, Dr. Alan Smithee, our Chief Medical Officer, adopted a trading plan"
+      }
+    ]
+  },
+  "0000000003-25-000003": {
+    "states_no_plans": true,
+    "plans": []
+  },
+  "0000000004-22-000004": {
+    "states_no_plans": false,
+    "plans": [
+      {
+        "insider_name": "Maria Example",
+        "insider_title": "Chief Executive Officer",
+        "action": "adopt",
+        "arrangement_type": "rule10b5_1",
+        "direction": "unknown",
+        "plan_date": null,
+        "plan_end_date": null,
+        "duration_text": "In March 2022",
+        "aggregate_shares": null,
+        "evidence": "our Chief Executive Officer, Maria Example, entered into a stock trading plan"
+      }
+    ]
+  }
+}
