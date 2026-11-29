@@ -33,7 +33,14 @@ TEN_K_Q = "(form LIKE '10-K%' OR form LIKE '10-Q%')"
 # Fields compared between XBRL and LLM readings of the same event.
 COMPARED = ("plan_date", "plan_end_date", "aggregate_shares", "arrangement_type")
 # Fields the LLM may fill on an XBRL row when the tags leave them empty.
-FILLABLE = ("insider_title", "plan_end_date", "duration_text", "aggregate_shares", "direction", "arrangement_type")
+FILLABLE = (
+    "insider_title",
+    "plan_end_date",
+    "duration_text",
+    "aggregate_shares",
+    "direction",
+    "arrangement_type",
+)
 CHECKBOX_LINK_SCORE = 0.8
 
 
@@ -52,6 +59,7 @@ class ReconcileStats:
 
 # ---------------------------------------------------------------- helpers
 
+
 def _rows(con: duckdb.DuckDBPyConnection, sql: str, params: list | None = None) -> list[dict[str, Any]]:
     cur = con.execute(sql, params or [])
     names = [d[0] for d in cur.description]
@@ -59,9 +67,12 @@ def _rows(con: duckdb.DuckDBPyConnection, sql: str, params: list | None = None) 
 
 
 def _wh_tables(con: duckdb.DuckDBPyConnection) -> set[str]:
-    return {r[0] for r in con.execute(
-        "SELECT table_name FROM information_schema.tables WHERE table_catalog = 'wh'"
-    ).fetchall()}
+    return {
+        r[0]
+        for r in con.execute(
+            "SELECT table_name FROM information_schema.tables WHERE table_catalog = 'wh'"
+        ).fetchall()
+    }
 
 
 def _wh_columns(con: duckdb.DuckDBPyConnection, table: str) -> set[str]:
@@ -100,14 +111,21 @@ def _same_value(a, b) -> bool:
 
 # ---------------------------------------------------------------- plans
 
+
 def _llm_ran(con, tables: set[str]) -> tuple[set[str], bool]:
     """Accessions whose passage was read by the LLM, and whether llm_runs exists."""
     if "llm_runs" in tables:
-        return {r[0] for r in con.execute("SELECT DISTINCT accession FROM wh.llm_runs WHERE status = 'ok'").fetchall()}, True
+        return {
+            r[0]
+            for r in con.execute("SELECT DISTINCT accession FROM wh.llm_runs WHERE status = 'ok'").fetchall()
+        }, True
     if "plan_records" in tables:
-        return {r[0] for r in con.execute(
-            "SELECT DISTINCT accession FROM wh.plan_records WHERE extraction_method = 'llm'"
-        ).fetchall()}, False
+        return {
+            r[0]
+            for r in con.execute(
+                "SELECT DISTINCT accession FROM wh.plan_records WHERE extraction_method = 'llm'"
+            ).fetchall()
+        }, False
     return set(), False
 
 
@@ -150,7 +168,11 @@ def _match_filing(records: list[dict], llm_ran: bool, stats: ReconcileStats) -> 
     out: list[dict] = []
     unused = list(llm)
     for x in xbrl:
-        cands = [lr for lr in unused if lr["action"] == x["action"] and names_match(lr["insider_name"], x["insider_name"])]
+        cands = [
+            lr
+            for lr in unused
+            if lr["action"] == x["action"] and names_match(lr["insider_name"], x["insider_name"])
+        ]
         if len(cands) > 1 and x.get("plan_date"):
             dated = [lr for lr in cands if lr.get("plan_date") == x["plan_date"]]
             cands = dated or cands
@@ -194,7 +216,9 @@ def _match_owner(name: str, issuer_cik: int, idx: dict[int, list[tuple[int, str]
     return hits.pop() if len(hits) == 1 else None
 
 
-def _supersessions(filings: list[dict], events_by_acc: dict[str, list], stats: ReconcileStats) -> dict[str, str]:
+def _supersessions(
+    filings: list[dict], events_by_acc: dict[str, list], stats: ReconcileStats
+) -> dict[str, str]:
     """Map original accession -> amendment accession that replaces its Item 408 disclosure."""
     groups: dict[tuple, list[dict]] = defaultdict(list)
     for f in filings:
@@ -220,13 +244,20 @@ def _supersessions(filings: list[dict], events_by_acc: dict[str, list], stats: R
 def build_plans(con, tables: set[str], stats: ReconcileStats) -> tuple[list[dict], list[dict]]:
     """Return (plan events, filings) as dicts in public-schema shape."""
     fcols = _wh_columns(con, "filings") if "filings" in tables else set()
-    filings = _rows(con, f"""
-        SELECT accession, CAST(cik AS BIGINT) cik, {_col(fcols, 'company_name', 'VARCHAR')},
-               {_col(fcols, 'ticker', 'VARCHAR')}, form, CAST(filed_date AS DATE) filed_date,
-               {_col(fcols, 'period_of_report', 'DATE')}, {_col(fcols, 'is_amendment', 'BOOLEAN')},
-               {_col(fcols, 'is_inline_xbrl', 'BOOLEAN')}, {_col(fcols, 'has_ecd_408_tags', 'BOOLEAN')},
-               {_col(fcols, 'has_item408_passage', 'BOOLEAN')}, {_col(fcols, 'source_url', 'VARCHAR')}
-        FROM wh.filings WHERE {TEN_K_Q}""") if "filings" in tables else []
+    filings = (
+        _rows(
+            con,
+            f"""
+        SELECT accession, CAST(cik AS BIGINT) cik, {_col(fcols, "company_name", "VARCHAR")},
+               {_col(fcols, "ticker", "VARCHAR")}, form, CAST(filed_date AS DATE) filed_date,
+               {_col(fcols, "period_of_report", "DATE")}, {_col(fcols, "is_amendment", "BOOLEAN")},
+               {_col(fcols, "is_inline_xbrl", "BOOLEAN")}, {_col(fcols, "has_ecd_408_tags", "BOOLEAN")},
+               {_col(fcols, "has_item408_passage", "BOOLEAN")}, {_col(fcols, "source_url", "VARCHAR")}
+        FROM wh.filings WHERE {TEN_K_Q}""",
+        )
+        if "filings" in tables
+        else []
+    )
     fby = {f["accession"]: f for f in filings}
 
     records = _rows(con, "SELECT * FROM wh.plan_records") if "plan_records" in tables else []
@@ -281,10 +312,20 @@ def build_plans(con, tables: set[str], stats: ReconcileStats) -> tuple[list[dict
                 "period_of_report": f.get("period_of_report"),
                 "xbrl_llm_agree": r.get("xbrl_llm_agree"),
                 "source_url": r.get("source_url") or f.get("source_url"),
-                **{k: r.get(k) for k in (
-                    "extraction_method", "llm_filled_fields", "passage_sha256", "llm_provider", "llm_model",
-                    "llm_quantization", "llm_prompt_version", "confidence", "needs_review",
-                )},
+                **{
+                    k: r.get(k)
+                    for k in (
+                        "extraction_method",
+                        "llm_filled_fields",
+                        "passage_sha256",
+                        "llm_provider",
+                        "llm_model",
+                        "llm_quantization",
+                        "llm_prompt_version",
+                        "confidence",
+                        "needs_review",
+                    )
+                },
             }
             if e["filing_date"] is None:
                 stats.notes.append(f"{acc}: plan records with no matching 10-K/10-Q filing row")
@@ -300,15 +341,19 @@ def _assign_plan_ids(events: list[dict], stats: ReconcileStats) -> None:
     for e in events:
         if e["action"] in ("adopt", "modify"):
             e["adoption_date"] = e["action_date"]
-            e["plan_id"] = make_plan_id(e["issuer_cik"], e["insider_id"], e["arrangement_type"], e["action_date"])
+            e["plan_id"] = make_plan_id(
+                e["issuer_cik"], e["insider_id"], e["arrangement_type"], e["action_date"]
+            )
             adoptions[(e["issuer_cik"], e["insider_id"])].append(e)
     for e in events:
         if e["action"] != "terminate":
             continue
         end = e["action_date"]
         cands = [
-            a for a in adoptions.get((e["issuer_cik"], e["insider_id"]), [])
-            if a["arrangement_type"] in (e["arrangement_type"], "unknown") or e["arrangement_type"] == "unknown"
+            a
+            for a in adoptions.get((e["issuer_cik"], e["insider_id"]), [])
+            if a["arrangement_type"] in (e["arrangement_type"], "unknown")
+            or e["arrangement_type"] == "unknown"
             if a["action_date"] is None or end is None or a["action_date"] <= end
         ]
         if cands:
@@ -318,7 +363,9 @@ def _assign_plan_ids(events: list[dict], stats: ReconcileStats) -> None:
         else:
             # Usually a plan adopted before Item 408 took effect (2023), so no adoption was disclosed.
             e["adoption_date"] = None
-            e["plan_id"] = make_plan_id(e["issuer_cik"], e["insider_id"], f"{e['arrangement_type']}:terminate", end)
+            e["plan_id"] = make_plan_id(
+                e["issuer_cik"], e["insider_id"], f"{e['arrangement_type']}:terminate", end
+            )
 
 
 def _drop_repeats(events: list[dict], stats: ReconcileStats) -> list[dict]:
@@ -335,6 +382,7 @@ def _drop_repeats(events: list[dict], stats: ReconcileStats) -> list[dict]:
 
 
 # ---------------------------------------------------------------- tables
+
 
 def _create_from_dicts(con, table_name: str, rows: list[dict]) -> None:
     table = TABLES[table_name]
@@ -361,23 +409,23 @@ def _create_trades(con, tables: set[str]) -> None:
         return _col(have, name, t, alias)
 
     select = f"""
-        SELECT accession || ':' || row_key AS trade_id, accession, {c('form', 'VARCHAR')},
-               CAST(issuer_cik AS BIGINT) AS issuer_cik, {c('issuer_ticker', 'VARCHAR', 'ticker')},
-               insider_id, {c('owner_cik', 'BIGINT', 'insider_cik')}, {c('owner_name', 'VARCHAR', 'insider_name')},
-               {c('is_director', 'BOOLEAN')}, {c('is_officer', 'BOOLEAN')}, {c('is_ten_percent_owner', 'BOOLEAN')},
-               {c('officer_title', 'VARCHAR')}, {c('filed_date', 'DATE', 'filing_date')},
-               {c('transaction_date', 'DATE')}, {c('security_title', 'VARCHAR')},
-               ("table" = 'deriv') AS is_derivative, {c('transaction_code', 'VARCHAR')},
-               {c('shares', 'DOUBLE')}, {c('price', 'DOUBLE')}, {c('acquired_disposed', 'VARCHAR')},
-               {c('shares_owned_after', 'DOUBLE')}, {c('direct_indirect', 'VARCHAR')},
-               {c('aff10b5one', 'BOOLEAN', 'rule_10b5_1_checkbox')},
-               coalesce({ '"footnote_mentions_plan"' if 'footnote_mentions_plan' in have else 'NULL' }, FALSE) AS footnote_mentions_plan,
-               {c('footnote_plan_date', 'DATE', 'footnote_plan_adoption_date')},
-               {c('source_url', 'VARCHAR')}, {c('extraction_method', 'VARCHAR')},
+        SELECT accession || ':' || row_key AS trade_id, accession, {c("form", "VARCHAR")},
+               CAST(issuer_cik AS BIGINT) AS issuer_cik, {c("issuer_ticker", "VARCHAR", "ticker")},
+               insider_id, {c("owner_cik", "BIGINT", "insider_cik")}, {c("owner_name", "VARCHAR", "insider_name")},
+               {c("is_director", "BOOLEAN")}, {c("is_officer", "BOOLEAN")}, {c("is_ten_percent_owner", "BOOLEAN")},
+               {c("officer_title", "VARCHAR")}, {c("filed_date", "DATE", "filing_date")},
+               {c("transaction_date", "DATE")}, {c("security_title", "VARCHAR")},
+               ("table" = 'deriv') AS is_derivative, {c("transaction_code", "VARCHAR")},
+               {c("shares", "DOUBLE")}, {c("price", "DOUBLE")}, {c("acquired_disposed", "VARCHAR")},
+               {c("shares_owned_after", "DOUBLE")}, {c("direct_indirect", "VARCHAR")},
+               {c("aff10b5one", "BOOLEAN", "rule_10b5_1_checkbox")},
+               coalesce({'"footnote_mentions_plan"' if "footnote_mentions_plan" in have else "NULL"}, FALSE) AS footnote_mentions_plan,
+               {c("footnote_plan_date", "DATE", "footnote_plan_adoption_date")},
+               {c("source_url", "VARCHAR")}, {c("extraction_method", "VARCHAR")},
                FALSE AS is_llm_extracted, CAST(NULL AS VARCHAR) AS llm_filled_fields,
-               {c('passage_sha256', 'VARCHAR')}, {c('llm_provider', 'VARCHAR')}, {c('llm_model', 'VARCHAR')},
-               {c('llm_quantization', 'VARCHAR')}, {c('llm_prompt_version', 'VARCHAR')},
-               {c('confidence', 'DOUBLE')}, coalesce({ '"needs_review"' if 'needs_review' in have else 'NULL' }, FALSE) AS needs_review,
+               {c("passage_sha256", "VARCHAR")}, {c("llm_provider", "VARCHAR")}, {c("llm_model", "VARCHAR")},
+               {c("llm_quantization", "VARCHAR")}, {c("llm_prompt_version", "VARCHAR")},
+               {c("confidence", "DOUBLE")}, coalesce({'"needs_review"' if "needs_review" in have else "NULL"}, FALSE) AS needs_review,
                FALSE AS corrected, CAST(NULL AS VARCHAR) AS correction_ids
         FROM wh.trades"""
     con.execute(f"CREATE TABLE trades AS {select}")
@@ -435,8 +483,10 @@ def _create_insiders(con) -> None:
                count(*) FILTER (WHERE src = 'trade') AS n_trades
         FROM a GROUP BY insider_id""")
     rows = con.execute("SELECT insider_id, insider_name FROM insiders").fetchall()
-    con.executemany("UPDATE insiders SET normalized_name = ? WHERE insider_id = ?",
-                    [[normalize_name(n or ""), i] for i, n in rows])
+    con.executemany(
+        "UPDATE insiders SET normalized_name = ? WHERE insider_id = ?",
+        [[normalize_name(n or ""), i] for i, n in rows],
+    )
 
 
 def reconcile(con: duckdb.DuckDBPyConnection) -> ReconcileStats:
@@ -451,14 +501,25 @@ def reconcile(con: duckdb.DuckDBPyConnection) -> ReconcileStats:
     n_by_acc: dict[str, int] = defaultdict(int)
     for e in events:
         n_by_acc[e["filing_accession"]] += 1
-    filing_rows = [{
-        "accession": f["accession"], "issuer_cik": f["cik"], "issuer_name": f["company_name"],
-        "ticker": f["ticker"], "form": f["form"], "filing_date": f["filed_date"],
-        "period_of_report": f["period_of_report"], "is_amendment": f["is_amendment"],
-        "is_inline_xbrl": f["is_inline_xbrl"], "has_ecd_xbrl": f["has_ecd_408_tags"],
-        "has_item408_passage": f["has_item408_passage"], "n_plan_events": n_by_acc.get(f["accession"], 0),
-        "superseded_by": f["superseded_by"], "source_url": f["source_url"],
-    } for f in filings]
+    filing_rows = [
+        {
+            "accession": f["accession"],
+            "issuer_cik": f["cik"],
+            "issuer_name": f["company_name"],
+            "ticker": f["ticker"],
+            "form": f["form"],
+            "filing_date": f["filed_date"],
+            "period_of_report": f["period_of_report"],
+            "is_amendment": f["is_amendment"],
+            "is_inline_xbrl": f["is_inline_xbrl"],
+            "has_ecd_xbrl": f["has_ecd_408_tags"],
+            "has_item408_passage": f["has_item408_passage"],
+            "n_plan_events": n_by_acc.get(f["accession"], 0),
+            "superseded_by": f["superseded_by"],
+            "source_url": f["source_url"],
+        }
+        for f in filings
+    ]
     for e in events:
         e.setdefault("is_llm_extracted", e.get("extraction_method") == "llm")
         e.setdefault("corrected", False)
@@ -489,4 +550,3 @@ def build_dependents(con: duckdb.DuckDBPyConnection, after_links=None) -> None:
         UPDATE filings SET n_plan_events =
             (SELECT count(*) FROM plans p WHERE p.filing_accession = filings.accession)""")
     _create_insiders(con)
-

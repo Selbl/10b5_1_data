@@ -18,8 +18,14 @@ from .public_schema import TABLES
 SITE_FILES = ("manifest.json", "datapackage.json", "RELEASE_NOTES.md", "DATA_DICTIONARY.md", "CITATION.cff")
 
 
-def publish_to_site(release_dir: Path, site_dir: Path, *, doi: str | None = None,
-                    repo_url: str | None = None, keep_versions: int = 3) -> Path:
+def publish_to_site(
+    release_dir: Path,
+    site_dir: Path,
+    *,
+    doi: str | None = None,
+    repo_url: str | None = None,
+    keep_versions: int = 3,
+) -> Path:
     release_dir, site_dir = Path(release_dir), Path(site_dir)
     manifest = json.loads((release_dir / "manifest.json").read_text())
     version = manifest["version"]
@@ -42,20 +48,26 @@ def publish_to_site(release_dir: Path, site_dir: Path, *, doi: str | None = None
     index_path = data / "releases.json"
     index = json.loads(index_path.read_text()) if index_path.exists() else {"releases": []}
     entries = [r for r in index["releases"] if r["version"] != version]
-    entries.append({
-        "version": version,
-        "released": manifest["released"],
-        "schema_version": manifest["schema_version"],
-        "doi": doi,
-        "rows": {k: v["rows"] for k, v in manifest["tables"].items()},
-        "stats": manifest.get("stats", {}),
-    })
+    entries.append(
+        {
+            "version": version,
+            "released": manifest["released"],
+            "schema_version": manifest["schema_version"],
+            "doi": doi,
+            "rows": {k: v["rows"] for k, v in manifest["tables"].items()},
+            "stats": manifest.get("stats", {}),
+        }
+    )
     entries.sort(key=lambda r: _version_key(r["version"]), reverse=True)
     # Older versions stay on Zenodo and GitHub releases; the site keeps a few for comparison.
     for old in entries[keep_versions:]:
         shutil.rmtree(data / old["version"], ignore_errors=True)
     entries = entries[:keep_versions]
-    index = {"latest": entries[0]["version"], "repo_url": repo_url or index.get("repo_url"), "releases": entries}
+    index = {
+        "latest": entries[0]["version"],
+        "repo_url": repo_url or index.get("repo_url"),
+        "releases": entries,
+    }
     index_path.write_text(json.dumps(index, indent=2) + "\n")
     return dest
 

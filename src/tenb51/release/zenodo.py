@@ -23,8 +23,15 @@ import requests
 
 from .public_schema import TABLES
 
-UPLOAD = ["manifest.json", "datapackage.json", "DATA_DICTIONARY.md", "RELEASE_NOTES.md",
-          "corrections_applied.csv", "LICENSE-DATA.md", "CITATION.cff"]
+UPLOAD = [
+    "manifest.json",
+    "datapackage.json",
+    "DATA_DICTIONARY.md",
+    "RELEASE_NOTES.md",
+    "corrections_applied.csv",
+    "LICENSE-DATA.md",
+    "CITATION.cff",
+]
 
 
 class ZenodoError(RuntimeError):
@@ -63,7 +70,9 @@ def build_metadata(base: dict, manifest: dict) -> dict:
 
 
 class Zenodo:
-    def __init__(self, token: str | None = None, sandbox: bool = False, session: requests.Session | None = None):
+    def __init__(
+        self, token: str | None = None, sandbox: bool = False, session: requests.Session | None = None
+    ):
         token = token or os.environ.get("ZENODO_TOKEN")
         if not token:
             raise ZenodoError("set ZENODO_TOKEN (a Zenodo personal access token with deposit scopes)")
@@ -91,14 +100,18 @@ class Zenodo:
         with path.open("rb") as fh:
             self._req("PUT", f"{draft['links']['bucket']}/{path.name}", data=fh)
 
-    def archive(self, release_dir: Path, base_metadata: dict, previous_id: int | None,
-                publish: bool = False) -> ZenodoDraft:
+    def archive(
+        self, release_dir: Path, base_metadata: dict, previous_id: int | None, publish: bool = False
+    ) -> ZenodoDraft:
         manifest = json.loads((release_dir / "manifest.json").read_text())
         draft = self.draft_for(previous_id)
         for f in release_files(release_dir):
             self.upload(draft, f)
-        dep = self._req("PUT", f"/deposit/depositions/{draft['id']}",
-                        json={"metadata": build_metadata(base_metadata, manifest)})
+        dep = self._req(
+            "PUT",
+            f"/deposit/depositions/{draft['id']}",
+            json={"metadata": build_metadata(base_metadata, manifest)},
+        )
         if publish:
             dep = self._req("POST", f"/deposit/depositions/{draft['id']}/actions/publish")
         md = dep.get("metadata", {})

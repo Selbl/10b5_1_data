@@ -34,8 +34,17 @@ from .public_schema import TABLES
 
 DELETE = "__delete__"
 CORRECTION_COLUMNS = (
-    "correction_id", "status", "table", "key", "field", "old_value", "new_value",
-    "reason", "evidence_url", "reported_by", "issue",
+    "correction_id",
+    "status",
+    "table",
+    "key",
+    "field",
+    "old_value",
+    "new_value",
+    "reason",
+    "evidence_url",
+    "reported_by",
+    "issue",
 )
 # Columns a correction may not set directly: they are derived by the builder.
 PROTECTED = {"is_llm_extracted", "corrected", "correction_ids"}
@@ -105,7 +114,9 @@ def load_corrections(path: Path) -> list[Correction]:
             if c.field in PROTECTED or c.field in table.primary_key:
                 raise CorrectionError(f"{c.correction_id}: {c.field} cannot be corrected directly")
         if len(c.key.split("|")) != len(table.primary_key):
-            raise CorrectionError(f"{c.correction_id}: key must have {len(table.primary_key)} part(s) for {c.table}")
+            raise CorrectionError(
+                f"{c.correction_id}: key must have {len(table.primary_key)} part(s) for {c.table}"
+            )
     return out
 
 
@@ -118,8 +129,12 @@ def _has_column(con: duckdb.DuckDBPyConnection, table: str, column: str) -> bool
     return column in [r[0] for r in con.execute(f'DESCRIBE "{table}"').fetchall()]
 
 
-def apply_corrections(con: duckdb.DuckDBPyConnection, corrections_dir: Path,
-                      tables: set[str] | None = None, report: CorrectionReport | None = None) -> CorrectionReport:
+def apply_corrections(
+    con: duckdb.DuckDBPyConnection,
+    corrections_dir: Path,
+    tables: set[str] | None = None,
+    report: CorrectionReport | None = None,
+) -> CorrectionReport:
     """Apply accepted corrections and additions for ``tables`` (default all) in ``con``.
 
     Tables must already have the release columns (see ``build.stage_tables``).
@@ -151,7 +166,9 @@ def apply_corrections(con: duckdb.DuckDBPyConnection, corrections_dir: Path,
             report.applied.append(c.correction_id)
             continue
 
-        row = con.execute(f'SELECT CAST("{c.field}" AS VARCHAR) FROM "{c.table}" WHERE {where}', params).fetchone()
+        row = con.execute(
+            f'SELECT CAST("{c.field}" AS VARCHAR) FROM "{c.table}" WHERE {where}', params
+        ).fetchone()
         if row is None:
             report.missing_row.append(c.correction_id)
             continue
@@ -196,8 +213,10 @@ def _sql_type(t: str) -> str:
 def _same(a: str, b: str, col_type: str) -> bool:
     a, b = (a or "").strip(), (b or "").strip()
     if col_type == "boolean":
-        return a.lower() in {"true", "1", "t", "yes"} and b.lower() in {"true", "1", "t", "yes"} or (
-            a.lower() in {"false", "0", "f", "no", ""} and b.lower() in {"false", "0", "f", "no", ""}
+        return (
+            a.lower() in {"true", "1", "t", "yes"}
+            and b.lower() in {"true", "1", "t", "yes"}
+            or (a.lower() in {"false", "0", "f", "no", ""} and b.lower() in {"false", "0", "f", "no", ""})
         )
     if col_type in {"number", "integer"} and a and b:
         try:

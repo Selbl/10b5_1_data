@@ -17,22 +17,54 @@ def release() -> None:
 
 
 @release.command("build")
-@click.option("--db", "database", type=click.Path(path_type=Path), default=Path("data/warehouse.duckdb"),
-              show_default=True, help="Pipeline warehouse to release from.")
-@click.option("--out", "out_root", type=click.Path(path_type=Path), default=Path("dist/releases"), show_default=True)
-@click.option("--version", "version", default=None, help="Release version, vYYYY.MM or vYYYY.MM.N (default: this month).")
-@click.option("--corrections", "corrections_dir", type=click.Path(path_type=Path), default=None,
-              help="Corrections folder (default: data/corrections).")
-@click.option("--scoreboard", type=click.Path(path_type=Path), default=None,
-              help="Markdown accuracy table from the validation stage, included in the release notes.")
+@click.option(
+    "--db",
+    "database",
+    type=click.Path(path_type=Path),
+    default=Path("data/warehouse.duckdb"),
+    show_default=True,
+    help="Pipeline warehouse to release from.",
+)
+@click.option(
+    "--out", "out_root", type=click.Path(path_type=Path), default=Path("dist/releases"), show_default=True
+)
+@click.option(
+    "--version",
+    "version",
+    default=None,
+    help="Release version, vYYYY.MM or vYYYY.MM.N (default: this month).",
+)
+@click.option(
+    "--corrections",
+    "corrections_dir",
+    type=click.Path(path_type=Path),
+    default=None,
+    help="Corrections folder (default: data/corrections).",
+)
+@click.option(
+    "--scoreboard",
+    type=click.Path(path_type=Path),
+    default=None,
+    help="Markdown accuracy table from the validation stage, included in the release notes.",
+)
 @click.option("--released", default=None, help="Release date (YYYY-MM-DD); default today.")
-@click.option("--allow-errors", is_flag=True, help="Write the release even if validation fails (for inspection only).")
+@click.option(
+    "--allow-errors", is_flag=True, help="Write the release even if validation fails (for inspection only)."
+)
 def build_cmd(database, out_root, version, corrections_dir, scoreboard, released, allow_errors):
     """Reconcile the warehouse and write a frozen release."""
     version = version or default_version()
     try:
-        result = build_release(database, out_root, version, Path.cwd(), corrections_dir=corrections_dir,
-                               scoreboard=scoreboard, released=released, allow_errors=allow_errors)
+        result = build_release(
+            database,
+            out_root,
+            version,
+            Path.cwd(),
+            corrections_dir=corrections_dir,
+            scoreboard=scoreboard,
+            released=released,
+            allow_errors=allow_errors,
+        )
     except ReleaseError as e:
         raise click.ClickException(str(e)) from e
     click.echo(f"Release {result.version} written to {result.out_dir}")
@@ -54,7 +86,9 @@ def site_cmd(release_dir, site_dir, doi, repo_url):
 
 
 @release.command("dictionary")
-@click.option("--out", type=click.Path(path_type=Path), default=Path("docs/DATA_DICTIONARY.md"), show_default=True)
+@click.option(
+    "--out", type=click.Path(path_type=Path), default=Path("docs/DATA_DICTIONARY.md"), show_default=True
+)
 def dictionary_cmd(out):
     """Regenerate the data dictionary in docs/."""
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -64,11 +98,22 @@ def dictionary_cmd(out):
 
 @release.command("zenodo")
 @click.argument("release_dir", type=click.Path(exists=True, file_okay=False, path_type=Path))
-@click.option("--metadata", type=click.Path(exists=True, path_type=Path), default=Path("zenodo.json"), show_default=True)
-@click.option("--previous", "previous_id", type=int, default=None,
-              help="Deposition ID of the previous version (omit for the very first release).")
+@click.option(
+    "--metadata", type=click.Path(exists=True, path_type=Path), default=Path("zenodo.json"), show_default=True
+)
+@click.option(
+    "--previous",
+    "previous_id",
+    type=int,
+    default=None,
+    help="Deposition ID of the previous version (omit for the very first release).",
+)
 @click.option("--sandbox", is_flag=True, help="Use sandbox.zenodo.org.")
-@click.option("--publish", is_flag=True, help="Publish immediately. A published DOI cannot be deleted; default leaves a draft.")
+@click.option(
+    "--publish",
+    is_flag=True,
+    help="Publish immediately. A published DOI cannot be deleted; default leaves a draft.",
+)
 def zenodo_cmd(release_dir, metadata, previous_id, sandbox, publish):
     """Upload a built release to Zenodo as a new version (draft by default). Needs ZENODO_TOKEN."""
     import json
@@ -76,7 +121,9 @@ def zenodo_cmd(release_dir, metadata, previous_id, sandbox, publish):
     from .zenodo import Zenodo, ZenodoError
 
     try:
-        res = Zenodo(sandbox=sandbox).archive(release_dir, json.loads(metadata.read_text()), previous_id, publish)
+        res = Zenodo(sandbox=sandbox).archive(
+            release_dir, json.loads(metadata.read_text()), previous_id, publish
+        )
     except ZenodoError as e:
         raise click.ClickException(str(e)) from e
     state = "published" if res.published else "draft (review and publish on Zenodo)"

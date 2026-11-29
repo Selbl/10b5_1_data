@@ -19,7 +19,9 @@ from tenb51.release.site import publish_to_site
 from . import sample_warehouse as W
 
 REPO = Path(__file__).resolve().parents[2]
-CORR_HEADER = "correction_id,status,table,key,field,old_value,new_value,reason,evidence_url,reported_by,issue\n"
+CORR_HEADER = (
+    "correction_id,status,table,key,field,old_value,new_value,reason,evidence_url,reported_by,issue\n"
+)
 
 
 @pytest.fixture
@@ -35,8 +37,9 @@ def no_corrections(tmp_path):
 
 
 def build(warehouse, tmp_path, corrections, version="v2026.12", **kw):
-    return build_release(warehouse, tmp_path / "out", version, REPO, corrections_dir=corrections,
-                         released="2026-12-01", **kw)
+    return build_release(
+        warehouse, tmp_path / "out", version, REPO, corrections_dir=corrections, released="2026-12-01", **kw
+    )
 
 
 def q(path: Path, sql: str):
@@ -67,8 +70,15 @@ def test_release_files_and_formats(warehouse, tmp_path, no_corrections):
             csv_rows = sum(1 for _ in reader)
         assert header == TABLES[name].column_names
         assert csv_rows == pq_rows == res.row_counts[name]
-    for f in ("datapackage.json", "DATA_DICTIONARY.md", "RELEASE_NOTES.md", "manifest.json",
-              "corrections_applied.csv", "LICENSE-DATA.md", "CITATION.cff"):
+    for f in (
+        "datapackage.json",
+        "DATA_DICTIONARY.md",
+        "RELEASE_NOTES.md",
+        "manifest.json",
+        "corrections_applied.csv",
+        "LICENSE-DATA.md",
+        "CITATION.cff",
+    ):
         assert (out / f).exists(), f
     # 5 Alpha/Beta events, minus the superseded original 10-Q.
     assert res.row_counts["plans"] == 5
@@ -91,11 +101,16 @@ def test_datapackage_matches_schema(warehouse, tmp_path, no_corrections):
 def test_every_row_links_to_edgar(warehouse, tmp_path, no_corrections):
     out = build(warehouse, tmp_path, no_corrections).out_dir
     for name in ("filings", "plans", "trades"):
-        bad = q(out / f"{name}.parquet",
-                "SELECT count(*) FROM {p} WHERE source_url IS NULL OR source_url NOT LIKE 'https://www.sec.gov/Archives/edgar/data/%'")
+        bad = q(
+            out / f"{name}.parquet",
+            "SELECT count(*) FROM {p} WHERE source_url IS NULL OR source_url NOT LIKE 'https://www.sec.gov/Archives/edgar/data/%'",
+        )
         assert bad[0][0] == 0, name
     derived = q(out / "filings.parquet", f"SELECT source_url FROM {{p}} WHERE accession = '{W.A_10K}'")[0][0]
-    assert derived == f"https://www.sec.gov/Archives/edgar/data/{W.ALPHA}/{W.A_10K.replace('-', '')}/{W.A_10K}-index.htm"
+    assert (
+        derived
+        == f"https://www.sec.gov/Archives/edgar/data/{W.ALPHA}/{W.A_10K.replace('-', '')}/{W.A_10K}-index.htm"
+    )
 
 
 def test_llm_rows_are_flagged(warehouse, tmp_path, no_corrections):
@@ -164,8 +179,13 @@ def test_termination_shares_plan_id_with_adoption(warehouse, tmp_path, no_correc
 def test_trade_links(warehouse, tmp_path, no_corrections):
     out = build(warehouse, tmp_path, no_corrections).out_dir
     p = plans_by(out)
-    links = {(r[0], r[1]): (r[2], r[3]) for r in q(out / "plan_trade_links.parquet",
-             "SELECT plan_id, trade_id, link_method, link_confidence FROM {p}")}
+    links = {
+        (r[0], r[1]): (r[2], r[3])
+        for r in q(
+            out / "plan_trade_links.parquet",
+            "SELECT plan_id, trade_id, link_method, link_confidence FROM {p}",
+        )
+    }
     jane, john = p[(W.A_10Q, "Doe", "adopt")]["plan_id"], p[(W.A_10Q, "Smith", "adopt")]["plan_id"]
     assert links[(jane, "0001800001-24-000101:nd1")][0] == "checkbox_window"
     assert links[(jane, "0001800001-24-000102:nd1")] == ("footnote_date", 1.0)
@@ -177,7 +197,9 @@ def test_trade_links(warehouse, tmp_path, no_corrections):
 
 def test_insiders_table(warehouse, tmp_path, no_corrections):
     out = build(warehouse, tmp_path, no_corrections).out_dir
-    rows = {r[0]: r for r in q(out / "insiders.parquet", "SELECT insider_id, n_plan_events, n_trades FROM {p}")}
+    rows = {
+        r[0]: r for r in q(out / "insiders.parquet", "SELECT insider_id, n_plan_events, n_trades FROM {p}")
+    }
     assert rows[f"cik:{W.JANE_CIK}"][1:] == (2, 3)
     assert f"name:{W.BETA}:alex roe" in rows
 
@@ -201,24 +223,30 @@ def write_corrections(d: Path, rows: list[str], additions: str | None = None) ->
 
 
 def test_corrections_are_applied_and_marked(warehouse, tmp_path):
-    base = plans_by(build(warehouse, tmp_path, tmp_path, "v2026.11").out_dir)  # tmp_path has no corrections.csv
+    base = plans_by(
+        build(warehouse, tmp_path, tmp_path, "v2026.11").out_dir
+    )  # tmp_path has no corrections.csv
     john_id = base[(W.A_10Q, "Smith", "adopt")]["plan_event_id"]
     jane_id = base[(W.A_10Q, "Doe", "adopt")]["plan_event_id"]
     pat_id = base[(W.B_10Q_2, "Lee", "adopt")]["plan_event_id"]
     d = tmp_path / "corr"
     d.mkdir()
-    write_corrections(d, [
-        f"C0001,accepted,plans,{john_id},needs_review,true,false,Checked the filing,https://www.sec.gov/x,reviewer,12",
-        f"C0002,accepted,plans,{jane_id},aggregate_shares,99,60000,Typo,,,13",  # stale: old value is 50000
-        f"C0003,accepted,plans,{pat_id},__delete__,,,Not a 10b5-1 plan,,,14",
-        f"C0004,pending,plans,{john_id},insider_title,,Lead Director,,,,15",
-        "C0005,accepted,plans,0000000000-00-000000:01,insider_title,,X,,,,16",
-    ], additions=(
-        "plan_event_id,plan_id,issuer_cik,insider_id,insider_name,action,arrangement_type,action_date,"
-        "filing_accession,filing_date,source_url\n"
-        f"{W.A_10Q}:90,manual1,{W.ALPHA},name:{W.ALPHA}:sam poe,Sam Poe,adopt,rule10b5_1,2024-01-05,"
-        f"{W.A_10Q},2024-05-02,https://www.sec.gov/Archives/edgar/data/{W.ALPHA}/000900000124000010/\n"
-    ))
+    write_corrections(
+        d,
+        [
+            f"C0001,accepted,plans,{john_id},needs_review,true,false,Checked the filing,https://www.sec.gov/x,reviewer,12",
+            f"C0002,accepted,plans,{jane_id},aggregate_shares,99,60000,Typo,,,13",  # stale: old value is 50000
+            f"C0003,accepted,plans,{pat_id},__delete__,,,Not a 10b5-1 plan,,,14",
+            f"C0004,pending,plans,{john_id},insider_title,,Lead Director,,,,15",
+            "C0005,accepted,plans,0000000000-00-000000:01,insider_title,,X,,,,16",
+        ],
+        additions=(
+            "plan_event_id,plan_id,issuer_cik,insider_id,insider_name,action,arrangement_type,action_date,"
+            "filing_accession,filing_date,source_url\n"
+            f"{W.A_10Q}:90,manual1,{W.ALPHA},name:{W.ALPHA}:sam poe,Sam Poe,adopt,rule10b5_1,2024-01-05,"
+            f"{W.A_10Q},2024-05-02,https://www.sec.gov/Archives/edgar/data/{W.ALPHA}/000900000124000010/\n"
+        ),
+    )
     res = build(warehouse, tmp_path, d, "v2026.12")
     p = plans_by(res.out_dir)
     john = p[(W.A_10Q, "Smith", "adopt")]
@@ -227,7 +255,9 @@ def test_corrections_are_applied_and_marked(warehouse, tmp_path):
     assert p[(W.A_10Q, "Doe", "adopt")]["aggregate_shares"] == 50000
     assert (W.B_10Q_2, "Lee", "adopt") not in p
     sam = p[(W.A_10Q, "Poe", "adopt")]
-    assert sam["extraction_method"] == "manual" and sam["corrected"] is True and sam["is_llm_extracted"] is False
+    assert (
+        sam["extraction_method"] == "manual" and sam["corrected"] is True and sam["is_llm_extracted"] is False
+    )
     m = json.loads((res.out_dir / "manifest.json").read_text())["corrections"]
     assert sorted(m["applied"]) == ["C0001", "C0003"]
     assert [s["correction_id"] for s in m["stale"]] == ["C0002"]
@@ -259,8 +289,15 @@ def test_bad_versions(v):
 
 
 def test_validation_blocks_llm_row_without_model(tmp_path, no_corrections):
-    bad = S.PlanRecord(accession=W.A_10K, cik=W.ALPHA, insider_name="Kim Ray", action="adopt",
-                       plan_date="2024-10-01", extraction_method="llm", llm_prompt_version="p1")
+    bad = S.PlanRecord(
+        accession=W.A_10K,
+        cik=W.ALPHA,
+        insider_name="Kim Ray",
+        action="adopt",
+        plan_date="2024-10-01",
+        extraction_method="llm",
+        llm_prompt_version="p1",
+    )
     wh = W.write_warehouse(tmp_path / "wh.duckdb", extra_records=[bad])
     with pytest.raises(ReleaseError, match="without llm_model"):
         build(wh, tmp_path, no_corrections)

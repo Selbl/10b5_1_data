@@ -28,12 +28,23 @@ class FakeSession:
         if url.endswith("/actions/newversion"):
             return FakeResp(body={"links": {"latest_draft": "https://zenodo.org/api/deposit/depositions/2"}})
         if method == "GET":
-            return FakeResp(body={"id": 2, "files": [{"id": "old"}], "links": {"bucket": "https://zenodo.org/api/files/b"}})
+            return FakeResp(
+                body={
+                    "id": 2,
+                    "files": [{"id": "old"}],
+                    "links": {"bucket": "https://zenodo.org/api/files/b"},
+                }
+            )
         if method == "PUT" and url.endswith("/deposit/depositions/2"):
             md = kw["json"]["metadata"]
             assert md["version"] == "v2026.12" and md["license"] == "cc-by-4.0"
-            return FakeResp(body={"id": 2, "links": {"html": "https://zenodo.org/deposit/2"},
-                                  "metadata": {"prereserve_doi": {"doi": "10.5281/zenodo.2"}}})
+            return FakeResp(
+                body={
+                    "id": 2,
+                    "links": {"html": "https://zenodo.org/deposit/2"},
+                    "metadata": {"prereserve_doi": {"doi": "10.5281/zenodo.2"}},
+                }
+            )
         return FakeResp()
 
 
@@ -41,13 +52,19 @@ def test_new_version_draft(tmp_path):
     wh = W.write_warehouse(tmp_path / "wh.duckdb")
     corr = tmp_path / "c"
     corr.mkdir()
-    out = build_release(wh, tmp_path / "out", "v2026.12", REPO, corrections_dir=corr, released="2026-12-01").out_dir
+    out = build_release(
+        wh, tmp_path / "out", "v2026.12", REPO, corrections_dir=corr, released="2026-12-01"
+    ).out_dir
     s = FakeSession()
-    res = Zenodo(token="t", session=s).archive(out, json.loads((REPO / "zenodo.json").read_text()), previous_id=1)
+    res = Zenodo(token="t", session=s).archive(
+        out, json.loads((REPO / "zenodo.json").read_text()), previous_id=1
+    )
     assert res.doi == "10.5281/zenodo.2" and not res.published
     assert ("DELETE", "/deposit/depositions/2/files/old") in s.calls
     uploads = [u for m, u in s.calls if m == "PUT" and "/files/b/" in u]
-    assert any(u.endswith("plans.parquet") for u in uploads) and any(u.endswith("manifest.json") for u in uploads)
+    assert any(u.endswith("plans.parquet") for u in uploads) and any(
+        u.endswith("manifest.json") for u in uploads
+    )
     assert not any(u.endswith("/actions/publish") for _, u in s.calls)
 
 

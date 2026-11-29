@@ -39,7 +39,11 @@ from .reconcile import ReconcileStats, build_dependents, reconcile
 VERSION_RE = re.compile(r"^v(\d{4})\.(0[1-9]|1[0-2])(?:\.(\d+))?$")
 DATASET_NAME = "10b5-1-plans"
 DATASET_TITLE = "Rule 10b5-1 Plan Disclosures and Insider Trades (EDGAR)"
-LICENSE = {"name": "CC-BY-4.0", "path": "https://creativecommons.org/licenses/by/4.0/", "title": "Creative Commons Attribution 4.0"}
+LICENSE = {
+    "name": "CC-BY-4.0",
+    "path": "https://creativecommons.org/licenses/by/4.0/",
+    "title": "Creative Commons Attribution 4.0",
+}
 
 
 class ReleaseError(RuntimeError):
@@ -66,6 +70,7 @@ def check_version(version: str) -> None:
 
 # ---------------------------------------------------------------- staging
 
+
 def _edgar_url_sql(accession_col: str, cik_col: str) -> str:
     """EDGAR filing index URL from an accession and a CIK, in SQL."""
     return (
@@ -84,7 +89,9 @@ _URL_SOURCES = {
 CORE = {"filings", "plans", "trades"}
 
 
-def stage_tables(con: duckdb.DuckDBPyConnection, corrections_dir: Path) -> tuple[ReconcileStats, corr.CorrectionReport]:
+def stage_tables(
+    con: duckdb.DuckDBPyConnection, corrections_dir: Path
+) -> tuple[ReconcileStats, corr.CorrectionReport]:
     """Create the release tables in ``main`` from the warehouse attached as ``wh``.
 
     Order matters: corrections to plans and trades apply before links and
@@ -94,8 +101,9 @@ def stage_tables(con: duckdb.DuckDBPyConnection, corrections_dir: Path) -> tuple
     for name in CORE:
         _derive(con, TABLES[name])
     report = corr.apply_corrections(con, corrections_dir, CORE)
-    build_dependents(con, after_links=lambda: corr.apply_corrections(
-        con, corrections_dir, {"plan_trade_links"}, report))
+    build_dependents(
+        con, after_links=lambda: corr.apply_corrections(con, corrections_dir, {"plan_trade_links"}, report)
+    )
     corr.apply_corrections(con, corrections_dir, {"insiders"}, report)
     return stats, report
 
@@ -117,7 +125,7 @@ def _derive(con: duckdb.DuckDBPyConnection, table: Table) -> None:
             con.execute(f'UPDATE "{name}" SET needs_review = TRUE WHERE xbrl_llm_agree = FALSE')
     if "confidence" in cols:
         con.execute(
-            f"UPDATE \"{name}\" SET confidence = 1.0 WHERE confidence IS NULL "
+            f'UPDATE "{name}" SET confidence = 1.0 WHERE confidence IS NULL '
             f"AND extraction_method IN ('xbrl', 'form4_xml', 'manual')"
         )
     if "corrected" in cols:
@@ -125,6 +133,7 @@ def _derive(con: duckdb.DuckDBPyConnection, table: Table) -> None:
 
 
 # ---------------------------------------------------------------- checks
+
 
 def validate(con: duckdb.DuckDBPyConnection) -> list[str]:
     """Return a list of blocking errors. An empty list means the release can ship."""
@@ -159,7 +168,7 @@ def validate(con: duckdb.DuckDBPyConnection) -> list[str]:
                 errors.append(f"{name}.source_url: {bad} link(s) not on www.sec.gov")
         if "is_llm_extracted" in table.column_names:
             bad = con.execute(
-                f"SELECT count(*) FROM \"{name}\" WHERE is_llm_extracted AND "
+                f'SELECT count(*) FROM "{name}" WHERE is_llm_extracted AND '
                 f"(llm_model IS NULL OR llm_model = '' OR llm_prompt_version IS NULL OR llm_prompt_version = '')"
             ).fetchone()[0]
             if bad:
@@ -184,6 +193,7 @@ def validate(con: duckdb.DuckDBPyConnection) -> list[str]:
 
 
 # ---------------------------------------------------------------- writing
+
 
 def _sha256(path: Path) -> str:
     h = hashlib.sha256()
@@ -246,20 +256,22 @@ def datapackage(version: str, files: dict[str, dict], released: str) -> dict:
                 {"fields": col, "reference": {"resource": ref, "fields": ref_col}}
                 for col, ref, ref_col in table.foreign_keys
             ]
-        resources.append({
-            "name": name,
-            "path": files[name]["csv_gz"]["path"],
-            "format": "csv",
-            "compression": "gz",
-            "mediatype": "text/csv",
-            "encoding": "utf-8",
-            "description": table.description,
-            "hash": f"sha256:{files[name]['csv_gz']['sha256']}",
-            "bytes": files[name]["csv_gz"]["bytes"],
-            "schema": schema,
-            "x_parquet": files[name]["parquet"],
-            "x_rows": files[name]["rows"],
-        })
+        resources.append(
+            {
+                "name": name,
+                "path": files[name]["csv_gz"]["path"],
+                "format": "csv",
+                "compression": "gz",
+                "mediatype": "text/csv",
+                "encoding": "utf-8",
+                "description": table.description,
+                "hash": f"sha256:{files[name]['csv_gz']['sha256']}",
+                "bytes": files[name]["csv_gz"]["bytes"],
+                "schema": schema,
+                "x_parquet": files[name]["parquet"],
+                "x_rows": files[name]["rows"],
+            }
+        )
     return {
         "profile": "data-package",
         "name": DATASET_NAME,
@@ -278,7 +290,7 @@ def release_stats(con: duckdb.DuckDBPyConnection) -> dict:
     for name in ("plans", "trades"):
         row = con.execute(
             f"SELECT count(*), count(*) FILTER (WHERE is_llm_extracted), "
-            f"count(*) FILTER (WHERE needs_review), count(*) FILTER (WHERE corrected) FROM \"{name}\""
+            f'count(*) FILTER (WHERE needs_review), count(*) FILTER (WHERE corrected) FROM "{name}"'
         ).fetchone()
         s[name] = dict(zip(("rows", "llm_rows", "needs_review", "corrected"), row, strict=True))
     s["plans_by_year"] = con.execute(
@@ -295,9 +307,15 @@ def release_stats(con: duckdb.DuckDBPyConnection) -> dict:
     return s
 
 
-def render_release_notes(version: str, released: str, stats: dict, report: corr.CorrectionReport,
-                         warnings: list[str], scoreboard: str | None,
-                         rstats: ReconcileStats | None = None) -> str:
+def render_release_notes(
+    version: str,
+    released: str,
+    stats: dict,
+    report: corr.CorrectionReport,
+    warnings: list[str],
+    scoreboard: str | None,
+    rstats: ReconcileStats | None = None,
+) -> str:
     p, t = stats["plans"], stats["trades"]
     lo, hi = stats["filing_date_range"]
     lines = [
