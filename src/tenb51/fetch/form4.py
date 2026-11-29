@@ -1,0 +1,301 @@
+"""Form 4 trades, from SEC Insider Transactions Data Sets or single Form 4 XML.
+
+The quarterly data sets (``YYYYqN_form345.zip``) hold tab-separated tables
+keyed by ACCESSION_NUMBER: SUBMISSION, REPORTINGOWNER, NONDERIV_TRANS,
+DERIV_TRANS, FOOTNOTES and others. Column lookups here are case-insensitive
+and tolerate missing columns, because the SEC adds fields over time (the
+AFF10B5ONE checkbox flag appeared after the April 2023 Form 4 amendments).
+"""
+
+from __future__ import annotations
+
+import csv
+import io
+import re
+import zipfile
+from collections import defaultdict
+from collections.abc import Iterable, Iterator
+from datetime import date
+
+from lxml import etree
+
+from tenb51.fetch.dates import parse_date
+from tenb51.fetch.passages import KEYWORDS
+from tenb51.schema import ExtractionMethod, QueueItem, Section, Trade, make_insider_id, sha256_text
+
+csv.field_size_limit(10**8)
+
+_FN_DATE = re.compile(
+    r"(?i)\b(?:adopted|entered\s+into|established|effective)\b[^.;]{0,80}?"
+    r"([A-Z][a-z]{2,8}\.?\s+\d{1,2},?\s+\d{4}|\d{1,2}/\d{1,2}/\d{2,4}|\d{4}-\d{2}-\d{2})"
+)
+
+
+def mentions_plan(text: str | None) -> bool:
+    return bool(text and KEYWORDS.search(text))
+
+
+def footnote_plan_date(text: str | None) -> date | None:
+    """Plan adoption date stated in a footnote, e.g. 'pursuant to a Rule 10b5-1 plan adopted on May 3, 2024'."""
+    if not mentions_plan(text):
+        return None
+    m = _FN_DATE.search(text or "")
+    return parse_date(m.group(1)) if m else None
+
+
+def _bool(v: str | None) -> bool | None:
+    if v is None:
+        return None
+    v = v.strip().lower()
+    if v in ("1", "true", "y", "yes", "x"):
+        return True
+    if v in ("0", "false", "n", "no"):
+        return False
+    return None
+
+
+def _float(v: str | None) -> float | None:
+    if v is None or not v.strip():
+        return None
+    try:
+        return float(v.replace(",", "").replace("$", ""))
+    except ValueError:
+        return None
+
+
+def _int(v: str | None) -> int | None:
+    try:
+        return int(v) if v and v.strip() else None
+    except ValueError:
+        return None
+
+
+class _Row(dict):
+    def g(self, *names: str) -> str | None:
+        for n in names:
+            v = self.get(n.upper())
+            if v is not None and v != "":
+                return v
+        return None
+
+
+def _read_tsv(zf: zipfile.ZipFile, stem: str) -> Iterator[_Row]:
+    names = {n.rsplit("/", 1)[-1].upper(): n for n in zf.namelist()}
+    member = names.get(f"{stem}.TSV")
+    if not member:
+        return
+    with zf.open(member) as fh:
+        reader = csv.DictReader(
+            io.TextIOWrapper(fh, encoding="utf-8", errors="replace"), delimiter="\t", quoting=csv.QUOTE_NONE
+        )
+        for r in reader:
+            yield _Row(
+                {(k or "").strip().upper(): (v.strip() if isinstance(v, str) else v) for k, v in r.items()}
+            )
+
+
+def _fn_ids(row: _Row) -> list[str]:
+    ids: set[str] = set()
+    for k, v in row.items():
+        if k.endswith("_FN") and v:
+            ids.update(x.strip() for x in v.split(",") if x.strip())
+    return sorted(ids)
+
+
+def parse_insider_dataset(data: bytes, source_url: str | None = None) -> tuple[list[Trade], list[QueueItem]]:
+    """Trades (non-derivative and derivative) and plan-related footnotes from one quarterly zip."""
+    zf = zipfile.ZipFile(io.BytesIO(data))
+    subs = {r["ACCESSION_NUMBER"]: r for r in _read_tsv(zf, "SUBMISSION")}
+    owners: dict[str, list[_Row]] = defaultdict(list)
+    for r in _read_tsv(zf, "REPORTINGOWNER"):
+        owners[r["ACCESSION_NUMBER"]].append(r)
+    notes: dict[str, dict[str, str]] = defaultdict(dict)
+    for r in _read_tsv(zf, "FOOTNOTES"):
+        notes[r["ACCESSION_NUMBER"]][r.g("FOOTNOTE_ID") or ""] = r.g("FOOTNOTE_TXT") or ""
+
+    trades: list[Trade] = []
+    for table, stem, sk in (
+        ("nonderiv", "NONDERIV_TRANS", "NONDERIV_TRANS_SK"),
+        ("deriv", "DERIV_TRANS", "DERIV_TRANS_SK"),
+    ):
+        for r in _read_tsv(zf, stem):
+            acc = r["ACCESSION_NUMBER"]
+            sub = subs.get(acc)
+            if sub is None:
+                continue
+            form = sub.g("DOCUMENT_TYPE") or "4"
+            if not form.startswith("4"):
+                continue
+            fn_ids = _fn_ids(r)
+            fn_texts = [notes[acc].get(i, "") for i in fn_ids]
+            plan_fns = [t for t in fn_texts if mentions_plan(t)]
+            issuer = _int(sub.g("ISSUERCIK")) or 0
+            for o in owners.get(acc) or [_Row()]:
+                trades.append(
+                    _trade_from_rows(
+                        acc,
+                        table,
+                        r.g(sk) or str(len(trades)),
+                        r,
+                        sub,
+                        o,
+                        issuer,
+                        form,
+                        fn_ids,
+                        plan_fns,
+                        source_url,
+                    )
+                )
+    queue = [
+        QueueItem(
+            accession=acc,
+            cik=_int(subs[acc].g("ISSUERCIK")) or 0,
+            form=subs[acc].g("DOCUMENT_TYPE") or "4",
+            filed_date=parse_date(subs[acc].g("FILING_DATE")) or date.min,
+            section=Section.form4_footnote,
+            passage_text=txt,
+            passage_sha256=sha256_text(txt),
+            footnote_id=fid,
+            source_url=source_url,
+        )
+        for acc, fns in notes.items()
+        if acc in subs and (subs[acc].g("DOCUMENT_TYPE") or "4").startswith("4")
+        for fid, txt in fns.items()
+        if mentions_plan(txt)
+    ]
+    return trades, queue
+
+
+def _trade_from_rows(acc, table, row_key, r, sub, o, issuer, form, fn_ids, plan_fns, source_url) -> Trade:
+    rel = (o.g("RPTOWNER_RELATIONSHIP") or "").lower()
+    owner_cik = _int(o.g("RPTOWNERCIK"))
+    owner_name = o.g("RPTOWNERNAME") or ""
+    fn_date = next((d for d in (footnote_plan_date(t) for t in plan_fns) if d), None)
+    return Trade(
+        accession=acc,
+        source_url=source_url,
+        extraction_method=ExtractionMethod.form4_xml,
+        issuer_cik=issuer,
+        issuer_ticker=sub.g("ISSUERTRADINGSYMBOL"),
+        owner_cik=owner_cik,
+        owner_name=owner_name,
+        insider_id=make_insider_id(owner_name, issuer, owner_cik),
+        is_director="director" in rel if rel else None,
+        is_officer="officer" in rel if rel else None,
+        is_ten_percent_owner=("tenpercent" in rel.replace(" ", "") or "10%" in rel) if rel else None,
+        officer_title=o.g("RPTOWNER_TITLE"),
+        table=table,
+        row_key=f"{table}:{row_key}",
+        security_title=r.g("SECURITY_TITLE"),
+        transaction_date=parse_date(r.g("TRANS_DATE")),
+        transaction_code=r.g("TRANS_CODE"),
+        shares=_float(r.g("TRANS_SHARES")),
+        price=_float(r.g("TRANS_PRICEPERSHARE")),
+        acquired_disposed=r.g("TRANS_ACQUIRED_DISP_CD"),
+        shares_owned_after=_float(r.g("SHRS_OWND_FOLWNG_TRANS")),
+        direct_indirect=r.g("DIRECT_INDIRECT_OWNERSHIP"),
+        form=form,
+        filed_date=parse_date(sub.g("FILING_DATE")),
+        aff10b5one=_bool(sub.g("AFF10B5ONE")),
+        footnote_ids=fn_ids,
+        footnote_mentions_plan=bool(plan_fns),
+        footnote_plan_date=fn_date,
+    )
+
+
+# ------------------------------------------------------------ single Form 4 XML
+
+
+def _x(el, path: str) -> str | None:
+    found = el.find(path)
+    if found is None:
+        return None
+    v = found.find("value")
+    t = (v.text if v is not None else found.text) or ""
+    return t.strip() or None
+
+
+def _xml_fn_ids(el) -> list[str]:
+    return sorted({f.get("id") for f in el.iter("footnoteId") if f.get("id")})
+
+
+def parse_form4_xml(
+    xml: bytes | str, *, accession: str, filed_date: date | None = None, source_url: str | None = None
+) -> tuple[list[Trade], list[QueueItem]]:
+    """Parse one ownershipDocument (the XML primary document of a Form 4)."""
+    if isinstance(xml, str):
+        xml = xml.encode("utf-8")
+    root = etree.fromstring(xml, etree.XMLParser(recover=True, resolve_entities=False, no_network=True))
+    form = _x(root, "documentType") or "4"
+    issuer = _int(_x(root, "issuer/issuerCik")) or 0
+    ticker = _x(root, "issuer/issuerTradingSymbol")
+    aff = _bool(_x(root, "aff10b5One"))
+    notes = {f.get("id"): " ".join("".join(f.itertext()).split()) for f in root.iter("footnote")}
+    owners = root.findall("reportingOwner")
+    trades: list[Trade] = []
+    for table, path in (
+        ("nonderiv", "nonDerivativeTable/nonDerivativeTransaction"),
+        ("deriv", "derivativeTable/derivativeTransaction"),
+    ):
+        for i, t in enumerate(root.findall(path)):
+            fn_ids = _xml_fn_ids(t)
+            plan_fns = [notes.get(f, "") for f in fn_ids if mentions_plan(notes.get(f))]
+            for o in owners:
+                rel = o.find("reportingOwnerRelationship")
+                ocik = _int(_x(o, "reportingOwnerId/rptOwnerCik"))
+                oname = _x(o, "reportingOwnerId/rptOwnerName") or ""
+                trades.append(
+                    Trade(
+                        accession=accession,
+                        source_url=source_url,
+                        extraction_method=ExtractionMethod.form4_xml,
+                        issuer_cik=issuer,
+                        issuer_ticker=ticker,
+                        owner_cik=ocik,
+                        owner_name=oname,
+                        insider_id=make_insider_id(oname, issuer, ocik),
+                        is_director=_bool(_x(rel, "isDirector")) if rel is not None else None,
+                        is_officer=_bool(_x(rel, "isOfficer")) if rel is not None else None,
+                        is_ten_percent_owner=_bool(_x(rel, "isTenPercentOwner")) if rel is not None else None,
+                        officer_title=_x(rel, "officerTitle") if rel is not None else None,
+                        table=table,
+                        row_key=f"{table}:{i}",
+                        security_title=_x(t, "securityTitle"),
+                        transaction_date=parse_date(_x(t, "transactionDate")),
+                        transaction_code=_x(t, "transactionCoding/transactionCode"),
+                        shares=_float(_x(t, "transactionAmounts/transactionShares")),
+                        price=_float(_x(t, "transactionAmounts/transactionPricePerShare")),
+                        acquired_disposed=_x(t, "transactionAmounts/transactionAcquiredDisposedCode"),
+                        shares_owned_after=_float(
+                            _x(t, "postTransactionAmounts/sharesOwnedFollowingTransaction")
+                        ),
+                        direct_indirect=_x(t, "ownershipNature/directOrIndirectOwnership"),
+                        form=form,
+                        filed_date=filed_date,
+                        aff10b5one=aff,
+                        footnote_ids=fn_ids,
+                        footnote_mentions_plan=bool(plan_fns),
+                        footnote_plan_date=next((d for d in map(footnote_plan_date, plan_fns) if d), None),
+                    )
+                )
+    queue = [
+        QueueItem(
+            accession=accession,
+            cik=issuer,
+            form=form,
+            filed_date=filed_date or date.min,
+            section=Section.form4_footnote,
+            passage_text=txt,
+            passage_sha256=sha256_text(txt),
+            footnote_id=fid,
+            source_url=source_url,
+        )
+        for fid, txt in notes.items()
+        if mentions_plan(txt)
+    ]
+    return trades, queue
+
+
+def plan_trades(trades: Iterable[Trade]) -> list[Trade]:
+    """Trades flagged as plan trades by the checkbox or a footnote."""
+    return [t for t in trades if t.aff10b5one or t.footnote_mentions_plan]

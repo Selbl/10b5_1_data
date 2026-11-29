@@ -1,0 +1,139 @@
+"""Isolate the plan passage of a 10-K/10-Q for the LLM.
+
+10-K: Item 9B "Other Information" up to Item 9C (or Part III / Item 10).
+10-Q: Part II Item 5 "Other Information" up to Item 6.
+
+Item headings also appear in the table of contents and in cross-references,
+so every heading match is a candidate and candidates are scored: real
+sections are longer than ToC rows, mention trading arrangements, and sit late
+in the document. When no section is found (common before 2023, when Item 408
+did not exist yet), fall back to merged windows around "10b5-1" mentions.
+"""
+
+from __future__ import annotations
+
+import re
+import warnings
+from dataclasses import dataclass
+
+from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
+
+from tenb51.schema import QueueItem, Section, sha256_text
+
+MAX_PASSAGE_CHARS = 20_000
+WINDOW = 1_500
+
+_BLOCK_TAGS = ("p", "div", "br", "tr", "li", "h1", "h2", "h3", "h4", "h5", "h6", "table", "td", "th")
+
+_ITEM = r"item[\s ]*"
+_10K_START = re.compile(rf"(?im)^\s*{_ITEM}9\s*b\s*[\.:\-–—]?\s*(other\s+information)?")
+_10K_END = re.compile(rf"(?im)^\s*({_ITEM}9\s*c\b|{_ITEM}10\s*[\.:\-–—]|part\s+iii\b)")
+_10Q_START = re.compile(rf"(?im)^\s*{_ITEM}5\s*[\.:\-–—]?\s*(other\s+information)")
+_10Q_END = re.compile(rf"(?im)^\s*({_ITEM}6\s*[\.:\-–—]?\s*exhibits|{_ITEM}6\b|signatures?\s*$)")
+
+KEYWORDS = re.compile(r"(?i)10b5[\s\-‑–]*1|trading\s+arrangement|rule\s+10b5|10b-5-1|408\s*\(a\)")
+
+
+@dataclass
+class Passage:
+    section: Section
+    text: str
+    char_start: int
+    char_end: int
+
+
+def html_to_text(html: bytes | str) -> str:
+    with warnings.catch_warnings():
+        warnings.simplefilter(
+            "ignore", XMLParsedAsHTMLWarning
+        )  # iXBRL is XHTML; the HTML parser is more lenient
+        soup = BeautifulSoup(html, "lxml")
+    for t in soup(["script", "style", "head"]):
+        t.decompose()
+    for hidden in soup.select('[style*="display:none"], [style*="display: none"]'):
+        hidden.decompose()  # ix:hidden facts and other hidden blocks
+    for t in soup.find_all(_BLOCK_TAGS):
+        t.insert_before("\n")
+        t.insert_after("\n")
+    text = soup.get_text()
+    text = text.replace(" ", " ").replace("​", "")
+    text = re.sub(r"[ \t\r\f\v]+", " ", text)
+    text = re.sub(r" *\n *", "\n", text)
+    return re.sub(r"\n{2,}", "\n", text).strip()
+
+
+def _score(body: str, pos: int, total: int) -> float:
+    n = len(body.strip())
+    if n < 40:
+        return -1  # table-of-contents row
+    s = min(n, 4000) / 4000
+    s += 2.0 * bool(KEYWORDS.search(body))
+    s += 0.5 * (pos / max(total, 1))
+    if n > MAX_PASSAGE_CHARS:
+        s -= 1.0
+    return s
+
+
+def find_section(text: str, form: str) -> Passage | None:
+    is_10k = form.upper().startswith("10-K")
+    start_re, end_re = (_10K_START, _10K_END) if is_10k else (_10Q_START, _10Q_END)
+    best: tuple[float, int, int] | None = None
+    for m in start_re.finditer(text):
+        e = end_re.search(text, m.end())
+        end = e.start() if e else min(len(text), m.end() + MAX_PASSAGE_CHARS)
+        sc = _score(text[m.end() : end], m.start(), len(text))
+        if sc > 0 and (best is None or sc > best[0]):
+            best = (sc, m.start(), end)
+    if not best:
+        return None
+    _, s, e = best
+    e = min(e, s + MAX_PASSAGE_CHARS)
+    return Passage(Section.item408, text[s:e].strip(), s, e)
+
+
+def keyword_windows(text: str, window: int = WINDOW) -> list[Passage]:
+    spans: list[list[int]] = []
+    for m in KEYWORDS.finditer(text):
+        a, b = max(0, m.start() - window), min(len(text), m.end() + window)
+        if spans and a <= spans[-1][1]:
+            spans[-1][1] = max(spans[-1][1], b)
+        else:
+            spans.append([a, b])
+    return [Passage(Section.keyword_window, text[a:b].strip(), a, b) for a, b in spans]
+
+
+def isolate(html: bytes | str, form: str) -> list[Passage]:
+    """The Item 408 section if found, else keyword windows (possibly empty)."""
+    text = html_to_text(html)
+    sec = find_section(text, form)
+    if sec:
+        return [sec]
+    return keyword_windows(text)
+
+
+def to_queue_items(
+    passages: list[Passage],
+    *,
+    accession: str,
+    cik: int,
+    form: str,
+    filed_date,
+    has_xbrl_tags: bool,
+    source_url: str | None,
+) -> list[QueueItem]:
+    return [
+        QueueItem(
+            accession=accession,
+            cik=cik,
+            form=form,
+            filed_date=filed_date,
+            section=p.section,
+            passage_text=p.text,
+            passage_sha256=sha256_text(p.text),
+            char_start=p.char_start,
+            char_end=p.char_end,
+            has_xbrl_tags=has_xbrl_tags,
+            source_url=source_url,
+        )
+        for p in passages
+    ]

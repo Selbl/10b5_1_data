@@ -1,0 +1,15 @@
+Description:           Master Index of EDGAR Dissemination Feed
+Last Data Received:    June 30, 2024
+Comments:              webmaster@sec.gov
+Anonymous FTP:         ftp://ftp.sec.gov/edgar/
+ 
+ 
+ 
+ 
+CIK|Company Name|Form Type|Date Filed|Filename
+--------------------------------------------------------------------------------
+1000001|ACME WIDGETS INC|10-Q|2024-05-08|edgar/data/1000001/0001000001-24-000012.txt
+1000001|ACME WIDGETS INC|4|2024-05-10|edgar/data/1000001/0001000001-24-000015.txt
+1000002|BETA THERAPEUTICS CORP|10-K|2024-03-01|edgar/data/1000002/0001493152-24-008810.txt
+1000003|GAMMA FUND TRUST|N-CSR|2024-04-01|edgar/data/1000003/0001000003-24-000001.txt
+1000002|BETA THERAPEUTICS CORP|10-K/A|20240415|edgar/data/1000002/0001493152-24-015001.txt
