@@ -65,6 +65,9 @@ def test_business_rules(queue):
     assert "name_single_token" in check_plan(_plan(insider_name="Doe"), item)
     assert "evidence_not_in_passage" in check_plan(_plan(evidence="something the model invented"), item)
     assert "shares_not_positive" in check_plan(_plan(aggregate_shares=0), item)
+    for placeholder in ("unknown", "N/A", "director or executive officer", "Our officers and directors"):
+        assert "name_placeholder" in check_plan(_plan(insider_name=placeholder), item)
+    assert "name_placeholder" not in check_plan(_plan(insider_name="Una Known"), item)
 
 
 def test_states_no_plans_conflict():

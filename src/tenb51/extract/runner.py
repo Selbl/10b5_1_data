@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from tenb51.extract.llm_schema import (
     PROMPT_VERSION,
     SYSTEM_PROMPT,
+    UNUSABLE_NAME,
     LlmExtraction,
     build_user_prompt,
     check_extraction,
@@ -287,6 +288,8 @@ class Extractor:
         for n, plan in enumerate(parsed.plans):
             plan_problems = check_plan(plan, item)
             problems.extend(f"p{n}:{p}" for p in plan_problems)
+            if UNUSABLE_NAME.intersection(plan_problems):
+                continue  # kept in the run's problems for review, but not a plan record
             records.append(
                 to_plan_record(
                     plan,

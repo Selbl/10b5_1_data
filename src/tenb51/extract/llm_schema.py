@@ -140,6 +140,15 @@ def build_user_prompt(item: QueueItem) -> str:
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _ENTITY_RE = re.compile(r"\b(inc|llc|l\.l\.c|lp|l\.p|ltd|corp|corporation|company|fund|partners)\b\.?", re.I)
 _EARLIEST = date(2000, 1, 1)
+# what a model writes when a passage only describes plans in general ("our directors may adopt...")
+_PLACEHOLDER_RE = re.compile(
+    r"^(unknown|n/?a|none|not (stated|disclosed|named|specified)|unnamed|"
+    r"(an? |the |our |certain )?(directors?|officers?|executive officers?|insiders?)"
+    r"( (and|or) (directors?|officers?|executive officers?))?)\.?$",
+    re.I,
+)
+# problems that mean there is no real person, so no plan record is written
+UNUSABLE_NAME = {"name_empty", "name_placeholder"}
 
 
 def _whitespace(s: str) -> str:
@@ -161,6 +170,8 @@ def check_plan(plan: LlmPlan, item: QueueItem) -> list[str]:
     name = plan.insider_name.strip()
     if len(name) < 3 or not re.search(r"[A-Za-z]", name):
         problems.append("name_empty")
+    elif _PLACEHOLDER_RE.match(name):
+        problems.append("name_placeholder")
     elif len(name.split()) < 2:
         problems.append("name_single_token")
     elif _ENTITY_RE.search(name):

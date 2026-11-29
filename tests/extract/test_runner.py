@@ -82,3 +82,14 @@ def test_dry_run_estimate(queue, tmp_path):
     Extractor(FakeProvider(), cache).run(queue[:1])
     est = Extractor(FakeProvider(), cache).estimate(queue)
     assert est.cached == 1 and est.to_send == 3
+
+
+def test_placeholder_names_are_flagged_but_not_written(queue):
+    # seen live: a generic "our directors may adopt Rule 10b5-1 plans" paragraph read as a plan
+    answers = FakeProvider().answers
+    acc = "0000000002-24-000002"
+    plan = dict(answers[acc]["plans"][0], insider_name="unknown")
+    fake = FakeProvider(answers={**answers, acc: {**answers[acc], "plans": [plan]}})
+    res = {r.accession: r for r in Extractor(fake).run(queue)}[acc]
+    assert res.status == "ok" and res.plans == [] and res.n_plans == 0
+    assert "p0:name_placeholder" in res.problems
