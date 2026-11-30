@@ -82,3 +82,19 @@ def test_table_rows_keep_columns():
         "| Rule 10b5-1 | Non-Rule",
         "Jane Q. Doe | | X | 1,000",
     ]
+
+
+def test_value_under_a_two_column_header_lines_up():
+    # Seen live (a Nov 2024 10-Q): each header spans two cells and the value sits in the
+    # second, so with the text only in the first cell "49,638" looked like a purchase.
+    html = """<p>Item 5. Other Information</p><table>
+      <tr><td>Name</td><td></td><td>Rule</td><td colspan="2">Non-Rule</td><td></td>
+          <td colspan="2">Shares to be Sold</td><td></td><td colspan="2">Shares to be Purchased</td></tr>
+      <tr><td>James Doe, CFO</td><td></td><td>X</td><td></td><td>-</td><td></td>
+          <td></td><td>49,638</td><td></td><td></td><td>-</td></tr>
+    </table><p>Item 6. Exhibits</p>"""
+    (p,) = isolate(html, "10-Q")
+    assert p.text.splitlines()[-2:] == [
+        "Name | Rule | Non-Rule | Shares to be Sold | Shares to be Purchased",
+        "James Doe, CFO | X | - | 49,638 | -",
+    ]

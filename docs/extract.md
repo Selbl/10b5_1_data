@@ -43,8 +43,16 @@ pip install -e ".[mlx]"
 10b5 extract --provider openai-compatible --base-url http://localhost:1234/v1 --model qwen3.6-35b-a3b
 ```
 
-The mlx and model-tag defaults are best guesses at the published names; check them
-before a long run. Temperature is 0 and the seed is fixed (`--seed`) for local models.
+Temperature is 0 and the seed is fixed (`--seed`) for local models. The Ollama tag
+`qwen3.6:35b-a3b-q8_0` is checked (it needs Ollama 0.40 or newer); the mlx name is a guess.
+
+### Which local model
+
+On 231 real passages (see `validation/README.md`), Qwen 3.6 35B-A3B and the dense Qwen 3.6
+27B found the same plans with the same names, dates and Rule/non-Rule types; 27B was a
+little better at totalling share amounts and six times slower (12.5 vs 2.1 seconds per
+passage on an M5 Pro). The default stays 35B-A3B. Use 27B as the second opinion on
+flagged rows (next section), where its extra care is cheap.
 
 ## Paid models
 
@@ -81,8 +89,8 @@ user's own run; its rows are labelled with its provider and model.
 ```bash
 duckdb data/warehouse.duckdb -noheader -list \
   "SELECT DISTINCT accession FROM review_flags WHERE severity = 'high'" > flagged.txt
-10b5 extract --model gemma4:26b-a4b-q8_0 --only-accessions flagged.txt
-10b5 review --model gemma4:26b-a4b-q8_0
+10b5 extract --model qwen3.6:27b-q8_0 --only-accessions flagged.txt
+10b5 review --model qwen3.6:27b-q8_0
 ```
 
 ## Without the warehouse

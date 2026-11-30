@@ -69,8 +69,9 @@ def table_to_text(table) -> str:
 
     Plan tables mark Rule vs non-Rule 10b5-1 with an "X" in one of two columns; flattened
     to one cell per line, the model cannot tell which column the X is in (seen live:
-    IDEAYA's Nov 2024 10-Q). Row and column spans are expanded (text in the first cell
-    only), and padding columns that are empty in every row are dropped.
+    IDEAYA's Nov 2024 10-Q). Row and column spans are expanded (a spanning cell's text goes
+    to every spanned column), then neighbouring columns that never conflict are merged, which
+    drops padding columns and puts a value under the header that spans it.
     """
     grid: list[list[str]] = []
     pending: dict[int, int] = {}  # column -> rows still covered by a rowspan from above
@@ -85,7 +86,7 @@ def table_to_text(table) -> str:
                 row.append("")
                 col += 1
             colspan, rowspan = _span(cell, "colspan"), _span(cell, "rowspan")
-            row.extend([_cell_text(cell)] + [""] * (colspan - 1))
+            row.extend([_cell_text(cell)] * colspan)
             if rowspan > 1:
                 for c in range(col, col + colspan):
                     pending[c] = rowspan - 1
@@ -97,10 +98,22 @@ def table_to_text(table) -> str:
         grid.append(row)
     width = max((len(r) for r in grid), default=0)
     grid = [r + [""] * (width - len(r)) for r in grid if any(r)]
-    keep = [c for c in range(width) if any(r[c] for r in grid)]
+    # Merge neighbouring columns that never conflict (in every row the cells are equal or
+    # one is empty). A header spanning two columns ("Total Shares to be Sold", colspan 2)
+    # over a value that sits in the second one then becomes one column with both.
+    cols: list[list[str]] = []
+    for c in range(width):
+        col = [r[c] for r in grid]
+        if cols and all(a == b or not a or not b for a, b in zip(cols[-1], col, strict=True)):
+            cols[-1] = [a or b for a, b in zip(cols[-1], col, strict=True)]
+        else:
+            cols.append(col)
+    cols = [col for col in cols if any(col)]
     lines = []
-    for r in grid:
-        cells = [r[c] for c in keep]
+    for i in range(len(grid)):
+        cells = [col[i] for col in cols]
+        # a spanning cell is shown once, in its first column, so later columns keep their place
+        cells = [c if k == 0 or c != cells[k - 1] else "" for k, c in enumerate(cells)]
         while cells and not cells[-1]:
             cells.pop()
         lines.append(" | ".join(cells))
