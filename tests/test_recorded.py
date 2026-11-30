@@ -78,3 +78,47 @@ def test_untagged_10q_text_only_adoption_is_queued(recorded):
     sec = passages.isolate(html, "10-Q")
     assert sec[0].section == "item408"
     assert "Marc Glickman" in sec[0].text and "10b5-1" in sec[0].text
+
+
+def test_loews_tranches_fold_into_one_plan_per_director(recorded):
+    html = recorded("0000060086-24-000196_l-20240930.htm.gz")
+    recs = {r.insider_name: r for r in extract_item408(html, accession="a", cik=60086).records}
+    assert set(recs) == {
+        "Ann E. Berman",
+        "Charles M. Diker",
+        "Paul J. Fribourg",
+        "Walter L. Harris",
+        "Anthony Welters",
+        "Andrew H. Tisch",
+    }
+    assert recs["Ann E. Berman"].plan_date == date(2024, 8, 7)
+    assert recs["Ann E. Berman"].plan_end_date == date(2025, 12, 31)  # the last SAR tranche
+    assert recs["Andrew H. Tisch"].aggregate_shares == 60000  # his own tag, not the tranches
+
+
+def test_tempus_cut_off_name_is_completed(recorded):
+    html = recorded("0000950170-24-120677_tem-20240930.htm.gz")
+    names = {r.insider_name for r in extract_item408(html, accession="a", cik=1717115).records}
+    assert {"David R. Epstein", "Jennifer A. Doudna", "Wayne A.I. Frederick"} <= names
+
+
+def test_ideaya_table_keeps_the_rule_column(recorded):
+    html = recorded("0000950170-24-120675_idya-20240930.htm.gz")
+    (p,) = passages.isolate(html, "10-Q", date(2024, 11, 5))
+    lines = p.text.splitlines()
+    assert "| | | Rule 10b5-1* | Non-Rule 10b5‑1**" in lines
+    row = next(line for line in lines if line.startswith("Andres Ruiz Briseno"))
+    assert row.endswith("| Adopt | August 16, 2024 | X | | 24,531 | August 18, 2025")
+
+
+def test_targa_date_inside_tagged_phrase(recorded):
+    html = recorded("0000950170-24-121370_trgp-20240930.htm.gz")
+    recs = extract_item408(html, accession="a", cik=1389170).records
+    adopt = next(r for r in recs if r.action == "adopt")
+    assert adopt.insider_name == "Julie H. Boushka" and adopt.plan_date == date(2024, 8, 9)
+
+
+def test_synovus_dash_heading(recorded):
+    html = recorded("0000018349-24-000140_syn-20240930.htm.gz")
+    (p,) = passages.isolate(html, "10-Q", date(2024, 11, 5))
+    assert p.section == "item408" and "Item 408(a)" in p.text and "repurchases" not in p.text

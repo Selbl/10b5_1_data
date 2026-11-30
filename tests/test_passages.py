@@ -67,3 +67,18 @@ def test_section_saying_none_suppresses_buyback_windows():
         assert [p.section for p in isolate(html, "10-Q", date(2021, 5, 1))] == ["keyword_window"]
     # no Item 5 at all: the windows stay, the model decides
     assert [p.section for p in isolate(f"<p>Item 2.</p>{buyback}", "10-Q", filed)] == ["keyword_window"]
+
+
+def test_table_rows_keep_columns():
+    html = """<p>Item 5. Other Information</p><p>The following officers adopted plans:</p>
+    <table>
+      <tr><td rowspan="2">Name</td><td></td><td colspan="2">Type</td><td>Shares</td></tr>
+      <tr><td></td><td>Rule 10b5-1</td><td>Non-Rule</td><td></td></tr>
+      <tr><td><span>Jane Q</span><span>. Doe</span></td><td></td><td></td><td>X</td><td>1,000</td></tr>
+    </table><p>Item 6. Exhibits</p>"""
+    (p,) = isolate(html, "10-Q")
+    assert p.text.splitlines()[-3:] == [
+        "Name | Type | | Shares",
+        "| Rule 10b5-1 | Non-Rule",
+        "Jane Q. Doe | | X | 1,000",
+    ]

@@ -21,7 +21,7 @@ from tenb51.schema import SCHEMA_VERSION, PlanRecord, QueueItem
 
 # Bump whenever SYSTEM_PROMPT, build_user_prompt or LlmExtraction changes.
 # Cached results are keyed by it, so a bump re-extracts everything.
-PROMPT_VERSION = "2026-11-29.1"
+PROMPT_VERSION = "2026-11-30.1"
 
 
 class LlmPlan(BaseModel):
@@ -106,20 +106,39 @@ trading arrangements reported under Item 408(a) of Regulation S-K (10-K Item 9B,
 
 Return one entry in "plans" for each reported adoption, termination or \
 modification by a director or officer. If one person adopted one plan and \
-terminated another, return two entries. Rules:
+terminated another, return two entries. If one person adopted two plans (for \
+example two table rows), return two entries. Rules:
 - Use only what the passage states. Never guess a date, title or share count; use null.
 - Dates are YYYY-MM-DD. If only a month and year are given, use null and keep the text in duration_text.
+- plan_date is the date of the action itself: the adoption date for "adopt", the date \
+the plan was terminated for "terminate", the date of the change for "modify". For a \
+termination it is never the date the plan was originally adopted.
+- plan_end_date is the date the plan is scheduled to expire or end. A termination \
+date is not a plan_end_date.
+- If the passage says a plan was modified or amended, return one "modify" entry for \
+that change (not an extra adopt and terminate), with the new plan's end date and shares.
+- Report only actions taken during the period the passage covers. A plan mentioned \
+only as "previously adopted" or "adopted on [earlier date]" while describing a \
+termination is not a separate adoption.
 - arrangement_type is "rule10b5_1" for a plan intended to satisfy Rule 10b5-1(c), \
 "non_rule10b5_1" for a non-Rule 10b5-1 trading arrangement, "unknown" if unclear.
+- Tables are shown one row per line with cells separated by " | ". Header rows come \
+first, and a mark such as "X" or a check belongs to the column whose header is in \
+the same position. Count the cells to see whether a mark is under "Rule 10b5-1" or \
+"Non-Rule 10b5-1".
 - direction is "sale" or "purchase" if the passage says what the plan trades, \
 "both" if both, otherwise "unknown".
 - aggregate_shares is the maximum number of shares the plan may trade, as a number. \
-If the passage gives several amounts for one plan, add them.
+If the passage gives several amounts for one plan, add them. Dollar amounts are not shares.
 - A plan adopted by a trust or entity on behalf of an insider belongs to that insider.
-- evidence must be copied verbatim from the passage.
+- insider_name is the person's full name as first written in the passage, even if \
+later sentences say "Mr. Smith" or "Dr. Smith". Never list the same plan twice.
+- evidence must be copied verbatim from the passage: the sentence or table row that reports the plan.
 - If the passage says no director or officer adopted or terminated an arrangement, \
 return an empty "plans" list and states_no_plans true. Otherwise states_no_plans is false.
-- Company repurchase plans and plans of people who are not directors or officers are not included.
+- Not included: the company's own share repurchase plans, plans of people who are \
+not directors or officers, and general statements that directors or officers may \
+adopt plans.
 """
 
 
@@ -164,6 +183,22 @@ def parse_date(value: str | None) -> date | None:
         return None
 
 
+_PIECES = re.compile(r"(?<=[.;:])\s+|\s*(?:\.\.\.|…|\n| \| )\s*")
+
+
+def evidence_in_passage(evidence: str, passage: str) -> bool:
+    """Every sentence or table cell of the evidence appears in the passage.
+
+    Models often quote two sentences that are not adjacent (an intro sentence and the
+    table row), so the evidence is checked piece by piece, not as one string.
+    """
+    text = _whitespace(passage).replace(" | ", " ")
+    pieces = [_whitespace(p) for p in _PIECES.split(evidence) if p and len(p.strip()) >= 12]
+    if not pieces:
+        return _whitespace(evidence) in _whitespace(passage)
+    return all(p.rstrip(".;:") in text or p in _whitespace(passage) for p in pieces)
+
+
 def check_plan(plan: LlmPlan, item: QueueItem) -> list[str]:
     """Business-rule problems with one extracted plan. Empty means clean."""
     problems: list[str] = []
@@ -195,7 +230,7 @@ def check_plan(plan: LlmPlan, item: QueueItem) -> list[str]:
         problems.append("end_before_start")
     if plan.aggregate_shares is not None and plan.aggregate_shares <= 0:
         problems.append("shares_not_positive")
-    if plan.evidence.strip() and _whitespace(plan.evidence) not in _whitespace(item.passage_text):
+    if plan.evidence.strip() and not evidence_in_passage(plan.evidence, item.passage_text):
         problems.append("evidence_not_in_passage")
     if not plan.evidence.strip():
         problems.append("evidence_missing")

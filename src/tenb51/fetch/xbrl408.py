@@ -184,7 +184,10 @@ def extract_item408(
             if name not in ITEM408_ELEMENTS:
                 continue
             res.has_tags = True
-            f = Fact(name, el.get("contextRef", ""), _fact_value(el, conts), el.get("format"))
+            value = _fact_value(el, conts)
+            if name == "TrdArrIndName":
+                value = _complete_name(el, value)
+            f = Fact(name, el.get("contextRef", ""), value, el.get("format"))
             res.facts.append(f)
             if name == "MtrlTermsOfTrdArrTextBlock":
                 if not res.text_block or len(f.value) > len(res.text_block):
@@ -197,37 +200,55 @@ def extract_item408(
     def first(g, name):
         return g[name][0][0].value if g.get(name) else None
 
-    # name/title tagged on the individual-only context are inherited by arrangements
-    ind_info: dict[str, dict[str, str | None]] = {}
-    for key, g in groups.items():
+    def has_event(g) -> bool:
+        return any(_flag(f) for flag in FLAGS for f, _ in g.get(flag, [])) or bool(
+            g.get("TrdArrAdoptionDate") or g.get("TrdArrTerminationDate")
+        )
+
+    # Individual-only groups ("parents") and their IndividualAxis x TradingArrAxis children.
+    # A child with its own flag or date is a separate arrangement and inherits whatever it
+    # lacks (name, title, dates, flags) from its parent. A child without one is a tranche of
+    # the parent's arrangement (Loews tags one expiry per SAR tranche): its expiration and
+    # amount are folded into the parent, which is then reported once.
+    tranche_amounts: dict[tuple, list] = defaultdict(list)
+    skip: set[tuple] = set()
+    for key in list(groups):
         k = dict(key)
-        if "IndividualAxis" in k and "TradingArrAxis" not in k:
-            ind_info[k["IndividualAxis"]] = {
-                "name": first(g, "TrdArrIndName"),
-                "title": first(g, "TrdArrIndTitle"),
-            }
-    parents_with_children = {
-        dict(k)["IndividualAxis"]
-        for k in groups
-        if "IndividualAxis" in dict(k) and "TradingArrAxis" in dict(k)
-    }
+        if "IndividualAxis" not in k or "TradingArrAxis" not in k:
+            continue
+        pkey = (("IndividualAxis", k["IndividualAxis"]),)
+        parent, child = groups.get(pkey), groups[key]
+        if parent is None:
+            continue
+        if has_event(child):
+            for name, facts in parent.items():
+                if name not in child:
+                    child[name] = list(facts)
+            skip.add(pkey)
+        else:
+            parent["TrdArrExpirationDate"].extend(child.get("TrdArrExpirationDate", []))
+            tranche_amounts[pkey].extend(child.get("TrdArrSecuritiesAggAvailAmt", []))
+            skip.add(key)
 
     for key, g in groups.items():
+        if key in skip:
+            continue
         k = dict(key)
         ind = k.get("IndividualAxis")
-        if ind and "TradingArrAxis" not in k and ind in parents_with_children:
-            continue  # its facts are carried by the child arrangement groups
-        inherited = ind_info.get(ind or "", {})
-        name = first(g, "TrdArrIndName") or inherited.get("name")
-        title = first(g, "TrdArrIndTitle") or inherited.get("title")
+        name = first(g, "TrdArrIndName")
+        title = first(g, "TrdArrIndTitle")
         adopt_d = parse_date(first(g, "TrdArrAdoptionDate"))
         term_d = parse_date(first(g, "TrdArrTerminationDate"))
-        exp_d = parse_date(first(g, "TrdArrExpirationDate"))
+        exp_dates = [d for f, _ in g.get("TrdArrExpirationDate", []) if (d := parse_date(f.value))]
+        exp_d = max(exp_dates) if exp_dates else None
         dur = first(g, "TrdArrDuration")
         agg = None
         if g.get("TrdArrSecuritiesAggAvailAmt"):
             f, el = g["TrdArrSecuritiesAggAvailAmt"][0]
             agg = _number(f, el.get("scale"), el.get("sign"))
+        elif tranche_amounts.get(key):
+            parts = [_number(f, el.get("scale"), el.get("sign")) for f, el in tranche_amounts[key]]
+            agg = sum(x for x in parts if x is not None) if any(x is not None for x in parts) else None
 
         events: list[tuple[Action, ArrangementType]] = []
         for flag, ev in FLAGS.items():
@@ -268,10 +289,26 @@ def extract_item408(
                     duration_text=dur,
                     aggregate_shares=agg,
                     xbrl_member=member,
-                    needs_review=conflicting or (not first(g, "TrdArrIndName") and not inherited.get("name")),
+                    needs_review=conflicting or not first(g, "TrdArrIndName"),
                 )
             )
     return res
+
+
+_CUT_INITIAL = re.compile(r"(^|\s)[A-Z]$")
+_NAME_REST = re.compile(r"^\.\s*([A-Z][\w'’\-]+(?:\s+(?:[A-Z][\w'’\-]+|Jr\.?|Sr\.?|I{1,3}|IV))*)")
+
+
+def _complete_name(el, value: str) -> str:
+    """'David R' + '. Epstein, Director' in the text after the tag -> 'David R. Epstein'.
+
+    Seen live (Tempus AI 10-Q, Nov 2024): the tag closed before the middle initial's period.
+    """
+    if not _CUT_INITIAL.search(value):
+        return value
+    after = "".join(el.xpath("following::text()[position() <= 3]"))
+    m = _NAME_REST.match(after)
+    return f"{value}. {m.group(1)}" if m else value
 
 
 def _humanize_member(member: str | None) -> str | None:

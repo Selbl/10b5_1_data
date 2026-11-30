@@ -96,3 +96,32 @@ def test_business_rule_problems_become_low_flags(queue):
     assert next(r for r in res.llm_records if r.accession == "0000000002-24-000002").plan_date == date(
         2024, 9, 9
     )
+
+
+def test_names_seen_on_live_filings():
+    assert canonical_name("Mark Eisner, M.D., M.P.H.") == "mark eisner"
+    assert name_score("David R", "David R. Epstein") >= 0.85  # tag cut short by the filer
+    assert name_score("Dr. Eisner", "Mark Eisner, M.D., M.P.H.") >= 0.85
+    assert name_score("Andrew H. Tisch", "James S. Tisch") < 0.85  # relatives stay apart
+
+
+def test_two_plans_of_one_person_pair_by_end_date():
+    from tenb51.schema import PlanRecord
+
+    def rec(method, end, shares):
+        return PlanRecord(
+            accession="0000950170-24-121449",
+            cik=1116942,
+            extraction_method=method,
+            insider_name="Shawn Powers",
+            action="adopt",
+            arrangement_type="rule10b5_1",
+            plan_date=date(2024, 8, 16),
+            plan_end_date=end,
+            aggregate_shares=shares,
+        )
+
+    xbrl = [rec("xbrl", date(2025, 11, 28), 12400), rec("xbrl", date(2025, 7, 31), None)]
+    llm = [rec("llm", date(2025, 7, 31), None), rec("llm", date(2025, 11, 28), 12400)]
+    res = compare(xbrl, llm, tagged_accessions=["0000950170-24-121449"])
+    assert res.matched == 2 and not [f for f in res.flags if f.kind == "field_mismatch"]

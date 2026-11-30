@@ -30,6 +30,11 @@ CASES = [
     (1018840, "0001018840-24-000019", "Abercrombie & Fitch 10-K: one clean tagged CEO adoption"),
     (22701, "0000022701-24-000002", "SUNation 10-K: 'none' flags in the older ixt:booleanfalse format"),
     (1615165, "0000950170-24-038819", "Veritone 10-K: untagged, Item 9B is just 'None.'"),
+    (60086, "0000060086-24-000196", "Loews 10-Q: one plan per director tagged as four SAR-expiry tranches"),
+    (1717115, "0000950170-24-120677", "Tempus AI 10-Q: name tag cut at 'David R'; modifications in a table"),
+    (1676725, "0000950170-24-120675", "IDEAYA 10-Q: Rule/non-Rule marked by an X in a two-column table"),
+    (1389170, "0000950170-24-121370", "Targa 10-Q: adoption date tagged as 'On August 9, 2024'"),
+    (18349, "0000018349-24-000140", "Synovus 10-Q: 'ITEM 5. – OTHER INFORMATION' heading"),
 ]
 
 OUT = Path(__file__).resolve().parent.parent / "tests" / "fixtures" / "recorded"

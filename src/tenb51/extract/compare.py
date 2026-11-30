@@ -54,11 +54,16 @@ class ReviewFlag(BaseModel):
 # ------------------------------------------------------------------ names
 
 _SUFFIX = re.compile(r"\b(jr|sr|ii|iii|iv|phd|md|cpa|esq)\b\.?", re.I)
+# dotted degrees after a comma: "Mark Eisner, M.D., M.P.H." -> "Mark Eisner"
+_DEGREES = re.compile(
+    r",?\s*\b(m\.\s?d|m\.\s?p\.\s?h|ph\.\s?d|j\.\s?d|m\.\s?b\.\s?a|d\.\s?v\.\s?m|r\.\s?n|c\.\s?p\.\s?a)\.?(?=[\s,]|$)",
+    re.I,
+)
 
 
 def canonical_name(name: str) -> str:
     """'Smith, John A.' and 'John A. Smith, Jr.' both become 'john a smith'."""
-    name = _SUFFIX.sub(" ", name)
+    name = _SUFFIX.sub(" ", _DEGREES.sub(" ", name)).strip().rstrip(",").strip()
     if "," in name:
         last, _, rest = name.partition(",")
         if rest.strip() and len(last.split()) <= 2:
@@ -77,6 +82,11 @@ def name_score(a: str, b: str) -> float:
         return 0.95  # same last name and first initial: "J. Smith" vs "John Smith"
     if ta[-1] == tb[-1] and (set(ta[:-1]) & set(tb[:-1])):
         return 0.9
+    short, long_ = sorted((ta, tb), key=len)
+    if len(short) >= 2 and long_[: len(short)] == short:
+        return 0.9  # a tag cut short: "David R" vs "David R. Epstein"
+    if len(short) == 1 and short[0] == long_[-1]:
+        return 0.86  # surname only: "Dr. Eisner" vs "Mark Eisner"
     return SequenceMatcher(None, ca, cb).ratio()
 
 
@@ -147,7 +157,13 @@ def _pair(
         for j, y in enumerate(llm):
             s = name_score(x.insider_name, y.insider_name)
             if s >= NAME_MATCH:
-                candidates.append((s + (0.05 if x.action == y.action else 0.0), i, j))
+                # one person with several plans: the dates, size and type tell them apart
+                tie = 0.05 * (x.action == y.action)
+                tie += 0.02 * sum(
+                    getattr(x, f) is not None and getattr(x, f) == getattr(y, f)
+                    for f in ("plan_date", "plan_end_date", "aggregate_shares", "arrangement_type")
+                )
+                candidates.append((s + tie, i, j))
     candidates.sort(reverse=True)
     used_x, used_l, pairs = set(), set(), []
     for _, i, j in candidates:

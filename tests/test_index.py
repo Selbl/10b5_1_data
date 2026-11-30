@@ -26,3 +26,14 @@ def test_filing_from_submission():
     f = filing_from_submission(1000001, row, "Acme", "ACMW")
     assert f.is_inline_xbrl and not f.is_amendment
     assert f.source_url.endswith("/1000001/000100000124000012/acme-20240331.htm")
+
+
+def test_parse_date_inside_phrase():
+    from datetime import date
+
+    from tenb51.fetch.dates import parse_date
+
+    assert parse_date("On August 9, 2024") == date(2024, 8, 9)
+    assert parse_date("Sept. 3, 2024") == date(2024, 9, 3)
+    assert parse_date("between May 1, 2024 and June 2, 2024") is None  # two dates: ambiguous
+    assert parse_date("marks 5 2024") is None

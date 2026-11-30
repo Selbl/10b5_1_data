@@ -29,12 +29,12 @@ WINDOW = 1_500
 _BLOCK_TAGS = ("p", "div", "br", "tr", "li", "h1", "h2", "h3", "h4", "h5", "h6", "table", "td", "th")
 
 _ITEM = r"item[\s ]*"
-_10K_START = re.compile(rf"(?im)^\s*{_ITEM}9\s*b\b[\s\.:\-–—]*(other\s+information)?")
+_10K_START = re.compile(rf"(?im)^\s*{_ITEM}9\s*b\b[\s\.:\-–—|]*(other\s+information)?")
 _10K_END = re.compile(rf"(?im)^\s*({_ITEM}9\s*c\b|{_ITEM}10\s*[\.:\-–—]|part\s+iii\b)")
 # Seen live: "ITEM 5. – OTHER INFORMATION", "ITEM 5. OTHER", "ITEM 5. OTHER ITEMS",
 # "Item 5. Other Events", "ITEM 5. I Other Information", "Other Information (Item 5)"
 _10Q_START = re.compile(
-    rf"(?im)^\s*({_ITEM}5\b[\s\.:\-–—]*(?:[a-z]\s+)?other\b|other\s+information\s*\(\s*{_ITEM}5\s*\))"
+    rf"(?im)^\s*({_ITEM}5\b[\s\.:\-–—|]*(?:[a-z]\s+)?other\b|other\s+information\s*\(\s*{_ITEM}5\s*\))"
 )
 _10Q_END = re.compile(rf"(?im)^\s*({_ITEM}6\s*[\.:\-–—]?\s*exhibits|{_ITEM}6\b|signatures?\s*$)")
 
@@ -49,6 +49,64 @@ class Passage:
     char_end: int
 
 
+def _cell_text(cell) -> str:
+    # inline spans join without a space ("David R" + ". Epstein"); block children get one
+    for b in cell.find_all(["p", "div", "br", "li"]):
+        b.insert_before(" ")
+        b.insert_after(" ")
+    return re.sub(r"\s+", " ", cell.get_text("").replace("\u00a0", " ").replace("\u200b", "")).strip()
+
+
+def _span(cell, attr: str) -> int:
+    try:
+        return max(1, min(int(cell.get(attr) or 1), 50))
+    except ValueError:
+        return 1
+
+
+def table_to_text(table) -> str:
+    """One line per row, cells joined by " | ", so column positions survive.
+
+    Plan tables mark Rule vs non-Rule 10b5-1 with an "X" in one of two columns; flattened
+    to one cell per line, the model cannot tell which column the X is in (seen live:
+    IDEAYA's Nov 2024 10-Q). Row and column spans are expanded (text in the first cell
+    only), and padding columns that are empty in every row are dropped.
+    """
+    grid: list[list[str]] = []
+    pending: dict[int, int] = {}  # column -> rows still covered by a rowspan from above
+    for tr in table.find_all("tr"):
+        if tr.find_parent("table") is not table:
+            continue
+        row: list[str] = []
+        col = 0
+        for cell in tr.find_all(["td", "th"], recursive=False):
+            while pending.get(col, 0) > 0:
+                pending[col] -= 1
+                row.append("")
+                col += 1
+            colspan, rowspan = _span(cell, "colspan"), _span(cell, "rowspan")
+            row.extend([_cell_text(cell)] + [""] * (colspan - 1))
+            if rowspan > 1:
+                for c in range(col, col + colspan):
+                    pending[c] = rowspan - 1
+            col += colspan
+        while pending.get(col, 0) > 0:
+            pending[col] -= 1
+            row.append("")
+            col += 1
+        grid.append(row)
+    width = max((len(r) for r in grid), default=0)
+    grid = [r + [""] * (width - len(r)) for r in grid if any(r)]
+    keep = [c for c in range(width) if any(r[c] for r in grid)]
+    lines = []
+    for r in grid:
+        cells = [r[c] for c in keep]
+        while cells and not cells[-1]:
+            cells.pop()
+        lines.append(" | ".join(cells))
+    return "\n".join(lines)
+
+
 def html_to_text(html: bytes | str) -> str:
     with warnings.catch_warnings():
         warnings.simplefilter(
@@ -59,6 +117,8 @@ def html_to_text(html: bytes | str) -> str:
         t.decompose()
     for hidden in soup.select('[style*="display:none"], [style*="display: none"]'):
         hidden.decompose()  # ix:hidden facts and other hidden blocks
+    for table in reversed(soup.find_all("table")):  # innermost first
+        table.replace_with(soup.new_string("\n" + table_to_text(table) + "\n"))
     for t in soup.find_all(_BLOCK_TAGS):
         t.insert_before("\n")
         t.insert_after("\n")
@@ -99,7 +159,7 @@ def find_section(text: str, form: str) -> Passage | None:
 
 
 _NONE_BODY = re.compile(
-    r"(?is)^[\s\.:\-–—]*(information\.?)?\s*((\([a-c]\)\s*)?(none|not\s+applicable)\.?\s*)+"
+    r"(?is)^[\s\.:\-–—|]*(information\.?)?\s*((\([a-c]\)\s*)?(none|not\s+applicable)\.?\s*)+"
     r"(\d{1,3}|-\d{1,3}-)?\s*(table\s+of\s+contents)?\s*$"
 )
 
