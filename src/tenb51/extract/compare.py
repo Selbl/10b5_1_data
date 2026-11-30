@@ -145,6 +145,8 @@ def _field_disagrees(name: str, xv: Any, lv: Any) -> bool:
         return abs(float(xv) - float(lv)) > max(1.0, 0.01 * abs(float(xv)))
     if name == "arrangement_type" and "unknown" in (xv, lv):
         return False
+    if name == "action" and "modify" in (xv, lv):
+        return False  # the ECD tags have no modify flag: filers tag a change as terminate + adopt
     return xv != lv
 
 
@@ -279,6 +281,21 @@ def compare(
             xbrl_only += len(xs)
             continue
         pairs, x_only, l_only = _pair(xs, ls)
+        # An LLM "modify" stands for the terminate + adopt the filer tagged for the same
+        # change: the second of those tagged rows is covered by it, not missed.
+        modifies = [y for _, y in pairs if y.action == "modify"] + [y for y in l_only if y.action == "modify"]
+        covered = [
+            x
+            for x in x_only
+            if x.action in ("adopt", "terminate")
+            and any(
+                name_score(x.insider_name, y.insider_name) >= NAME_MATCH
+                and (x.plan_date is None or y.plan_date is None or x.plan_date == y.plan_date)
+                for y in modifies
+            )
+        ]
+        x_only = [x for x in x_only if x not in covered]
+        matched += len(covered)
         matched += len(pairs)
         xbrl_only += len(x_only)
         llm_only += len(l_only)
@@ -308,7 +325,12 @@ def compare(
                     llm_provider=y.llm_provider,
                     llm_model=y.llm_model,
                     llm_prompt_version=y.llm_prompt_version,
-                    note="filing has ECD tags but none for this person",
+                    severity="low" if y.action == "modify" else "high",
+                    note=(
+                        "the ECD tags have no flag for a modification"
+                        if y.action == "modify"
+                        else "filing has ECD tags but none for this person"
+                    ),
                 )
             )
         for x, y in pairs:

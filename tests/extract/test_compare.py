@@ -125,3 +125,26 @@ def test_two_plans_of_one_person_pair_by_end_date():
     llm = [rec("llm", date(2025, 7, 31), None), rec("llm", date(2025, 11, 28), 12400)]
     res = compare(xbrl, llm, tagged_accessions=["0000950170-24-121449"])
     assert res.matched == 2 and not [f for f in res.flags if f.kind == "field_mismatch"]
+
+
+def test_llm_modify_covers_tagged_terminate_and_adopt():
+    from tenb51.schema import PlanRecord
+
+    def rec(method, action):
+        return PlanRecord(
+            accession="0001107843-24-000038",
+            cik=1107843,
+            extraction_method=method,
+            insider_name="Jeffrey P. Hank",
+            action=action,
+            arrangement_type="rule10b5_1",
+            plan_date=date(2024, 8, 16),
+        )
+
+    res = compare(
+        [rec("xbrl", "terminate"), rec("xbrl", "adopt")],
+        [rec("llm", "modify")],
+        tagged_accessions=["0001107843-24-000038"],
+    )
+    assert res.matched == 2 and res.xbrl_only == 0
+    assert not [f for f in res.flags if f.severity == "high"]
