@@ -32,7 +32,7 @@ def process_periodic_document(filing, html: bytes) -> tuple:
     res = xbrl408.extract_item408(
         html, accession=filing.accession, cik=filing.cik, source_url=filing.source_url
     )
-    found = passages.isolate(html, filing.form)
+    found = passages.isolate(html, filing.form, filing.filed_date)
     if not found and res.text_block:
         text = res.text_block
         found = [passages.Passage(passages.Section.item408, text, -1, -1)]

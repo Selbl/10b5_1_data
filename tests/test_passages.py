@@ -1,3 +1,5 @@
+from datetime import date
+
 from tenb51.fetch.passages import find_section, html_to_text, isolate
 
 
@@ -31,3 +33,37 @@ def test_html_to_text_blocks():
     t = html_to_text("<p>a</p><div>b<br/>c</div>")
     assert t.split("\n") == ["a", "b", "c"]
     assert find_section("nothing here", "10-K") is None
+
+
+_PLAN = (
+    "<p>During the quarter ended September 30, 2024, no director or officer adopted or terminated "
+    "a Rule 10b5-1 trading arrangement or non-Rule 10b5-1 trading arrangement.</p>"
+)
+
+
+def test_10q_heading_variants_seen_on_edgar():
+    for heading in (
+        "ITEM 5. – OTHER INFORMATION",  # Synovus
+        "ITEM 5. OTHER",  # Euronet
+        "ITEM 5. OTHER ITEMS",  # AbbVie
+        "Item 5. Other Events",  # NVR
+        "ITEM 5. I Other Information",  # Horace Mann
+        "Item 5. Other Information",  # thin space, Pershing Square
+        "Other Information (Item 5)",  # Fifth Third
+    ):
+        html = f"<p>{heading}</p>{_PLAN}<p>Item 6. Exhibits</p><p>31.1 Certification</p>"
+        ps = isolate(html, "10-Q")
+        assert [p.section for p in ps] == ["item408"], heading
+        assert "no director or officer" in ps[0].text and "Certification" not in ps[0].text
+
+
+def test_section_saying_none_suppresses_buyback_windows():
+    buyback = "<p>Repurchases may be made in the open market or under a Rule 10b5-1 plan.</p>"
+    filed = date(2024, 11, 5)
+    for none in ("None.", "Not applicable.", "None 22 Table of Contents"):
+        html = f"<p>Item 2. Unregistered Sales</p>{buyback}<p>Item 5. Other Information</p><p>{none}</p><p>Item 6. Exhibits</p>"
+        assert isolate(html, "10-Q", filed) == [], none
+        # before Item 408 existed, "None." says nothing about insider plans: keep the windows
+        assert [p.section for p in isolate(html, "10-Q", date(2021, 5, 1))] == ["keyword_window"]
+    # no Item 5 at all: the windows stay, the model decides
+    assert [p.section for p in isolate(f"<p>Item 2.</p>{buyback}", "10-Q", filed)] == ["keyword_window"]

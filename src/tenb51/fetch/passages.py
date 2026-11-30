@@ -15,20 +15,27 @@ from __future__ import annotations
 import re
 import warnings
 from dataclasses import dataclass
+from datetime import date
 
 from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
 
 from tenb51.schema import QueueItem, Section, sha256_text
 
 MAX_PASSAGE_CHARS = 20_000
+# Item 408(a) covers fiscal periods from April 1, 2023, so 10-Qs filed from mid-2023 on
+ITEM408_IN_FORCE = date(2023, 7, 1)
 WINDOW = 1_500
 
 _BLOCK_TAGS = ("p", "div", "br", "tr", "li", "h1", "h2", "h3", "h4", "h5", "h6", "table", "td", "th")
 
 _ITEM = r"item[\s ]*"
-_10K_START = re.compile(rf"(?im)^\s*{_ITEM}9\s*b\s*[\.:\-–—]?\s*(other\s+information)?")
+_10K_START = re.compile(rf"(?im)^\s*{_ITEM}9\s*b\b[\s\.:\-–—]*(other\s+information)?")
 _10K_END = re.compile(rf"(?im)^\s*({_ITEM}9\s*c\b|{_ITEM}10\s*[\.:\-–—]|part\s+iii\b)")
-_10Q_START = re.compile(rf"(?im)^\s*{_ITEM}5\s*[\.:\-–—]?\s*(other\s+information)")
+# Seen live: "ITEM 5. – OTHER INFORMATION", "ITEM 5. OTHER", "ITEM 5. OTHER ITEMS",
+# "Item 5. Other Events", "ITEM 5. I Other Information", "Other Information (Item 5)"
+_10Q_START = re.compile(
+    rf"(?im)^\s*({_ITEM}5\b[\s\.:\-–—]*(?:[a-z]\s+)?other\b|other\s+information\s*\(\s*{_ITEM}5\s*\))"
+)
 _10Q_END = re.compile(rf"(?im)^\s*({_ITEM}6\s*[\.:\-–—]?\s*exhibits|{_ITEM}6\b|signatures?\s*$)")
 
 KEYWORDS = re.compile(r"(?i)10b5[\s\-‑–]*1|trading\s+arrangement|rule\s+10b5|10b-5-1|408\s*\(a\)")
@@ -91,6 +98,23 @@ def find_section(text: str, form: str) -> Passage | None:
     return Passage(Section.item408, text[s:e].strip(), s, e)
 
 
+_NONE_BODY = re.compile(
+    r"(?is)^[\s\.:\-–—]*(information\.?)?\s*((\([a-c]\)\s*)?(none|not\s+applicable)\.?\s*)+"
+    r"(\d{1,3}|-\d{1,3}-)?\s*(table\s+of\s+contents)?\s*$"
+)
+
+
+def section_says_none(text: str, form: str) -> bool:
+    """True if the filing has the Item 9B / Part II Item 5 section and it only says "None."."""
+    is_10k = form.upper().startswith("10-K")
+    start_re, end_re = (_10K_START, _10K_END) if is_10k else (_10Q_START, _10Q_END)
+    for m in start_re.finditer(text):
+        e = end_re.search(text, m.end())
+        if e and _NONE_BODY.match(text[m.end() : e.start()]):
+            return True
+    return False
+
+
 def keyword_windows(text: str, window: int = WINDOW) -> list[Passage]:
     spans: list[list[int]] = []
     for m in KEYWORDS.finditer(text):
@@ -102,12 +126,19 @@ def keyword_windows(text: str, window: int = WINDOW) -> list[Passage]:
     return [Passage(Section.keyword_window, text[a:b].strip(), a, b) for a, b in spans]
 
 
-def isolate(html: bytes | str, form: str) -> list[Passage]:
-    """The Item 408 section if found, else keyword windows (possibly empty)."""
+def isolate(html: bytes | str, form: str, filed_date: date | None = None) -> list[Passage]:
+    """The Item 408 section if found, else keyword windows (possibly empty).
+
+    Once Item 408 applies, a section that just says "None." means nothing to report:
+    other "10b5-1" mentions in such a filing are almost always the company's own buyback
+    plans, so no windows. Before that, plans were disclosed anywhere, so windows are kept.
+    """
     text = html_to_text(html)
     sec = find_section(text, form)
     if sec:
         return [sec]
+    if filed_date and filed_date >= ITEM408_IN_FORCE and section_says_none(text, form):
+        return []
     return keyword_windows(text)
 
 
