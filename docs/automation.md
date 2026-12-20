@@ -34,17 +34,25 @@ recomputed).
    `gh secret set SEC_USER_AGENT` and paste "Name email@example.com". It is never written
    to the repository.
 2. **First run.** Actions > Weekly batch > Run workflow (or `gh workflow run weekly-batch.yml`).
-3. **Mac jobs.** The installed plists live in `~/Library/LaunchAgents`, outside the repo:
+3. **Mac jobs.** macOS does not let launchd jobs read `~/Desktop`, `~/Documents` or
+   `~/Downloads` (the job exits with "can't open input file"), so the jobs run from a
+   clone of their own in the home folder. The installed plists live in
+   `~/Library/LaunchAgents`, outside the repo:
 
 ```bash
+git clone https://github.com/Selbl/10b5_1_data.git ~/10b5_1_automation
+cd ~/10b5_1_automation && python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 REPO=$(pwd); UA="Name email@example.com"
 for j in weekly quarterly; do
-  sed -e "s#REPO#$REPO#g" -e "s#USER_AGENT#$UA#g" scripts/launchd/org.tenb51.$j.plist \
+  sed -e "s#REPO#$REPO#g" -e "s#USER_AGENT#$UA#g" -e "s#HOMEDIR#$HOME#g" scripts/launchd/org.tenb51.$j.plist \
     > ~/Library/LaunchAgents/org.tenb51.$j.plist
   launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/org.tenb51.$j.plist
 done
 launchctl kickstart gui/$(id -u)/org.tenb51.weekly   # run once now; log in data/logs/weekly.log
 ```
+
+   Errors from before the script opens its log go to `~/Library/Logs/tenb51-<job>.err`.
+   Your working clone just needs `git pull` to see the results the jobs push.
 
 launchd runs a missed job when the Mac wakes, so a Mac that sleeps on Monday morning
 catches up later. To remove: `launchctl bootout gui/$(id -u)/org.tenb51.weekly` (and

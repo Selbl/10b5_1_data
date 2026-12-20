@@ -16,6 +16,7 @@
     <dict><key>Month</key><integer>7</integer><key>Day</key><integer>15</integer><key>Hour</key><integer>10</integer></dict>
     <dict><key>Month</key><integer>10</integer><key>Day</key><integer>15</integer><key>Hour</key><integer>10</integer></dict>
   </array>
+  <key>StandardErrorPath</key><string>HOMEDIR/Library/Logs/tenb51-quarterly.err</string>
   <key>EnvironmentVariables</key>
   <dict>
     <key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
