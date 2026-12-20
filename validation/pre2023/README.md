@@ -39,12 +39,18 @@ python validation/pre2023/score_footnotes.py validation/pre2023/runs/ollama__qwe
 | Footnote share counts were the shares traded (5 of 6) | Prompt rule: only a stated plan total |
 | "Mr. Houston" passed as a full name | Honorific + surname is flagged `name_single_token` |
 
-## Scores (35B-A3B, prompt 2026-12-20.4)
+## Scores (prompt 2026-12-20.4)
 
-| Set | Precision | Recall | Plan date | End date | Shares |
-|---|---:|---:|---:|---:|---:|
-| 10-K / 10-Q (45 plans) | 96% (2 extra) | 100% | 45/45 | 45/45 | 44/45 |
-| Form 4 footnotes (137) | 100% | 100% | 135/136 | – | 136/136 |
+| Model | Set | Precision | Recall | Plan date | End date | Shares |
+|---|---|---:|---:|---:|---:|---:|
+| 35B-A3B | 10-K / 10-Q (45 plans) | 96% (2 extra) | 100% | 45/45 | 45/45 | 44/45 |
+| 35B-A3B | Form 4 footnotes (137) | 100% | 100% | 135/136 | – | 136/136 |
+| 27B | 10-K / 10-Q (45 plans) | 100% | 100% | 45/45 | 45/45 | 44/45 |
+| 27B | Form 4 footnotes (137) | 100% | 100% | 136/136 | – | 136/136 |
+
+27B missed the one footnote termination (Lindstrom, "terminated ... on September 24, 2021");
+35B missed one footnote date (Billingsley, "effective 8/15/2021"). As on the 2024 set, the
+two models are close; 35B-A3B stays the default and 27B the second opinion.
 
 The two extras are a BDC's own buyback plan (named "the Company", now dropped by the
 placeholder rule) and Fundamental Global Investors, LLC, a fund (kept, but flagged

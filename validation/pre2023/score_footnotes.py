@@ -8,7 +8,7 @@ sys.path.insert(0, "validation/pre2023")
 from footnote_labels import TERMINATIONS, label
 
 run = sys.argv[1]
-rows = [json.loads(line) for line in open("validation/pre2023/queue.jsonl") if '"form4_footnote"' in line]
+rows = [json.loads(line) for line in open("validation/pre2023/sample_queue.jsonl") if '"form4_footnote"' in line]
 recs = defaultdict(list)
 for line in open(f"{run}/plan_records.jsonl"):
     r = json.loads(line)
