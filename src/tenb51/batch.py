@@ -163,6 +163,10 @@ def import_batch(store, batch_dir: Path) -> dict[str, int]:
     for table, (name, model) in FILES.items():
         rows = read_gz(batch_dir / name, model)
         target = {"xbrl_plan_records": "plan_records", "queue": "llm_queue"}.get(table, table)
+        if table == "trades":
+            # the batch holds each filing's whole set of trade rows: replace, so a re-fetch
+            # with different row keys leaves no stale rows behind
+            store.delete_accessions("trades", {r.accession for r in rows})
         n[table] = store.upsert(target, rows)
     for res in sorted((batch_dir / "results").glob("*")):
         from tenb51.extract import io
