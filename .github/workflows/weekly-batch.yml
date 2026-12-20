@@ -1,0 +1,59 @@
+# Weekly EDGAR fetch: last week's 10-K/10-Qs (Item 408 XBRL tags, plan passages) and Form 4s,
+# written to pipeline/batches/<YYYY-Www>/ and committed to main. The Mac then runs the local
+# model on the batch's queue (scripts/mac_weekly.sh) and pushes the results back.
+#
+# One-time setup: add a repository secret SEC_USER_AGENT ("Name email@example.com"),
+#   gh secret set SEC_USER_AGENT
+name: Weekly batch
+
+on:
+  schedule:
+    - cron: "0 7 * * 1"   # Mondays 07:00 UTC, once the week's daily indexes are out
+  workflow_dispatch:
+    inputs:
+      week:
+        description: "ISO week, e.g. 2026-W51 (blank: last full week)"
+        required: false
+      queue_tagged:
+        description: "Also queue passages of XBRL-tagged filings (LLM cross-check)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-batch
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+      - name: Fetch the week
+        env:
+          TENB51_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          TENB51_DATA_DIR: ${{ runner.temp }}/tenb51
+        run: |
+          if [ -z "$TENB51_USER_AGENT" ]; then
+            echo "::error::Add the SEC_USER_AGENT repository secret (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          10b5 batch fetch ${{ inputs.week && format('--week {0}', inputs.week) || '' }} ${{ inputs.queue_tagged && '--queue-tagged' || '' }}
+      - name: Commit the batch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pipeline/batches
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          week=$(git diff --cached --name-only | sed -n 's#pipeline/batches/\([^/]*\)/.*#\1#p' | head -1)
+          git commit -m "Batch $week: fetched from EDGAR"
+          for i in 1 2 3 4; do git pull --rebase && git push && exit 0; sleep $((i * 10)); done
+          exit 1

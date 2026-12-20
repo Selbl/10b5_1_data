@@ -112,6 +112,7 @@ for _name, _target in (
     ("review", "tenb51.extract.cli:review"),
     ("gold", "tenb51.extract.cli:gold"),
     ("release", "tenb51.release.cli:release"),
+    ("batch", "tenb51.batch:batch"),
 ):
     _mod, _attr = _target.split(":")
     try:

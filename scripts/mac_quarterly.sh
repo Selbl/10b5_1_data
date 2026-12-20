@@ -1,0 +1,34 @@
+#!/bin/zsh
+# Quarterly, on the Mac: bring the warehouse up to date and build a release as a GitHub
+# *draft*. Publishing it (and the Zenodo DOI, docs/releasing.md) stays a manual step.
+# Needs TENB51_USER_AGENT in the environment (set in the installed launchd plist, never in the repo).
+#   scripts/mac_quarterly.sh              # the quarter that just ended
+#   scripts/mac_quarterly.sh v2027.03     # a given version
+set -euo pipefail
+cd "${0:A:h}/.."
+source .venv/bin/activate
+mkdir -p data/logs
+exec >>data/logs/quarterly.log 2>&1
+echo "=== $(date '+%F %T') quarterly release"
+
+# the quarter that just ended: release vYYYY.MM, named after its last month
+y=$(date +%Y); m=$((10#$(date +%m)))
+q_end=$(( ((m - 1) / 3) * 3 )); if (( q_end == 0 )); then q_end=12; y=$((y - 1)); fi
+version=${1:-$(printf "v%d.%02d" $y $q_end)}
+quarter="${y}q$(( q_end / 3 ))"
+
+git pull --rebase --quiet origin main
+10b5 batch drain
+# the SEC's bulk Form 4 data set for the quarter replaces the weekly Form 4 rows (if it is out)
+10b5 fetch insider-datasets --from "$quarter" || echo "no bulk data set for $quarter yet; weekly Form 4 rows stay"
+10b5 extract       # footnotes of the bulk data set and anything else still queued
+10b5 review
+
+if gh release view "$version" >/dev/null 2>&1; then
+  echo "$version already exists on GitHub; nothing to do"
+  exit 0
+fi
+10b5 release build --version "$version"
+gh release create "$version" dist/releases/"$version"/* --draft \
+  --title "Release $version" --notes-file dist/releases/"$version"/RELEASE_NOTES.md
+echo "draft release $version created: review it, add the Zenodo DOI line, then publish"
