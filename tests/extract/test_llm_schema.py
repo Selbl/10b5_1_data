@@ -45,7 +45,7 @@ def _plan(**kw):
         plan_date="2024-05-14",
         plan_end_date="2025-05-30",
         duration_text=None,
-        aggregate_shares=40000,
+        share_amounts=[40000],
         evidence="On May 14, 2024, Jane Q. Doe, our Chief Financial Officer, adopted",
     )
     base.update(kw)
@@ -64,8 +64,14 @@ def test_business_rules(queue):
     assert "name_looks_like_entity" in check_plan(_plan(insider_name="Doe Holdings LLC"), item)
     assert "name_single_token" in check_plan(_plan(insider_name="Doe"), item)
     assert "evidence_not_in_passage" in check_plan(_plan(evidence="something the model invented"), item)
-    assert "shares_not_positive" in check_plan(_plan(aggregate_shares=0), item)
-    for placeholder in ("unknown", "N/A", "director or executive officer", "Our officers and directors"):
+    assert "shares_not_positive" in check_plan(_plan(share_amounts=[0]), item)
+    for placeholder in (
+        "unknown",
+        "N/A",
+        "director or executive officer",
+        "Our officers and directors",
+        "the Company",
+    ):
         assert "name_placeholder" in check_plan(_plan(insider_name=placeholder), item)
     assert "name_placeholder" not in check_plan(_plan(insider_name="Una Known"), item)
 
@@ -95,3 +101,42 @@ def test_to_plan_record_carries_provenance(queue):
 def test_prompt_contains_passage(queue):
     prompt = build_user_prompt(queue[1])
     assert queue[1].passage_text in prompt and "Filed: 2024-11-12" in prompt
+
+
+def test_dates_must_be_stated_in_the_passage():
+    from tenb51.extract.llm_schema import date_in_text
+
+    d = date(2021, 3, 4)
+    for text in (
+        "on March 4, 2021",
+        "on Mar. 4 2021",
+        "on 4 March 2021",
+        "dated 3/4/2021",
+        "dated 03/04/21",
+        "on March 4th, 2021",
+        "effective 2021-03-04",
+    ):
+        assert date_in_text(d, text), text
+    for text in ("in March 2021", "on March 14, 2021", "3/14/2021", "13/4/2021"):
+        assert not date_in_text(d, text), text
+
+
+def test_month_only_date_is_dropped(queue):
+    item = queue[0].model_copy(
+        update={"passage_text": "Jane Q. Doe, our CFO, adopted a Rule 10b5-1 plan in May 2024."}
+    )
+    plan = _plan(
+        plan_date="2024-05-01",
+        plan_end_date=None,
+        evidence="Jane Q. Doe, our CFO, adopted a Rule 10b5-1 plan in May 2024.",
+    )
+    problems = check_plan(plan, item)
+    assert "plan_date_not_in_passage" in problems
+    rec = to_plan_record(plan, item, provider="p", model="m", quantization=None, problems=problems)
+    assert rec.plan_date is None
+
+
+def test_shares_are_added_in_code_and_surnames_alone_are_flagged(queue):
+    assert _plan(share_amounts=[6300, 6384, 15000, 13504]).aggregate_shares == 41188
+    assert _plan(share_amounts=[]).aggregate_shares is None
+    assert "name_single_token" in check_plan(_plan(insider_name="Mr. Houston"), queue[0])

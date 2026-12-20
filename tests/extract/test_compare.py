@@ -65,7 +65,7 @@ def test_missed_and_extra_plans(queue, xbrl):
                 "plan_date": None,
                 "plan_end_date": None,
                 "duration_text": None,
-                "aggregate_shares": None,
+                "share_amounts": [],
                 "evidence": "none of our directors or officers adopted",
             }
         ],
@@ -91,7 +91,9 @@ def test_business_rule_problems_become_low_flags(queue):
     results, llm = _run(queue, FakeProvider(answers=answers))
     res = compare([], llm, runs=results)
     probs = [f for f in res.flags if f.kind == "llm_problem"]
-    assert [p.note for p in probs] == ["p0:end_before_start"] and probs[0].severity == "low"
+    assert [p.note for p in probs] == ["p0:end_before_start", "p0:plan_end_date_not_in_passage"] and probs[
+        0
+    ].severity == "low"
     assert next(r for r in res.llm_records if r.accession == "0000000002-24-000002").needs_review is True
     assert next(r for r in res.llm_records if r.accession == "0000000002-24-000002").plan_date == date(
         2024, 9, 9

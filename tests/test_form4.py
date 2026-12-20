@@ -24,6 +24,8 @@ def test_insider_dataset(insider_zip):
     beta = next(t for t in trades if t.issuer_cik == 1000002)
     assert beta.aff10b5one is False and not beta.footnote_mentions_plan
     assert [q.footnote_id for q in queue] == ["F1"] and queue[0].section == "form4_footnote"
+    # the footnote says "the reporting person": the queued passage names who that is
+    assert queue[0].passage_text.startswith("Reporting person: ") and "\nFootnote: " in queue[0].passage_text
     assert plan_trades(trades) == [acme]
 
 
@@ -39,3 +41,4 @@ def test_form4_xml(fixtures):
     assert s.officer_title == "Chief Financial Officer" and s.issuer_ticker == "ACMW"
     assert m.transaction_code == "M" and not m.footnote_mentions_plan
     assert len(queue) == 1 and queue[0].cik == 1000001
+    assert queue[0].passage_text.startswith("Reporting person: ") and "unknown" not in queue[0].passage_text

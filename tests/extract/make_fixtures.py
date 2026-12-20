@@ -80,7 +80,7 @@ ANSWERS = {
                 "plan_date": "2024-05-14",
                 "plan_end_date": "2025-05-30",
                 "duration_text": "until May 30, 2025",
-                "aggregate_shares": 40000,
+                "share_amounts": [40000],
                 "evidence": "On May 14, 2024, Jane Q. Doe, our Chief Financial Officer, adopted a Rule 10b5-1 trading arrangement",
             },
             {
@@ -92,7 +92,7 @@ ANSWERS = {
                 "plan_date": "2024-06-03",
                 "plan_end_date": None,
                 "duration_text": None,
-                "aggregate_shares": None,
+                "share_amounts": [],
                 "evidence": "On June 3, 2024, Robert Roe, a member of our Board of Directors, terminated a Rule 10b5-1 trading arrangement",
             },
         ],
@@ -109,7 +109,7 @@ ANSWERS = {
                 "plan_date": "2024-09-09",
                 "plan_end_date": "2025-09-30",
                 "duration_text": "expiring on September 30, 2025",
-                "aggregate_shares": 12500,
+                "share_amounts": [12500],
                 "evidence": "On September 9, 2024, Dr. Alan Smithee, our Chief Medical Officer, adopted a trading plan",
             }
         ],
@@ -127,7 +127,7 @@ ANSWERS = {
                 "plan_date": None,
                 "plan_end_date": None,
                 "duration_text": "In March 2022",
-                "aggregate_shares": None,
+                "share_amounts": [],
                 "evidence": "our Chief Executive Officer, Maria Example, entered into a stock trading plan",
             }
         ],
@@ -146,7 +146,7 @@ XBRL = [
         "action": "adopt",
         "arrangement_type": "rule10b5_1",
         "plan_date": "2024-05-14",
-        "aggregate_shares": 40000,
+        "share_amounts": [40000],
     },
     {
         "accession": "0000000001-24-000001",

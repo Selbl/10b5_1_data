@@ -98,3 +98,21 @@ def test_value_under_a_two_column_header_lines_up():
         "Name | Rule | Non-Rule | Shares to be Sold | Shares to be Purchased",
         "James Doe, CFO | X | - | 49,638 | -",
     ]
+
+
+def test_before_item408_windows_outside_the_section_are_kept():
+    # 2020-2022: an Item 5 with other news, and an insider's plan reported in MD&A
+    html = (
+        "<p>Item 2. Management's Discussion</p><p>Other Information</p>"
+        "<p>On November 4, 2020, Steve Downing, our CEO, entered into a stock trading plan under Rule 10b5-1."
+        + " Filler sentence about results."
+        * 20
+        + "</p><p>Item 5. Other Information</p>"
+        "<p>On April 28, 2021, we amended our credit agreement with our lenders to add covenant flexibility.</p>"
+        "<p>Item 6. Exhibits</p>"
+    )
+    ps = isolate(html, "10-Q", date(2021, 5, 1))
+    assert [p.section for p in ps] == ["item408", "keyword_window"]
+    assert "Steve Downing" in ps[1].text and "credit agreement" not in ps[1].text
+    # once Item 408 applies, the section is the place to look
+    assert [p.section for p in isolate(html, "10-Q", date(2024, 5, 1))] == ["item408"]

@@ -208,11 +208,25 @@ def isolate(html: bytes | str, form: str, filed_date: date | None = None) -> lis
     """
     text = html_to_text(html)
     sec = find_section(text, form)
-    if sec:
+    in_force = filed_date is not None and filed_date >= ITEM408_IN_FORCE
+    if sec and (in_force or filed_date is None):
         return [sec]
-    if filed_date and filed_date >= ITEM408_IN_FORCE and section_says_none(text, form):
+    if not sec and in_force and section_says_none(text, form):
         return []
-    return keyword_windows(text)
+    windows = keyword_windows(text)
+    if not sec:
+        return windows
+    # Before Item 408, Item 9B / Part II Item 5 was not where insiders' plans had to be
+    # reported: they turn up in MD&A, Part II Item 2 or the notes. Keep the section and
+    # every keyword window outside it (seen in 23 of 76 2020-2022 filings with mentions).
+    outside = []
+    for w in windows:
+        a, b = w.char_start, w.char_end
+        if a < sec.char_end and b > sec.char_start:  # overlaps: keep the larger part outside
+            a, b = (a, sec.char_start) if sec.char_start - a >= b - sec.char_end else (sec.char_end, b)
+        if b - a >= 200 and KEYWORDS.search(text, a, b):
+            outside.append(Passage(Section.keyword_window, text[a:b].strip(), a, b))
+    return [sec, *outside]
 
 
 def to_queue_items(

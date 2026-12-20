@@ -31,6 +31,19 @@ _FN_DATE = re.compile(
 )
 
 
+FOOTNOTE_HEADER = "Reporting person: {owner}\nFootnote: "
+
+
+def footnote_passage(owner_names: list[str], text: str) -> str:
+    """The footnote as queued for the LLM, with who filed it.
+
+    Form 4 footnotes say "the reporting person", so without the filer's name the model
+    has no one to attach the plan to.
+    """
+    owner = "; ".join(n for n in owner_names if n) or "unknown"
+    return FOOTNOTE_HEADER.format(owner=owner) + text
+
+
 def mentions_plan(text: str | None) -> bool:
     return bool(text and KEYWORDS.search(text))
 
@@ -153,8 +166,10 @@ def parse_insider_dataset(data: bytes, source_url: str | None = None) -> tuple[l
             form=subs[acc].g("DOCUMENT_TYPE") or "4",
             filed_date=parse_date(subs[acc].g("FILING_DATE")) or date.min,
             section=Section.form4_footnote,
-            passage_text=txt,
-            passage_sha256=sha256_text(txt),
+            passage_text=(
+                p := footnote_passage([o.g("RPTOWNERNAME") or "" for o in owners.get(acc, [])], txt)
+            ),
+            passage_sha256=sha256_text(p),
             footnote_id=fid,
             source_url=source_url,
         )
@@ -232,6 +247,7 @@ def parse_form4_xml(
     aff = _bool(_x(root, "aff10b5One"))
     notes = {f.get("id"): " ".join("".join(f.itertext()).split()) for f in root.iter("footnote")}
     owners = root.findall("reportingOwner")
+    owner_names = [_x(o, "reportingOwnerId/rptOwnerName") or "" for o in owners]
     trades: list[Trade] = []
     for table, path in (
         ("nonderiv", "nonDerivativeTable/nonDerivativeTransaction"),
@@ -285,8 +301,8 @@ def parse_form4_xml(
             form=form,
             filed_date=filed_date or date.min,
             section=Section.form4_footnote,
-            passage_text=txt,
-            passage_sha256=sha256_text(txt),
+            passage_text=(p := footnote_passage(owner_names, txt)),
+            passage_sha256=sha256_text(p),
             footnote_id=fid,
             source_url=source_url,
         )
