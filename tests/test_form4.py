@@ -42,3 +42,19 @@ def test_form4_xml(fixtures):
     assert m.transaction_code == "M" and not m.footnote_mentions_plan
     assert len(queue) == 1 and queue[0].cik == 1000001
     assert queue[0].passage_text.startswith("Reporting person: ") and "unknown" not in queue[0].passage_text
+
+
+def test_joint_filing_rows_have_distinct_keys(fixtures):
+    """A Form 4 filed by two reporting owners repeats each transaction per owner."""
+    xml = (fixtures / "form4_acme.xml").read_text()
+    start, end = xml.index("<reportingOwner>"), xml.index("</reportingOwner>") + len("</reportingOwner>")
+    owner = xml[start:end]
+    second = owner.replace("<rptOwnerCik>", "<rptOwnerCik>9", 1)
+    trades, _ = parse_form4_xml(
+        (xml[:end] + second + xml[end:]).encode(),
+        accession="0001000001-24-000015",
+        filed_date=date(2024, 5, 10),
+    )
+    assert len(trades) == 4
+    assert len({t.row_key for t in trades}) == 4
+    assert sorted({t.row_key.rsplit(":", 1)[-1] for t in trades}) == ["o0", "o1"]

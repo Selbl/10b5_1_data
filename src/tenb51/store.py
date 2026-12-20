@@ -135,6 +135,12 @@ class Store:
     def count(self, table: str) -> int:
         return self.con.execute(f'SELECT count(*) FROM "{table}"').fetchone()[0]
 
+    def delete_accessions(self, table: str, accessions: Iterable[str]) -> None:
+        """Drop every row of these filings, so a fuller source can replace them."""
+        accs = sorted(set(accessions))
+        if accs:
+            self.con.executemany(f'DELETE FROM "{table}" WHERE accession = ?', [[a] for a in accs])
+
     def has_accession(self, table: str, accession: str) -> bool:
         return bool(
             self.con.execute(f'SELECT 1 FROM "{table}" WHERE accession = ? LIMIT 1', [accession]).fetchone()

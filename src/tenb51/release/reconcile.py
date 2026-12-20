@@ -12,6 +12,9 @@ tables in the connection's ``main`` schema, with the columns of
   get a CIK, so plans and trades share ``insider_id``.
 * Terminations are matched to the insider's earlier adoption so both events
   share a ``plan_id``.
+* Form 4 footnotes read by the LLM are not plan events (``plans`` holds what
+  10-K/10-Q filings disclose); the adoption date the LLM read fills the trade's
+  ``footnote_plan_adoption_date`` where the regular expression found none.
 * Trades are linked to plans by footnote adoption dates or by the Rule 10b5-1
   checkbox and the plan's date window.
 """
@@ -54,6 +57,9 @@ class ReconcileStats:
     duplicate_events_dropped: int = 0
     insiders_matched_to_cik: int = 0
     terminations_matched: int = 0
+    footnote_records: int = 0
+    footnote_dates_filled: int = 0
+    footnote_dates_disagree: int = 0
     notes: list[str] = field(default_factory=list)
 
 
@@ -241,6 +247,16 @@ def _supersessions(
     return out
 
 
+def _footnote_passages(con, tables: set[str]) -> set[tuple[str, str]]:
+    """(accession, passage_sha256) of every queued Form 4 footnote."""
+    if "llm_queue" not in tables:
+        return set()
+    rows = con.execute(
+        "SELECT accession, passage_sha256 FROM wh.llm_queue WHERE section = 'form4_footnote'"
+    ).fetchall()
+    return {(a, h) for a, h in rows}
+
+
 def build_plans(con, tables: set[str], stats: ReconcileStats) -> tuple[list[dict], list[dict]]:
     """Return (plan events, filings) as dicts in public-schema shape."""
     fcols = _wh_columns(con, "filings") if "filings" in tables else set()
@@ -265,6 +281,11 @@ def build_plans(con, tables: set[str], stats: ReconcileStats) -> tuple[list[dict
         # A warehouse that already holds reconciled plans (for example a hand-built sample).
         records = _rows(con, "SELECT * FROM wh.plans")
         stats.notes.append("plan_records was empty; used wh.plans as already reconciled")
+    footnotes = _footnote_passages(con, tables)
+    if footnotes:
+        n = len(records)
+        records = [r for r in records if (r["accession"], r.get("passage_sha256")) not in footnotes]
+        stats.footnote_records = n - len(records)
     ran, has_runs = _llm_ran(con, tables)
     if not has_runs:
         stats.notes.append("no llm_runs table; treated any LLM record in a filing as 'LLM ran'")
@@ -398,7 +419,7 @@ def _create_from_dicts(con, table_name: str, rows: list[dict]) -> None:
     )
 
 
-def _create_trades(con, tables: set[str]) -> None:
+def _create_trades(con, tables: set[str], stats: ReconcileStats | None = None) -> None:
     table = TABLES["trades"]
     if "trades" not in tables:
         _create_from_dicts(con, "trades", [])
@@ -429,11 +450,53 @@ def _create_trades(con, tables: set[str]) -> None:
                FALSE AS corrected, CAST(NULL AS VARCHAR) AS correction_ids
         FROM wh.trades"""
     con.execute(f"CREATE TABLE trades AS {select}")
+    if {"plan_records", "llm_queue"} <= tables and "footnote_ids" in have:
+        _fill_footnote_dates(con, stats or ReconcileStats())
     # Footnote dates read by the LLM: the row's values come from Form 4 XML, the date from the LLM.
     con.execute("""
         UPDATE trades SET llm_filled_fields = 'footnote_plan_adoption_date'
         WHERE footnote_plan_adoption_date IS NOT NULL AND llm_model IS NOT NULL AND llm_model <> ''""")
     assert [r[0] for r in con.execute("DESCRIBE trades").fetchall()] == table.column_names
+
+
+def _fill_footnote_dates(con, stats: ReconcileStats) -> None:
+    """Adoption dates the LLM read from a trade's plan footnote.
+
+    One footnote, one adoption date: a footnote naming two plans (or none) is left to the
+    regular expression. Where both found a date and they differ, the trade is flagged.
+    """
+    con.execute("""
+        CREATE TEMP TABLE fn_dates AS
+        SELECT q.accession, q.footnote_id, min(r.plan_date) AS d,
+               any_value(r.passage_sha256) AS sha, any_value(r.llm_provider) AS provider,
+               any_value(r.llm_model) AS model, any_value(r.llm_quantization) AS quant,
+               any_value(r.llm_prompt_version) AS prompt
+        FROM wh.llm_queue q
+        JOIN wh.plan_records r ON r.accession = q.accession AND r.passage_sha256 = q.passage_sha256
+        WHERE q.section = 'form4_footnote' AND r.extraction_method = 'llm'
+          AND r.action = 'adopt' AND r.plan_date IS NOT NULL
+        GROUP BY q.accession, q.footnote_id
+        HAVING count(DISTINCT r.plan_date) = 1""")
+    con.execute("""
+        CREATE TEMP TABLE fn_trades AS
+        SELECT t.accession || ':' || t.row_key AS trade_id, min(f.d) AS d, any_value(f.sha) AS sha,
+               any_value(f.provider) AS provider, any_value(f.model) AS model,
+               any_value(f.quant) AS quant, any_value(f.prompt) AS prompt
+        FROM wh.trades t JOIN fn_dates f
+          ON f.accession = t.accession AND list_contains(t.footnote_ids, f.footnote_id)
+        GROUP BY 1 HAVING count(DISTINCT f.d) = 1""")
+    stats.footnote_dates_disagree = con.execute("""
+        UPDATE trades SET needs_review = TRUE FROM fn_trades f
+        WHERE trades.trade_id = f.trade_id AND trades.footnote_plan_adoption_date IS NOT NULL
+          AND trades.footnote_plan_adoption_date <> f.d""").fetchone()[0]
+    stats.footnote_dates_filled = con.execute("""
+        UPDATE trades SET footnote_plan_adoption_date = f.d, passage_sha256 = f.sha,
+               llm_provider = f.provider, llm_model = f.model, llm_quantization = f.quant,
+               llm_prompt_version = f.prompt
+        FROM fn_trades f
+        WHERE trades.trade_id = f.trade_id AND trades.footnote_plan_adoption_date IS NULL""").fetchone()[0]
+    con.execute("DROP TABLE fn_trades")
+    con.execute("DROP TABLE fn_dates")
 
 
 def _create_links(con) -> None:
@@ -527,7 +590,7 @@ def reconcile(con: duckdb.DuckDBPyConnection) -> ReconcileStats:
         e.setdefault("n_trades_linked", None)
     _create_from_dicts(con, "filings", filing_rows)
     _create_from_dicts(con, "plans", events)
-    _create_trades(con, tables)
+    _create_trades(con, tables, stats)
     return stats
 
 

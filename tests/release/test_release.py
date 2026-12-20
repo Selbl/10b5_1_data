@@ -3,6 +3,7 @@ from __future__ import annotations
 import csv
 import gzip
 import json
+from datetime import date
 from pathlib import Path
 
 import duckdb
@@ -193,6 +194,60 @@ def test_trade_links(warehouse, tmp_path, no_corrections):
     assert links[(john, "0001800002-24-000201:nd1")][0] == "checkbox_window"
     assert len(links) == 3
     assert p[(W.A_10Q, "Doe", "adopt")]["n_trades_linked"] == 2
+
+
+def test_form4_footnote_fills_trade_not_plans(tmp_path, no_corrections):
+    """The LLM's reading of a Form 4 footnote dates the trade; it is not a plan event."""
+    acc, sha = "0001800001-24-000104", "e" * 64
+    trade = W.trades()[1].model_copy(
+        update=dict(
+            accession=acc,
+            transaction_date=date(2024, 8, 12),
+            filed_date=date(2024, 8, 14),
+            footnote_plan_date=None,  # the regular expression found no date
+            passage_sha256=None,
+            llm_provider=None,
+            llm_model=None,
+            llm_quantization=None,
+            llm_prompt_version=None,
+        )
+    )
+    queued = S.QueueItem(
+        accession=acc,
+        cik=W.ALPHA,
+        form="4",
+        filed_date=date(2024, 8, 14),
+        section="form4_footnote",
+        passage_text="Reporting person: DOE JANE Q\nFootnote: sold under the plan adopted 3/1/24",
+        passage_sha256=sha,
+        footnote_id="F1",
+    )
+    record = S.PlanRecord(
+        accession=acc,
+        cik=W.ALPHA,
+        insider_name="DOE JANE Q",
+        action="adopt",
+        arrangement_type="rule10b5_1",
+        plan_date=date(2024, 3, 1),
+        direction="sale",
+        extraction_method="llm",
+        passage_sha256=sha,
+        **W.LLM,
+    )
+    wh = W.write_warehouse(
+        tmp_path / "wh.duckdb", extra_records=[record], extra_trades=[trade], queue=[queued]
+    )
+    out = build(wh, tmp_path, no_corrections).out_dir
+    assert not q(out / "plans.parquet", f"SELECT 1 FROM {{p}} WHERE filing_accession = '{acc}'")
+    assert q(
+        out / "trades.parquet",
+        f"SELECT footnote_plan_adoption_date, llm_filled_fields, llm_model FROM {{p}} WHERE accession = '{acc}'",
+    ) == [(date(2024, 3, 1), "footnote_plan_adoption_date", W.LLM["llm_model"])]
+    jane = plans_by(out)[(W.A_10Q, "Doe", "adopt")]["plan_id"]
+    assert q(
+        out / "plan_trade_links.parquet",
+        f"SELECT link_method FROM {{p}} WHERE plan_id = '{jane}' AND trade_id = '{acc}:nd1'",
+    ) == [("footnote_date",)]
 
 
 def test_insiders_table(warehouse, tmp_path, no_corrections):

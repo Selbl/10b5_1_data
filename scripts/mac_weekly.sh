@@ -26,6 +26,7 @@ if git diff --cached --quiet; then
   exit 0
 fi
 weeks=$(git diff --cached --name-only | sed -n 's#pipeline/batches/\([^/]*\)/results/.*#\1#p' | sort -u | tr '\n' ' ')
+weeks=${weeks% }
 git commit --quiet -m "Batches ${weeks:-updated}: tagged on the Mac"
 for i in 1 2 3 4; do
   git pull --rebase --quiet origin main && git push --quiet origin main && exit 0

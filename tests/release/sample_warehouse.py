@@ -303,14 +303,21 @@ def trades() -> list[S.Trade]:
 
 
 def write_warehouse(
-    path: Path, *, extra_records: list[S.PlanRecord] | None = None, with_runs: bool = True
+    path: Path,
+    *,
+    extra_records: list[S.PlanRecord] | None = None,
+    with_runs: bool = True,
+    extra_trades: list[S.Trade] | None = None,
+    queue: list[S.QueueItem] | None = None,
 ) -> Path:
     """Write the sample warehouse to ``path`` (DuckDB) and return it."""
     tables = {
         "filings": filings(),
         "plan_records": plan_records() + (extra_records or []),
-        "trades": trades(),
+        "trades": trades() + (extra_trades or []),
     }
+    if queue is not None:
+        tables["llm_queue"] = queue
     if with_runs:
         tables["llm_runs"] = llm_runs()
     con = duckdb.connect(str(path))

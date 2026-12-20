@@ -101,7 +101,9 @@ def ingest_insider_datasets(client: EdgarClient, store: Store, quarters: Iterabl
             c.skipped += 1
             continue
         trades, queue = form4.parse_insider_dataset(data, source_url=url)
-        # bulk rows replace any daily-index rows for the same accession
+        # bulk rows replace any daily-index rows for the same accession (their row keys differ:
+        # the data set numbers transactions its own way)
+        store.delete_accessions("trades", {t.accession for t in trades})
         c.trades += store.upsert("trades", trades)
         c.queue += store.upsert("llm_queue", queue)
         store.set_state("insider_dataset_last", f"{y}q{q}")

@@ -143,12 +143,13 @@ def parse_insider_dataset(data: bytes, source_url: str | None = None) -> tuple[l
             fn_texts = [notes[acc].get(i, "") for i in fn_ids]
             plan_fns = [t for t in fn_texts if mentions_plan(t)]
             issuer = _int(sub.g("ISSUERCIK")) or 0
-            for o in owners.get(acc) or [_Row()]:
+            owns = owners.get(acc) or [_Row()]
+            for j, o in enumerate(owns):
                 trades.append(
                     _trade_from_rows(
                         acc,
                         table,
-                        r.g(sk) or str(len(trades)),
+                        _row_key(None, r.g(sk) or str(len(trades)), j, len(owns)),
                         r,
                         sub,
                         o,
@@ -179,6 +180,16 @@ def parse_insider_dataset(data: bytes, source_url: str | None = None) -> tuple[l
         if mentions_plan(txt)
     ]
     return trades, queue
+
+
+def _row_key(table: str | None, row, owner: int, n_owners: int) -> str:
+    """Key of one trade row: the transaction, plus which reporting owner when a Form 4 has several.
+
+    A joint filing (an executive and their fund, say) repeats each transaction once per owner,
+    so the transaction alone does not identify the row.
+    """
+    key = f"{row}" if table is None else f"{table}:{row}"
+    return f"{key}:o{owner}" if n_owners > 1 else key
 
 
 def _trade_from_rows(acc, table, row_key, r, sub, o, issuer, form, fn_ids, plan_fns, source_url) -> Trade:
@@ -256,7 +267,7 @@ def parse_form4_xml(
         for i, t in enumerate(root.findall(path)):
             fn_ids = _xml_fn_ids(t)
             plan_fns = [notes.get(f, "") for f in fn_ids if mentions_plan(notes.get(f))]
-            for o in owners:
+            for j, o in enumerate(owners):
                 rel = o.find("reportingOwnerRelationship")
                 ocik = _int(_x(o, "reportingOwnerId/rptOwnerCik"))
                 oname = _x(o, "reportingOwnerId/rptOwnerName") or ""
@@ -275,7 +286,7 @@ def parse_form4_xml(
                         is_ten_percent_owner=_bool(_x(rel, "isTenPercentOwner")) if rel is not None else None,
                         officer_title=_x(rel, "officerTitle") if rel is not None else None,
                         table=table,
-                        row_key=f"{table}:{i}",
+                        row_key=_row_key(table, i, j, len(owners)),
                         security_title=_x(t, "securityTitle"),
                         transaction_date=parse_date(_x(t, "transactionDate")),
                         transaction_code=_x(t, "transactionCoding/transactionCode"),
