@@ -62,6 +62,10 @@ def test_business_rules(queue):
     assert "plan_date_invalid" in check_plan(_plan(plan_date="May 2024"), item)
     assert "plan_date_after_filing" in check_plan(_plan(plan_date="2024-12-01", plan_end_date=None), item)
     assert "name_looks_like_entity" in check_plan(_plan(insider_name="Doe Holdings LLC"), item)
+    for entity in ("Merchants Bancorp", "Fundamental Global", "Handok, Inc.", "Sumitomo Chemical Co., Ltd."):
+        assert "name_looks_like_entity" in check_plan(_plan(insider_name=entity), item), entity
+    for person in ("Jane Doe", "D. Kyle Cerminara", "Mary Banks", "John Coleman", "Ana Fundora"):
+        assert "name_looks_like_entity" not in check_plan(_plan(insider_name=person), item), person
     assert "name_single_token" in check_plan(_plan(insider_name="Doe"), item)
     assert "evidence_not_in_passage" in check_plan(_plan(evidence="something the model invented"), item)
     assert "shares_not_positive" in check_plan(_plan(share_amounts=[0]), item)

@@ -192,7 +192,16 @@ def build_user_prompt(item: QueueItem) -> str:
 # ----------------------------------------------------------- business rules
 
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-_ENTITY_RE = re.compile(r"\b(inc|llc|l\.l\.c|lp|l\.p|ltd|corp|corporation|company|fund|partners)\b\.?", re.I)
+# words that name a company, fund or trust, not a person. Item 408 covers directors and
+# officers, so a plan in such a name (a buyback, a fund's own plan) is not a plan record.
+# None of the 296 names in the validation sets that belong to a person matches.
+_ENTITY_RE = re.compile(
+    r"\b(inc|incorporated|llc|l\.l\.c|lp|l\.p|llp|ltd|limited|plc|corp|corporation|company|co|"
+    r"fund|funds|partners|partnership|bancorp|bancshares|banc|bank|financial|holdings?|group|global|"
+    r"capital|investors?|investments?|management|advisors|advisers|associates|ventures|equity|"
+    r"trust|foundation|s\.a|n\.v|ag|gmbh)\b\.?",
+    re.I,
+)
 _EARLIEST = date(2000, 1, 1)
 # what a model writes when a passage only describes plans in general ("our directors may adopt...")
 _PLACEHOLDER_RE = re.compile(
@@ -203,7 +212,7 @@ _PLACEHOLDER_RE = re.compile(
 )
 _HONORIFIC_RE = re.compile(r"\b(mr|mrs|ms|miss|dr|prof|sir)\b\.?", re.I)
 # problems that mean there is no real person, so no plan record is written
-UNUSABLE_NAME = {"name_empty", "name_placeholder"}
+UNUSABLE_NAME = {"name_empty", "name_placeholder", "name_looks_like_entity"}
 
 
 def _whitespace(s: str) -> str:

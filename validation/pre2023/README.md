@@ -53,7 +53,24 @@ python validation/pre2023/score_footnotes.py validation/pre2023/runs/ollama__qwe
 two models are close; 35B-A3B stays the default and 27B the second opinion.
 
 The two extras are a BDC's own buyback plan (named "the Company", now dropped by the
-placeholder rule) and Fundamental Global Investors, LLC, a fund (kept, but flagged
-`name_looks_like_entity`). The share miss is Dropbox's "Mr. Houston", where whether the plan
+placeholder rule) and Fundamental Global Investors, LLC, a fund (since 2026-12-21
+dropped: a name that looks like a company, fund or trust gives no plan record). The share miss is Dropbox's "Mr. Houston", where whether the plan
 covers the 2.1m vested shares is a judgement call. A prompt rule written badly in round 3
 made the model drop iRobot's six named insiders; rounds are compared on the whole set for that reason.
+
+## Claude pilot (2026-12-21, prompt 2026-12-20.4, Batch API)
+
+Billed $3.75 in all (`10b5 backfill spent`). Scores after the wider company/fund name rule
+(re-scored from the cached answers, no new calls):
+
+| Model | 10-K / 10-Q precision | Recall | Footnotes right | Billed |
+|---|---:|---:|---:|---:|
+| Haiku 5.5 | 98% (1 extra) | 100% | 131/137 | $0.03 |
+| Sonnet 5.5 | 98% (1 extra) | 100% | 137/137 | $0.54 |
+| Opus 5.5 | 100% | 100% | 137/137 | $1.08 |
+| Fable 5.2 | 100% | 100% | 137/137 | $2.10 |
+
+Every model got every adoption date it reported right. Haiku's six footnote misses besides the
+termination are footnotes with no date, which the backfill does not send. The one extra is
+D. Kyle Cerminara, for Fundamental Global's plan. Haiku 5.5 is the backfill model.
+
