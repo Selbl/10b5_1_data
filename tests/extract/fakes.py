@@ -41,3 +41,34 @@ class FakeProvider(Provider):
         return Completion(
             text=json.dumps(self.answers[acc]), input_tokens=100, output_tokens=50, stop_reason="stop"
         )
+
+
+class BilledFakeProvider(FakeProvider):
+    """A fake paid provider: reports billed tokens like the Claude provider, and can batch."""
+
+    name = "anthropic"
+    supports_batch = True
+
+    def __init__(self, model="claude-haiku-5-5", usage=None, explode_on_batch=None, **kw):
+        from tenb51.extract.budget import Usage
+
+        super().__init__(model, **kw)
+        self.billed = Usage()
+        self.usage = usage or Usage(input=100, cache_write=2000, output=200, requests=1)
+        self.batches = []
+        self.last_batch_id = None
+        self.explode_on_batch = explode_on_batch
+        self.max_tokens = 4096
+
+    def complete(self, system, user, schema):
+        out = super().complete(system, user, schema)
+        self.billed = self.billed + self.usage
+        return out
+
+    def complete_batch(self, requests, schema):
+        self.batches.append(len(requests))
+        self.last_batch_id = f"b{len(self.batches)}"
+        if self.explode_on_batch == len(self.batches):
+            self.billed = self.billed + self.usage  # billed, but the results never arrive
+            raise ProviderError("connection lost while polling")
+        return super().complete_batch(requests, schema)

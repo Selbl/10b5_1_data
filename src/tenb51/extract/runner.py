@@ -14,6 +14,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from tenb51.extract.budget import Budget, BudgetError, Usage
 from tenb51.extract.llm_schema import (
     PROMPT_VERSION,
     SYSTEM_PROMPT,
@@ -37,6 +38,7 @@ from tenb51.extract.providers import (
 from tenb51.schema import SCHEMA_VERSION, ExtractionRun, PlanRecord, QueueItem
 
 BATCH_CHUNK = 5000  # requests per provider batch call
+CALL_CHUNK = 64  # requests sent between budget checks when not batching
 
 
 class ExtractionResult(BaseModel):
@@ -175,8 +177,13 @@ class Extractor:
         workers: int = 1,
         retries: int = 1,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+        budget: Budget | None = None,
     ) -> None:
+        if budget is not None and getattr(provider, "billed", None) is None:
+            raise BudgetError(f"provider {provider.name!r} does not report billed tokens")
         self.provider = provider
+        self.budget = budget
+        self.skipped: set[int] = set()  # indexes of items not sent because of the cap
         self.cache = cache or ResultCache(None)
         self.workers = max(1, workers)
         self.retries = retries
@@ -220,13 +227,13 @@ class Extractor:
                 first.setdefault(keys[i], i)
         todo = sorted(first.values())
 
-        if batch and self.provider.supports_batch:
+        use_batch = batch and self.provider.supports_batch
+        if self.budget is not None:
+            self._run_budgeted(todo, prompts, completions, batch=use_batch)
+        elif use_batch:
             for start in range(0, len(todo), BATCH_CHUNK):
                 chunk = todo[start : start + BATCH_CHUNK]
-                reqs = [Request(f"p{i:07d}", SYSTEM_PROMPT, prompts[i]) for i in chunk]
-                answers = self.provider.complete_batch(reqs, self.schema)
-                for i in chunk:
-                    completions[i] = answers.get(f"p{i:07d}", ProviderError("missing from batch results"))
+                completions.update(self._send_batch(chunk, prompts))
         elif self.workers > 1 and not self.provider.is_local:
             with ThreadPoolExecutor(self.workers) as pool:
                 for i, comp in zip(todo, pool.map(lambda j: self._call(prompts[j]), todo), strict=True):
@@ -235,17 +242,24 @@ class Extractor:
             for i in todo:
                 completions[i] = self._call(prompts[i])
 
+        # passages whose prompt was held back by the cap are left out of the results
+        held = {keys[i] for i in todo if i not in completions}
+        self.skipped = {i for i in range(len(items)) if keys[i] in held}
         for i in range(len(items)):
-            if i not in completions:
+            if i not in completions and i not in self.skipped:
                 completions[i] = completions[first[keys[i]]]
 
         results = []
         for i, item in enumerate(items):
+            if i in self.skipped:
+                continue
             comp = completions[i]
             result = self._interpret(item, comp, cached=i in cached_idx)
             if result.status == "invalid_output" and i not in cached_idx and not batch:
                 for _ in range(self.retries):
-                    comp = self._call(prompts[i])
+                    if self.budget is not None and not self.budget.affordable([self._worst(prompts[i])], 1):
+                        break
+                    comp = self._call(prompts[i], charge=True)
                     result = self._interpret(item, comp, cached=False)
                     if result.status != "invalid_output":
                         break
@@ -254,11 +268,72 @@ class Extractor:
             results.append(result)
         return results
 
-    def _call(self, user_prompt: str) -> Completion | ProviderError:
+    def _call(self, user_prompt: str, *, charge: bool = False) -> Completion | ProviderError:
+        """One request. With ``charge``, its billed tokens go on the budget at once."""
+        before = self._billed()
         try:
             return self.provider.complete(SYSTEM_PROMPT, user_prompt, self.schema)
         except ProviderError as exc:
             return exc
+        finally:
+            if charge and self.budget is not None:
+                self.budget.charge(self._billed() - before)
+
+    def _send_batch(self, chunk: list[int], prompts: list[str]) -> dict[int, Completion | ProviderError]:
+        reqs = [Request(f"p{i:07d}", SYSTEM_PROMPT, prompts[i]) for i in chunk]
+        answers = self.provider.complete_batch(reqs, self.schema)
+        return {i: answers.get(f"p{i:07d}", ProviderError("missing from batch results")) for i in chunk}
+
+    # ------------------------------------------------------------- budget
+
+    def _billed(self) -> Usage:
+        return getattr(self.provider, "billed", None) or Usage()
+
+    def _worst(self, user_prompt: str) -> float:
+        assert self.budget is not None
+        return self.budget.worst_case(len(SYSTEM_PROMPT) + len(json.dumps(self.schema)), len(user_prompt))
+
+    def _run_budgeted(
+        self,
+        todo: list[int],
+        prompts: list[str],
+        completions: dict[int, Completion | ProviderError],
+        *,
+        batch: bool,
+    ) -> None:
+        """Send in chunks, each no larger than what is left of the cap could pay for at worst.
+        After each chunk the worst case is replaced by what the API billed."""
+        budget = self.budget
+        assert budget is not None
+        worst = [self._worst(prompts[i]) for i in todo]
+        limit = BATCH_CHUNK if batch else CALL_CHUNK
+        pos = 0
+        while pos < len(todo):
+            n = budget.affordable(worst[pos:], limit)
+            if n == 0:
+                break  # the cap is reached: the rest waits for a later run
+            chunk = todo[pos : pos + n]
+            before = self._billed()
+            try:
+                if batch:
+                    completions.update(self._send_batch(chunk, prompts))
+                elif self.workers > 1 and not self.provider.is_local:
+                    with ThreadPoolExecutor(self.workers) as pool:
+                        out = pool.map(lambda j: self._call(prompts[j]), chunk)
+                        completions.update(zip(chunk, out, strict=True))
+                else:
+                    for i in chunk:
+                        completions[i] = self._call(prompts[i], charge=True)
+            except BaseException:
+                # the chunk may be billed though its results were lost: count its worst case
+                budget.charge_unknown(sum(worst[pos : pos + n]), batch_id=self._batch_id())
+                raise
+            if batch or (self.workers > 1 and not self.provider.is_local):
+                budget.charge(self._billed() - before, batch_id=self._batch_id() if batch else None)
+            pos += n
+
+    def _batch_id(self) -> str | None:
+        return getattr(self.provider, "last_batch_id", None)
 
     def _interpret(
         self, item: QueueItem, comp: Completion | ProviderError, *, cached: bool

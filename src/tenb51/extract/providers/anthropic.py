@@ -5,6 +5,7 @@ from __future__ import annotations
 import time
 from typing import Any
 
+from tenb51.extract.budget import Usage
 from tenb51.extract.providers.base import (
     Completion,
     Provider,
@@ -50,6 +51,9 @@ class AnthropicProvider(Provider):
             LOW_EFFORT_DEFAULT if self.thinking == "min" and not off else None
         )
         self.poll_seconds = float(options.get("poll_seconds", 60))
+        self.poll_retries = int(options.get("poll_retries", 30))
+        self.billed = Usage()  # every billed message this provider has received
+        self.last_batch_id: str | None = None
         self._sdk = _import_sdk()
         if options.get("client") is not None:
             self._client = options["client"]
@@ -73,13 +77,15 @@ class AnthropicProvider(Provider):
         return params
 
     def _to_completion(self, message: Any) -> Completion:
+        usage = getattr(message, "usage", None)
+        if usage is not None:  # refusals and truncated answers are billed too
+            self.billed = self.billed + Usage.from_api(usage)
         if message.stop_reason == "refusal":
             details = getattr(message, "stop_details", None)
             raise RefusalError(f"Claude declined: {getattr(details, 'category', None)}")
         if message.stop_reason == "max_tokens":
             raise TruncatedError(f"Claude output hit max_tokens={self.max_tokens}")
         text = "".join(b.text for b in message.content if getattr(b, "type", None) == "text")
-        usage = getattr(message, "usage", None)
         return Completion(
             text=text,
             # billed input: uncached + cache writes + cache reads
@@ -118,11 +124,12 @@ class AnthropicProvider(Provider):
                 {"custom_id": r.custom_id, "params": self._params(r.system, r.user, schema)} for r in requests
             ]
         )
+        self.last_batch_id = batch.id
         while batch.processing_status != "ended":
             time.sleep(self.poll_seconds)
-            batch = self._client.messages.batches.retrieve(batch.id)
+            batch = self._retry(self._client.messages.batches.retrieve, batch.id)
         out: dict[str, Completion | ProviderError] = {}
-        for entry in self._client.messages.batches.results(batch.id):
+        for entry in self._retry(lambda b: list(self._client.messages.batches.results(b)), batch.id):
             result = entry.result
             if result.type == "succeeded":
                 try:
@@ -133,3 +140,15 @@ class AnthropicProvider(Provider):
                 detail = getattr(getattr(result, "error", None), "type", "")
                 out[entry.custom_id] = ProviderError(f"batch request {result.type} {detail}".strip())
         return out
+
+    def _retry(self, fn: Any, *args: Any) -> Any:
+        """A submitted batch is billed whether or not we read it: keep trying to read it."""
+        sdk = self._sdk
+        for attempt in range(self.poll_retries):
+            try:
+                return fn(*args)
+            except (sdk.APIConnectionError, sdk.InternalServerError, sdk.RateLimitError):
+                if attempt == self.poll_retries - 1:
+                    raise
+                time.sleep(max(self.poll_seconds, 1) * min(attempt + 1, 10))
+        return None  # pragma: no cover

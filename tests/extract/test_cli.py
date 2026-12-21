@@ -2,7 +2,7 @@ import json
 
 import pytest
 from click.testing import CliRunner
-from fakes import FIXTURES, FakeProvider
+from fakes import FIXTURES, BilledFakeProvider, FakeProvider
 
 from tenb51.cli import main
 from tenb51.extract import cli as extract_cli
@@ -18,7 +18,7 @@ def use_fake(monkeypatch):
 
     def fake_get_provider(name, model=None, **opts):
         made["args"] = (name, model, opts)
-        made["provider"] = FakeProvider(model)
+        made["provider"] = (BilledFakeProvider if name == "anthropic" else FakeProvider)(model)
         return made["provider"]
 
     monkeypatch.setattr(extract_cli, "get_provider", fake_get_provider)
@@ -94,6 +94,8 @@ def test_provider_flag_and_since(tmp_path, use_fake):
             str(tmp_path),
             "--cache",
             str(tmp_path / "c.sqlite"),
+            "--ledger",
+            str(tmp_path / "l.sqlite"),
         ],
     )
     assert res.exit_code == 0, res.output

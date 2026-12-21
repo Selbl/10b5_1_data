@@ -13,12 +13,16 @@ from typing import Any
 import click
 
 from tenb51.extract import io
+from tenb51.extract.budget import Budget, BudgetError, Ledger
 from tenb51.extract.compare import compare
 from tenb51.extract.providers import DEFAULT_PROVIDER, get_provider, list_providers
 from tenb51.extract.runner import Extractor, ResultCache
 from tenb51.schema import ExtractionRun, PlanRecord, QueueItem
 
 DEFAULT_CACHE = "data/cache/llm_cache.sqlite"
+DEFAULT_LEDGER = "data/cache/llm_spend.sqlite"
+DEFAULT_MAX_USD = 50.0
+PAID_PROVIDERS = {"anthropic"}  # priced in tenb51/extract/pricing.py, so a cap can be enforced
 DB_HELP = "DuckDB warehouse (default $TENB51_DATA_DIR/warehouse.duckdb)."
 
 
@@ -105,6 +109,20 @@ def _options(cfg: dict[str, Any], **cli: Any) -> dict[str, Any]:
 @click.option("--effort", default=None, help="Anthropic effort level, e.g. low.")
 @click.option("--seed", type=int, default=None, help="Sampling seed for local models.")
 @click.option("--dry-run", is_flag=True, help="Count passages and estimate tokens without calling the model.")
+@click.option(
+    "--max-usd",
+    type=float,
+    default=DEFAULT_MAX_USD,
+    show_default=True,
+    help="Hard cap on what this run may be billed (paid providers). Requests that could pass it are not sent.",
+)
+@click.option(
+    "--ledger",
+    "ledger_path",
+    default=DEFAULT_LEDGER,
+    show_default=True,
+    help="Where billed spend is recorded.",
+)
 def extract(
     provider,
     model,
@@ -123,6 +141,8 @@ def extract(
     effort,
     seed,
     dry_run,
+    max_usd,
+    ledger_path,
 ) -> None:
     """Run the LLM over every plan passage in the queue and cross-check with XBRL tags."""
     cfg = load_config(config_path)
@@ -148,11 +168,25 @@ def extract(
         llm = get_provider(provider, model, **opts)
     except (ValueError, RuntimeError) as exc:
         raise click.UsageError(str(exc)) from exc
-    extractor = Extractor(llm, ResultCache(cache_path), workers=workers)
+    budget = None
+    if provider in PAID_PROVIDERS and not dry_run:
+        try:
+            budget = Budget(
+                llm.model,
+                max_usd,
+                batch=batch,
+                max_output_tokens=int(getattr(llm, "max_tokens", 4096)),
+                ledger=Ledger(ledger_path),
+            )
+        except BudgetError as exc:
+            raise click.UsageError(str(exc)) from exc
+    extractor = Extractor(llm, ResultCache(cache_path), workers=workers, budget=budget)
     info = extractor.info
     click.echo(
         f"provider={info.provider} model={info.model} quantization={info.quantization or '-'}", err=True
     )
+    if budget is not None:
+        click.echo(f"spending cap for this run: ${max_usd:,.2f}", err=True)
 
     if dry_run:
         click.echo(extractor.estimate(items).describe(info))
@@ -161,7 +195,21 @@ def extract(
         click.echo("Queue is empty: nothing to extract.")
         return
 
-    results = extractor.run(items, batch=batch)
+    try:
+        results = extractor.run(items, batch=batch)
+    finally:
+        if budget is not None:
+            click.echo(budget.describe(), err=True)
+    if extractor.skipped:
+        # a filing is written only once all its passages have answers; the rest waits
+        held = {items[i].accession for i in extractor.skipped}
+        results = [r for r in results if r.accession not in held]
+        items = [it for it in items if it.accession not in held]
+        click.echo(
+            f"spending cap reached: {len(extractor.skipped)} passages in {len(held)} filings not sent. "
+            "Answers already received are cached; re-run with a higher --max-usd to finish.",
+            err=True,
+        )
     runs = [r.to_run() for r in results]
     llm_records = [rec for r in results for rec in r.plans]
     accessions = sorted({it.accession for it in items})
@@ -198,6 +246,8 @@ def extract(
             {
                 "passages": len(results),
                 "cached": sum(r.cached for r in results),
+                "not_sent_cap": len(extractor.skipped),
+                "billed_usd": round(budget.spent_usd, 4) if budget is not None else None,
                 "status": counts,
                 "plan_records": len(llm_records),
                 "xbrl_check": cmp.summary(),

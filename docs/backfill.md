@@ -4,7 +4,8 @@
 export TENB51_USER_AGENT="Name email@example.com"
 10b5 backfill fetch --from 2001-01-01          # EDGAR only, free; resumes where it stopped
 10b5 backfill price                            # estimate per Claude model; calls no model
-10b5 backfill run --provider anthropic --model claude-haiku-5-5 --max-usd 60 --yes
+10b5 backfill run --provider anthropic --model claude-haiku-5-5 --max-usd 50 --yes
+10b5 backfill spent                            # what paid runs were billed; calls no API
 10b5 backfill run --provider ollama            # the local model instead: free, slow
 ```
 
@@ -34,10 +35,40 @@ footnote on many Form 4s) are sent once. The run:
   5.2 (which cannot turn it off) at effort `low`. To let the model think as it likes, set
   `thinking = "adaptive"` under `[options]` in the extract config.
 
-It refuses to start without `--yes`, or when its estimate is above `--max-usd`. That
-estimate assumes no cache hits, so it is the high end. Answers are cached locally
+It refuses to start without `--yes`. Answers are cached locally
 (`data/cache/llm_cache.sqlite`), so a run that stops can be re-run and pays only for what is
-left. Credentials: `ANTHROPIC_API_KEY`.
+left. Credentials: `ANTHROPIC_API_KEY`, set in your own terminal.
+
+## The spending cap
+
+`--max-usd` (default $50, on `backfill run` and on `extract --provider anthropic`) is a hard
+cap on what one run is billed:
+
+- Before each batch, every request is counted at its worst case: all input at the cache-write
+  rate (the dearest input rate, with about 2 characters a token, well above Claude's real
+  ~3) and an answer that uses all of `max_tokens` (4,096). A batch is only as large as what
+  is left of the cap could pay for at that worst case.
+- When a batch ends, its worst case is replaced by what the API billed (`usage`: input,
+  cache-write, cache-read and output tokens, priced in `tenb51/extract/pricing.py`).
+  Refused and truncated answers are billed, and counted.
+- If a batch's results are lost after it was sent (the connection fails for good), the run
+  stops and that batch is counted at its worst case.
+- When nothing more fits, the run stops. Filings with a passage not yet sent are left for
+  the next run; answers already received are cached and not paid for again.
+- Every batch's cost goes in a ledger, `data/cache/llm_spend.sqlite`; `10b5 backfill spent`
+  adds it up. The cap is per run: the ledger and the Console's spend limit are what limit the
+  total.
+
+The cap can only fail if Anthropic's prices go above those in `pricing.py`. Set a spend
+limit in the Claude Console as well (Settings → Spend limits), on a workspace of its own for
+this project.
+
+## The pilot
+
+`scripts/pilot_claude.sh --yes` runs the four models on the 396 labelled passages in
+`validation/pre2023`, cheapest first, with caps of $1, $3, $5 and $6 ($15 in all), and
+scores each. Estimated cost with no cache hits: Haiku $0.07, Sonnet $1.32, Opus $3.84,
+Fable $7.67 (Fable may stop at its cap with most of the set done).
 
 ## What it would cost
 
@@ -78,5 +109,4 @@ Where the numbers come from:
 For comparison, the local Qwen model is free but takes 5 to 12 seconds a passage on the Mac:
 one to two months of continuous running for the whole backfill.
 
-A pilot first: running all four models on the 396 labelled passages in `validation/pre2023`
-costs under $15 in total, and scores each model against the labels before anything larger.
+

@@ -2,7 +2,8 @@
 
     10b5 backfill fetch --from 2001-01-01 --to 2026-12-31   # EDGAR only, free; resumable
     10b5 backfill price                                    # what each Claude model would cost
-    10b5 backfill run --provider anthropic --model claude-haiku-5-5 --max-usd 40 --yes
+    10b5 backfill run --provider anthropic --model claude-haiku-5-5 --max-usd 50 --yes
+    10b5 backfill spent                                    # what paid runs have been billed
 
 Fetching: before Item 408 (filed before 2023-07-01) only 10-K/10-Qs whose main document
 mentions "10b5-1" give passages, so those are found with EDGAR full-text search; later
@@ -11,7 +12,10 @@ footnotes come from the SEC's quarterly insider data sets (2006 onwards).
 
 Running sends every passage the model has not answered yet, once per distinct prompt,
 through the provider's batch API where it has one (Claude: half price). It refuses to start
-without --yes, or when the estimate is above --max-usd.
+without --yes. --max-usd (default $50) is a hard cap on what the run is billed: batches are
+sized so that even at their worst case they fit in what is left, and each finished batch is
+counted at the tokens the API billed. When the cap is reached the run stops; re-running
+resumes, and pays only for what is left.
 """
 
 from __future__ import annotations
@@ -191,7 +195,13 @@ def price_cmd(models, cache_hit_rate, since, as_json) -> None:
 @click.option("--provider", default="anthropic", show_default=True)
 @click.option("--model", default=None, help="Default: the provider's default.")
 @click.option("--since", default=None, help="Only passages filed on or after this date.")
-@click.option("--max-usd", type=float, default=None, help="Refuse if the estimate is above this.")
+@click.option(
+    "--max-usd",
+    type=float,
+    default=50.0,
+    show_default=True,
+    help="Hard cap on what this run is billed. It stops before a batch could pass it.",
+)
 @click.option("--yes", is_flag=True, help="Required: confirms you accept the cost.")
 @click.option("--no-batch", is_flag=True, help="Send requests one by one (full price).")
 @click.option("--workers", type=int, default=8, show_default=True)
@@ -213,11 +223,30 @@ def run_cmd(ctx, provider, model, since, max_usd, yes, no_batch, workers) -> Non
         row = price_table(measure(items), (name,))[0]
         est = row["standard_no_cache_usd"] if no_batch else row["batch_no_cache_usd"]  # no cache hits assumed
         click.echo(f"{name}: estimated ${est:,.2f} for this queue (cached answers are not resent).")
-        if max_usd is not None and est > max_usd:
-            raise click.ClickException(f"estimate ${est:,.2f} is above --max-usd {max_usd}")
+        if est > max_usd:
+            click.echo(
+                f"That is above the ${max_usd:,.2f} cap: the run will stop at the cap with part of "
+                "the queue done, and a later run can finish it."
+            )
     if not yes:
         raise click.ClickException("not started: add --yes to run (this spends money on paid providers)")
     ctx.invoke(
         extract, provider=provider, model=model, since=date.fromisoformat(since) if since else None,
-        batch=not no_batch, workers=workers,
+        batch=not no_batch, workers=workers, max_usd=max_usd,
     )  # fmt: skip
+
+
+@backfill.command("spent")
+@click.option("--ledger", "ledger_path", default="data/cache/llm_spend.sqlite", show_default=True)
+def spent_cmd(ledger_path) -> None:
+    """What paid runs have been billed, by model, from the local ledger. Calls no API."""
+    from tenb51.extract.budget import Ledger
+
+    ledger = Ledger(ledger_path)
+    rows = ledger.totals()
+    if not rows:
+        click.echo("No paid requests recorded.")
+    for model, requests, usd in rows:
+        click.echo(f"  {model:20s} {requests or 0:>9,} requests  ${usd:,.4f}")
+    click.echo(f"Total: ${ledger.total_usd():,.4f} (at the prices in tenb51/extract/pricing.py)")
+    ledger.close()
