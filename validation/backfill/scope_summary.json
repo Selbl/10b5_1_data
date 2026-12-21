@@ -1,0 +1,98 @@
+{
+ "inputs": {
+  "pre408_filings_mentioning": 27672,
+  "post408_filings": 86578,
+  "footnote_prompts_per_quarter": 4775,
+  "footnote_quarters": 84
+ },
+ "needed": {
+  "system_tokens": 2197,
+  "sections": {
+   "form4_footnote": {
+    "passages": 401069,
+    "user_tokens": 85,
+    "output_tokens": 170
+   },
+   "pre408_periodic": {
+    "passages": 43065,
+    "user_tokens": 930,
+    "output_tokens": 65
+   },
+   "post408_untagged": {
+    "passages": 7792,
+    "user_tokens": 325,
+    "output_tokens": 80
+   }
+  }
+ },
+ "xbrl_cross_check": {
+  "system_tokens": 2197,
+  "sections": {
+   "post408_tagged": {
+    "passages": 58873,
+    "user_tokens": 325,
+    "output_tokens": 80
+   }
+  }
+ },
+ "prices_needed": [
+  {
+   "model": "claude-haiku-5-5",
+   "batch_usd": 32.41,
+   "batch_usd_high": 32.41,
+   "batch_no_cache_usd": 71.38,
+   "standard_no_cache_usd": 142.76
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "batch_usd": 603.49,
+   "batch_usd_high": 603.49,
+   "batch_no_cache_usd": 1427.58,
+   "standard_no_cache_usd": 2855.15
+  },
+  {
+   "model": "claude-opus-5-5",
+   "batch_usd": 1206.97,
+   "batch_usd_high": 2562.75,
+   "batch_no_cache_usd": 4210.93,
+   "standard_no_cache_usd": 8421.86
+  },
+  {
+   "model": "claude-fable-5-2",
+   "batch_usd": 2324.58,
+   "batch_usd_high": 5036.14,
+   "batch_no_cache_usd": 8421.86,
+   "standard_no_cache_usd": 16843.73
+  }
+ ],
+ "prices_cross_check": [
+  {
+   "model": "claude-haiku-5-5",
+   "batch_usd": 3.52,
+   "batch_usd_high": 3.52,
+   "batch_no_cache_usd": 8.6,
+   "standard_no_cache_usd": 17.2
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "batch_usd": 64.67,
+   "batch_usd_high": 64.67,
+   "batch_no_cache_usd": 172.03,
+   "standard_no_cache_usd": 344.05
+  },
+  {
+   "model": "claude-opus-5-5",
+   "batch_usd": 129.34,
+   "batch_usd_high": 305.96,
+   "batch_no_cache_usd": 520.67,
+   "standard_no_cache_usd": 1041.35
+  },
+  {
+   "model": "claude-fable-5-2",
+   "batch_usd": 247.04,
+   "batch_usd_high": 600.28,
+   "batch_no_cache_usd": 1041.35,
+   "standard_no_cache_usd": 2082.69
+  }
+ ]
+}

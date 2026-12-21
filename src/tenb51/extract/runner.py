@@ -195,8 +195,10 @@ class Extractor:
     def estimate(self, items: Iterable[QueueItem]) -> DryRunEstimate:
         items = list(items)
         cached = sum(1 for it in items if self.cache.get(self.cache.key(self.info, build_user_prompt(it))))
-        pending = [it for it in items if not self.cache.get(self.cache.key(self.info, build_user_prompt(it)))]
-        chars = sum(len(SYSTEM_PROMPT) + len(build_user_prompt(it)) for it in pending)
+        pending = {
+            p for it in items if not self.cache.get(self.cache.key(self.info, p := build_user_prompt(it)))
+        }  # distinct prompts: duplicates are sent once
+        chars = sum(len(SYSTEM_PROMPT) + len(p) for p in pending)
         return DryRunEstimate(len(items), cached, len(pending), chars // 4, 200 * len(pending))
 
     # ------------------------------------------------------------- running
@@ -211,7 +213,12 @@ class Extractor:
             if hit is not None:
                 completions[i] = hit
         cached_idx = set(completions)
-        todo = [i for i in range(len(items)) if i not in completions]
+        # identical prompts (the same footnote on many Form 4s) are sent once
+        first: dict[str, int] = {}
+        for i in range(len(items)):
+            if i not in completions:
+                first.setdefault(keys[i], i)
+        todo = sorted(first.values())
 
         if batch and self.provider.supports_batch:
             for start in range(0, len(todo), BATCH_CHUNK):
@@ -227,6 +234,10 @@ class Extractor:
         else:
             for i in todo:
                 completions[i] = self._call(prompts[i])
+
+        for i in range(len(items)):
+            if i not in completions:
+                completions[i] = completions[first[keys[i]]]
 
         results = []
         for i, item in enumerate(items):

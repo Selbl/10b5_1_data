@@ -195,8 +195,22 @@ def test_anthropic_structured_output_request():
     assert json.loads(out.text) == ANSWER and out.input_tokens == 11
     call = fake.calls[0]
     assert call["output_config"] == {"format": {"type": "json_schema", "schema": SCHEMA}, "effort": "low"}
-    assert call["system"] == "sys" and call["messages"] == [{"role": "user", "content": "user"}]
+    assert call["system"] == [{"type": "text", "text": "sys", "cache_control": {"type": "ephemeral"}}]
+    assert call["messages"] == [{"role": "user", "content": "user"}]
+    assert call["thinking"] == {"type": "disabled"}  # Haiku 5.5: thinking off for extraction
     assert "temperature" not in call
+
+
+def test_anthropic_thinking_kept_to_the_minimum_each_model_allows():
+    fake = FakeAnthropic(_msg(json.dumps(ANSWER)))
+    sonnet = AnthropicProvider("claude-sonnet-5-5", client=fake)._params("s", "u", SCHEMA)
+    assert sonnet["thinking"] == {"type": "between_tools"} and "effort" not in sonnet["output_config"]
+    opus = AnthropicProvider("claude-opus-5-5", client=fake)._params("s", "u", SCHEMA)
+    assert "thinking" not in opus and opus["output_config"]["effort"] == "low"  # cannot be turned off
+    adaptive = AnthropicProvider("claude-haiku-5-5", client=fake, thinking="adaptive")._params(
+        "s", "u", SCHEMA
+    )
+    assert "thinking" not in adaptive and "effort" not in adaptive["output_config"]
 
 
 def test_anthropic_refusal_and_truncation():

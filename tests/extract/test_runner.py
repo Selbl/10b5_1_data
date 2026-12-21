@@ -93,3 +93,11 @@ def test_placeholder_names_are_flagged_but_not_written(queue):
     res = {r.accession: r for r in Extractor(fake).run(queue)}[acc]
     assert res.status == "ok" and res.plans == [] and res.n_plans == 0
     assert "p0:name_placeholder" in res.problems
+
+
+def test_identical_prompts_are_sent_once(queue, fake):
+    copy = queue[1].model_copy(update={"accession": "0000000009-24-000009"})  # same passage, other filing
+    results = Extractor(fake).run([*queue, copy])
+    assert len(fake.calls) == 4 and len(results) == 5
+    assert results[-1].accession == "0000000009-24-000009" and results[-1].status == "ok"
+    assert results[-1].n_plans == results[1].n_plans

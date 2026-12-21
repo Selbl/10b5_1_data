@@ -1,0 +1,79 @@
+from datetime import date
+
+from click.testing import CliRunner
+
+from tenb51 import backfill
+from tenb51.extract.pricing import PRICES, Workload, cost
+from tenb51.fetch import fts
+from tenb51.schema import QueueItem
+
+
+def _item(acc, section, text):
+    return QueueItem(
+        accession=acc, cik=1, form="4" if section == "form4_footnote" else "10-Q", filed_date=date(2021, 5, 1),
+        section=section, passage_text=text, passage_sha256=f"{acc}{section}", has_xbrl_tags=False,
+    )  # fmt: skip
+
+
+def test_cost_batch_and_cache():
+    w = Workload(passages=1_000_000, system_tokens=1000, user_tokens=0, output_tokens=0)
+    # 1M requests x 1k system tokens = 1B tokens at $0.10/M = $100; batch halves it
+    assert round(cost("claude-haiku-5-5", w, batch=False), 2) == 100.0
+    assert round(cost("claude-haiku-5-5", w), 2) == 50.0
+    # all cache hits: 0.1x on Haiku 5.5
+    assert round(cost("claude-haiku-5-5", w, cache_hit_rate=1.0), 2) == 5.0
+    assert set(PRICES) >= {"claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"}
+
+
+def test_measure_counts_distinct_prompts():
+    same = "Reporting person: Doe Jane\nFootnote: sold under a Rule 10b5-1 plan adopted May 3, 2021."
+    items = [
+        _item("a", "form4_footnote", same),
+        _item("b", "form4_footnote", same),
+        _item("c", "item408", "x" * 400),
+    ]
+    m = backfill.measure(items)
+    assert m["sections"]["form4_footnote"]["passages"] == 1 and m["sections"]["item408"]["passages"] == 1
+    rows = {r["model"]: r for r in backfill.price_table(m)}
+    assert rows["claude-haiku-5-5"]["batch_usd"] <= rows["claude-sonnet-5-5"]["batch_usd"]
+    assert rows["claude-opus-5-5"]["batch_usd_high"] > rows["claude-opus-5-5"]["batch_usd"]  # thinking range
+
+
+def test_quarters_split_at_quarter_ends():
+    qs = list(backfill._quarters(date(2022, 11, 5), date(2023, 7, 2)))
+    assert qs[0] == (date(2022, 11, 5), date(2022, 12, 31)) and qs[-1] == (date(2023, 7, 1), date(2023, 7, 2))
+    assert len(qs) == 4
+
+
+class FakeFts:
+    def __init__(self, hits):
+        self.hits = hits
+
+    def get_json(self, url):
+        off = int(url.split("from=")[1]) if "from=" in url else 0
+        return {
+            "hits": {"total": {"value": len(self.hits), "relation": "eq"}, "hits": self.hits[off : off + 100]}
+        }
+
+
+def test_fts_keeps_main_documents_once():
+    def hit(adsh, ft):
+        return {"_id": f"{adsh}:x.htm", "_source": {"adsh": adsh, "file_type": ft, "ciks": ["0000000042"],
+                "display_names": ["Acme"], "form": "10-Q", "file_date": "2021-05-01"}}  # fmt: skip
+
+    hits = [hit("0000000042-21-000001", "10-Q"), hit("0000000042-21-000001", "EX-10.1"),
+            hit("0000000042-21-000002", "EX-14.1")] + [hit(f"0000000042-21-{i:06d}", "10-K") for i in range(3, 203)]  # fmt: skip
+    es = list(fts.primary_entries(FakeFts(hits), '"10b5-1"', date(2021, 4, 1), date(2021, 6, 30)))
+    accs = [e.accession for e in es]
+    assert (
+        len(accs) == len(set(accs)) == 201 and "0000000042-21-000002" not in accs
+    )  # exhibit-only filing skipped
+    assert es[0].cik == 42
+
+
+def test_run_refuses_without_yes(monkeypatch, tmp_path):
+    monkeypatch.setenv("TENB51_DATA_DIR", str(tmp_path))
+    res = CliRunner().invoke(backfill.backfill, ["run", "--model", "claude-haiku-5-5"])
+    assert res.exit_code != 0 and "--yes" in res.output
+    res = CliRunner().invoke(backfill.backfill, ["run", "--model", "claude-nope"])
+    assert res.exit_code != 0 and "no price" in res.output

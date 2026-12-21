@@ -133,6 +133,7 @@ for _name, _target in (
     ("gold", "tenb51.extract.cli:gold"),
     ("release", "tenb51.release.cli:release"),
     ("batch", "tenb51.batch:batch"),
+    ("backfill", "tenb51.backfill:backfill"),
 ):
     _mod, _attr = _target.split(":")
     try:

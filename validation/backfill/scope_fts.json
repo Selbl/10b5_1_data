@@ -1,0 +1,938 @@
+[
+ {
+  "year": 2001,
+  "quarter": 1,
+  "hits": 12,
+  "capped": false,
+  "hits_read": 12,
+  "filings": 12,
+  "primary_filings": 9
+ },
+ {
+  "year": 2001,
+  "quarter": 2,
+  "hits": 30,
+  "capped": false,
+  "hits_read": 30,
+  "filings": 27,
+  "primary_filings": 23
+ },
+ {
+  "year": 2001,
+  "quarter": 3,
+  "hits": 34,
+  "capped": false,
+  "hits_read": 34,
+  "filings": 33,
+  "primary_filings": 31
+ },
+ {
+  "year": 2001,
+  "quarter": 4,
+  "hits": 43,
+  "capped": false,
+  "hits_read": 43,
+  "filings": 41,
+  "primary_filings": 37
+ },
+ {
+  "year": 2002,
+  "quarter": 1,
+  "hits": 42,
+  "capped": false,
+  "hits_read": 42,
+  "filings": 37,
+  "primary_filings": 31
+ },
+ {
+  "year": 2002,
+  "quarter": 2,
+  "hits": 62,
+  "capped": false,
+  "hits_read": 62,
+  "filings": 53,
+  "primary_filings": 48
+ },
+ {
+  "year": 2002,
+  "quarter": 3,
+  "hits": 69,
+  "capped": false,
+  "hits_read": 69,
+  "filings": 62,
+  "primary_filings": 59
+ },
+ {
+  "year": 2002,
+  "quarter": 4,
+  "hits": 76,
+  "capped": false,
+  "hits_read": 76,
+  "filings": 67,
+  "primary_filings": 65
+ },
+ {
+  "year": 2003,
+  "quarter": 1,
+  "hits": 98,
+  "capped": false,
+  "hits_read": 98,
+  "filings": 83,
+  "primary_filings": 79
+ },
+ {
+  "year": 2003,
+  "quarter": 2,
+  "hits": 87,
+  "capped": false,
+  "hits_read": 87,
+  "filings": 79,
+  "primary_filings": 75
+ },
+ {
+  "year": 2003,
+  "quarter": 3,
+  "hits": 79,
+  "capped": false,
+  "hits_read": 79,
+  "filings": 75,
+  "primary_filings": 71
+ },
+ {
+  "year": 2003,
+  "quarter": 4,
+  "hits": 0,
+  "capped": false,
+  "hits_read": 0,
+  "filings": 0,
+  "primary_filings": 0
+ },
+ {
+  "year": 2004,
+  "quarter": 1,
+  "hits": 132,
+  "capped": false,
+  "hits_read": 132,
+  "filings": 117,
+  "primary_filings": 106
+ },
+ {
+  "year": 2004,
+  "quarter": 2,
+  "hits": 120,
+  "capped": false,
+  "hits_read": 120,
+  "filings": 116,
+  "primary_filings": 106
+ },
+ {
+  "year": 2004,
+  "quarter": 3,
+  "hits": 109,
+  "capped": false,
+  "hits_read": 100,
+  "filings": 98,
+  "primary_filings": 94
+ },
+ {
+  "year": 2004,
+  "quarter": 4,
+  "hits": 113,
+  "capped": false,
+  "hits_read": 113,
+  "filings": 105,
+  "primary_filings": 101
+ },
+ {
+  "year": 2005,
+  "quarter": 1,
+  "hits": 157,
+  "capped": false,
+  "hits_read": 157,
+  "filings": 134,
+  "primary_filings": 122
+ },
+ {
+  "year": 2005,
+  "quarter": 2,
+  "hits": 128,
+  "capped": false,
+  "hits_read": 128,
+  "filings": 117,
+  "primary_filings": 107
+ },
+ {
+  "year": 2005,
+  "quarter": 3,
+  "hits": 138,
+  "capped": false,
+  "hits_read": 138,
+  "filings": 127,
+  "primary_filings": 119
+ },
+ {
+  "year": 2005,
+  "quarter": 4,
+  "hits": 154,
+  "capped": false,
+  "hits_read": 154,
+  "filings": 147,
+  "primary_filings": 141
+ },
+ {
+  "year": 2006,
+  "quarter": 1,
+  "hits": 196,
+  "capped": false,
+  "hits_read": 196,
+  "filings": 181,
+  "primary_filings": 163
+ },
+ {
+  "year": 2006,
+  "quarter": 2,
+  "hits": 161,
+  "capped": false,
+  "hits_read": 161,
+  "filings": 149,
+  "primary_filings": 136
+ },
+ {
+  "year": 2006,
+  "quarter": 3,
+  "hits": 165,
+  "capped": false,
+  "hits_read": 165,
+  "filings": 156,
+  "primary_filings": 151
+ },
+ {
+  "year": 2006,
+  "quarter": 4,
+  "hits": 201,
+  "capped": false,
+  "hits_read": 201,
+  "filings": 191,
+  "primary_filings": 178
+ },
+ {
+  "year": 2007,
+  "quarter": 1,
+  "hits": 266,
+  "capped": false,
+  "hits_read": 266,
+  "filings": 250,
+  "primary_filings": 231
+ },
+ {
+  "year": 2007,
+  "quarter": 2,
+  "hits": 221,
+  "capped": false,
+  "hits_read": 221,
+  "filings": 211,
+  "primary_filings": 198
+ },
+ {
+  "year": 2007,
+  "quarter": 3,
+  "hits": 210,
+  "capped": false,
+  "hits_read": 210,
+  "filings": 201,
+  "primary_filings": 188
+ },
+ {
+  "year": 2007,
+  "quarter": 4,
+  "hits": 230,
+  "capped": false,
+  "hits_read": 230,
+  "filings": 217,
+  "primary_filings": 205
+ },
+ {
+  "year": 2008,
+  "quarter": 1,
+  "hits": 304,
+  "capped": false,
+  "hits_read": 304,
+  "filings": 280,
+  "primary_filings": 264
+ },
+ {
+  "year": 2008,
+  "quarter": 2,
+  "hits": 258,
+  "capped": false,
+  "hits_read": 258,
+  "filings": 241,
+  "primary_filings": 226
+ },
+ {
+  "year": 2008,
+  "quarter": 3,
+  "hits": 238,
+  "capped": false,
+  "hits_read": 238,
+  "filings": 231,
+  "primary_filings": 220
+ },
+ {
+  "year": 2008,
+  "quarter": 4,
+  "hits": 263,
+  "capped": false,
+  "hits_read": 263,
+  "filings": 246,
+  "primary_filings": 239
+ },
+ {
+  "year": 2009,
+  "quarter": 1,
+  "hits": 327,
+  "capped": false,
+  "hits_read": 327,
+  "filings": 300,
+  "primary_filings": 279
+ },
+ {
+  "year": 2009,
+  "quarter": 2,
+  "hits": 199,
+  "capped": false,
+  "hits_read": 199,
+  "filings": 191,
+  "primary_filings": 181
+ },
+ {
+  "year": 2009,
+  "quarter": 3,
+  "hits": 205,
+  "capped": false,
+  "hits_read": 205,
+  "filings": 185,
+  "primary_filings": 175
+ },
+ {
+  "year": 2009,
+  "quarter": 4,
+  "hits": 222,
+  "capped": false,
+  "hits_read": 222,
+  "filings": 204,
+  "primary_filings": 199
+ },
+ {
+  "year": 2010,
+  "quarter": 1,
+  "hits": 297,
+  "capped": false,
+  "hits_read": 297,
+  "filings": 272,
+  "primary_filings": 251
+ },
+ {
+  "year": 2010,
+  "quarter": 2,
+  "hits": 216,
+  "capped": false,
+  "hits_read": 216,
+  "filings": 194,
+  "primary_filings": 180
+ },
+ {
+  "year": 2010,
+  "quarter": 3,
+  "hits": 230,
+  "capped": false,
+  "hits_read": 230,
+  "filings": 209,
+  "primary_filings": 193
+ },
+ {
+  "year": 2010,
+  "quarter": 4,
+  "hits": 260,
+  "capped": false,
+  "hits_read": 260,
+  "filings": 235,
+  "primary_filings": 224
+ },
+ {
+  "year": 2011,
+  "quarter": 1,
+  "hits": 314,
+  "capped": false,
+  "hits_read": 314,
+  "filings": 275,
+  "primary_filings": 253
+ },
+ {
+  "year": 2011,
+  "quarter": 2,
+  "hits": 257,
+  "capped": false,
+  "hits_read": 257,
+  "filings": 224,
+  "primary_filings": 206
+ },
+ {
+  "year": 2011,
+  "quarter": 3,
+  "hits": 222,
+  "capped": false,
+  "hits_read": 222,
+  "filings": 213,
+  "primary_filings": 200
+ },
+ {
+  "year": 2011,
+  "quarter": 4,
+  "hits": 272,
+  "capped": false,
+  "hits_read": 272,
+  "filings": 259,
+  "primary_filings": 247
+ },
+ {
+  "year": 2012,
+  "quarter": 1,
+  "hits": 386,
+  "capped": false,
+  "hits_read": 386,
+  "filings": 353,
+  "primary_filings": 318
+ },
+ {
+  "year": 2012,
+  "quarter": 2,
+  "hits": 269,
+  "capped": false,
+  "hits_read": 269,
+  "filings": 253,
+  "primary_filings": 234
+ },
+ {
+  "year": 2012,
+  "quarter": 3,
+  "hits": 290,
+  "capped": false,
+  "hits_read": 290,
+  "filings": 274,
+  "primary_filings": 255
+ },
+ {
+  "year": 2012,
+  "quarter": 4,
+  "hits": 290,
+  "capped": false,
+  "hits_read": 290,
+  "filings": 274,
+  "primary_filings": 264
+ },
+ {
+  "year": 2013,
+  "quarter": 1,
+  "hits": 386,
+  "capped": false,
+  "hits_read": 386,
+  "filings": 360,
+  "primary_filings": 326
+ },
+ {
+  "year": 2013,
+  "quarter": 2,
+  "hits": 309,
+  "capped": false,
+  "hits_read": 309,
+  "filings": 292,
+  "primary_filings": 276
+ },
+ {
+  "year": 2013,
+  "quarter": 3,
+  "hits": 327,
+  "capped": false,
+  "hits_read": 327,
+  "filings": 273,
+  "primary_filings": 260
+ },
+ {
+  "year": 2013,
+  "quarter": 4,
+  "hits": 323,
+  "capped": false,
+  "hits_read": 323,
+  "filings": 302,
+  "primary_filings": 286
+ },
+ {
+  "year": 2014,
+  "quarter": 1,
+  "hits": 415,
+  "capped": false,
+  "hits_read": 415,
+  "filings": 396,
+  "primary_filings": 358
+ },
+ {
+  "year": 2014,
+  "quarter": 2,
+  "hits": 334,
+  "capped": false,
+  "hits_read": 334,
+  "filings": 321,
+  "primary_filings": 299
+ },
+ {
+  "year": 2014,
+  "quarter": 3,
+  "hits": 333,
+  "capped": false,
+  "hits_read": 333,
+  "filings": 319,
+  "primary_filings": 300
+ },
+ {
+  "year": 2014,
+  "quarter": 4,
+  "hits": 360,
+  "capped": false,
+  "hits_read": 360,
+  "filings": 347,
+  "primary_filings": 326
+ },
+ {
+  "year": 2015,
+  "quarter": 1,
+  "hits": 490,
+  "capped": false,
+  "hits_read": 490,
+  "filings": 448,
+  "primary_filings": 406
+ },
+ {
+  "year": 2015,
+  "quarter": 2,
+  "hits": 401,
+  "capped": false,
+  "hits_read": 401,
+  "filings": 381,
+  "primary_filings": 361
+ },
+ {
+  "year": 2015,
+  "quarter": 3,
+  "hits": 381,
+  "capped": false,
+  "hits_read": 381,
+  "filings": 368,
+  "primary_filings": 348
+ },
+ {
+  "year": 2015,
+  "quarter": 4,
+  "hits": 420,
+  "capped": false,
+  "hits_read": 420,
+  "filings": 409,
+  "primary_filings": 396
+ },
+ {
+  "year": 2016,
+  "quarter": 1,
+  "hits": 568,
+  "capped": false,
+  "hits_read": 568,
+  "filings": 535,
+  "primary_filings": 492
+ },
+ {
+  "year": 2016,
+  "quarter": 2,
+  "hits": 474,
+  "capped": false,
+  "hits_read": 474,
+  "filings": 442,
+  "primary_filings": 421
+ },
+ {
+  "year": 2016,
+  "quarter": 3,
+  "hits": 451,
+  "capped": false,
+  "hits_read": 451,
+  "filings": 431,
+  "primary_filings": 418
+ },
+ {
+  "year": 2016,
+  "quarter": 4,
+  "hits": 454,
+  "capped": false,
+  "hits_read": 454,
+  "filings": 438,
+  "primary_filings": 421
+ },
+ {
+  "year": 2017,
+  "quarter": 1,
+  "hits": 561,
+  "capped": false,
+  "hits_read": 561,
+  "filings": 535,
+  "primary_filings": 499
+ },
+ {
+  "year": 2017,
+  "quarter": 2,
+  "hits": 440,
+  "capped": false,
+  "hits_read": 440,
+  "filings": 419,
+  "primary_filings": 399
+ },
+ {
+  "year": 2017,
+  "quarter": 3,
+  "hits": 421,
+  "capped": false,
+  "hits_read": 421,
+  "filings": 400,
+  "primary_filings": 389
+ },
+ {
+  "year": 2017,
+  "quarter": 4,
+  "hits": 441,
+  "capped": false,
+  "hits_read": 441,
+  "filings": 429,
+  "primary_filings": 412
+ },
+ {
+  "year": 2018,
+  "quarter": 1,
+  "hits": 553,
+  "capped": false,
+  "hits_read": 553,
+  "filings": 525,
+  "primary_filings": 500
+ },
+ {
+  "year": 2018,
+  "quarter": 2,
+  "hits": 476,
+  "capped": false,
+  "hits_read": 476,
+  "filings": 453,
+  "primary_filings": 437
+ },
+ {
+  "year": 2018,
+  "quarter": 3,
+  "hits": 467,
+  "capped": false,
+  "hits_read": 467,
+  "filings": 446,
+  "primary_filings": 423
+ },
+ {
+  "year": 2018,
+  "quarter": 4,
+  "hits": 491,
+  "capped": false,
+  "hits_read": 491,
+  "filings": 475,
+  "primary_filings": 457
+ },
+ {
+  "year": 2019,
+  "quarter": 1,
+  "hits": 627,
+  "capped": false,
+  "hits_read": 627,
+  "filings": 592,
+  "primary_filings": 554
+ },
+ {
+  "year": 2019,
+  "quarter": 2,
+  "hits": 518,
+  "capped": false,
+  "hits_read": 518,
+  "filings": 488,
+  "primary_filings": 453
+ },
+ {
+  "year": 2019,
+  "quarter": 3,
+  "hits": 491,
+  "capped": false,
+  "hits_read": 491,
+  "filings": 467,
+  "primary_filings": 444
+ },
+ {
+  "year": 2019,
+  "quarter": 4,
+  "hits": 510,
+  "capped": false,
+  "hits_read": 510,
+  "filings": 490,
+  "primary_filings": 469
+ },
+ {
+  "year": 2020,
+  "quarter": 1,
+  "hits": 659,
+  "capped": false,
+  "hits_read": 659,
+  "filings": 634,
+  "primary_filings": 587
+ },
+ {
+  "year": 2020,
+  "quarter": 2,
+  "hits": 536,
+  "capped": false,
+  "hits_read": 536,
+  "filings": 506,
+  "primary_filings": 481
+ },
+ {
+  "year": 2020,
+  "quarter": 3,
+  "hits": 497,
+  "capped": false,
+  "hits_read": 497,
+  "filings": 476,
+  "primary_filings": 451
+ },
+ {
+  "year": 2020,
+  "quarter": 4,
+  "hits": 511,
+  "capped": false,
+  "hits_read": 511,
+  "filings": 495,
+  "primary_filings": 470
+ },
+ {
+  "year": 2021,
+  "quarter": 1,
+  "hits": 795,
+  "capped": false,
+  "hits_read": 795,
+  "filings": 776,
+  "primary_filings": 729
+ },
+ {
+  "year": 2021,
+  "quarter": 2,
+  "hits": 660,
+  "capped": false,
+  "hits_read": 660,
+  "filings": 635,
+  "primary_filings": 593
+ },
+ {
+  "year": 2021,
+  "quarter": 3,
+  "hits": 549,
+  "capped": false,
+  "hits_read": 549,
+  "filings": 517,
+  "primary_filings": 489
+ },
+ {
+  "year": 2021,
+  "quarter": 4,
+  "hits": 618,
+  "capped": false,
+  "hits_read": 618,
+  "filings": 598,
+  "primary_filings": 566
+ },
+ {
+  "year": 2022,
+  "quarter": 1,
+  "hits": 1146,
+  "capped": false,
+  "hits_read": 1146,
+  "filings": 1087,
+  "primary_filings": 1021
+ },
+ {
+  "year": 2022,
+  "quarter": 2,
+  "hits": 786,
+  "capped": false,
+  "hits_read": 786,
+  "filings": 761,
+  "primary_filings": 723
+ },
+ {
+  "year": 2022,
+  "quarter": 3,
+  "hits": 646,
+  "capped": false,
+  "hits_read": 646,
+  "filings": 630,
+  "primary_filings": 606
+ },
+ {
+  "year": 2022,
+  "quarter": 4,
+  "hits": 707,
+  "capped": false,
+  "hits_read": 707,
+  "filings": 688,
+  "primary_filings": 663
+ },
+ {
+  "year": 2023,
+  "quarter": 1,
+  "hits": 1047,
+  "capped": false,
+  "hits_read": 1047,
+  "filings": 999,
+  "primary_filings": 931
+ },
+ {
+  "year": 2023,
+  "quarter": 2,
+  "hits": 822,
+  "capped": false,
+  "hits_read": 822,
+  "filings": 788,
+  "primary_filings": 750
+ },
+ {
+  "year": 2023,
+  "quarter": 3,
+  "hits": 2646,
+  "capped": false,
+  "hits_read": 2646,
+  "filings": 2576,
+  "primary_filings": 2553
+ },
+ {
+  "year": 2023,
+  "quarter": 4,
+  "hits": 2844,
+  "capped": false,
+  "hits_read": 2844,
+  "filings": 2784,
+  "primary_filings": 2763
+ },
+ {
+  "year": 2024,
+  "quarter": 1,
+  "hits": 3732,
+  "capped": false,
+  "hits_read": 3732,
+  "filings": 3380,
+  "primary_filings": 3275
+ },
+ {
+  "year": 2024,
+  "quarter": 2,
+  "hits": 4242,
+  "capped": false,
+  "hits_read": 4242,
+  "filings": 4049,
+  "primary_filings": 3998
+ },
+ {
+  "year": 2024,
+  "quarter": 3,
+  "hits": 4048,
+  "capped": false,
+  "hits_read": 4048,
+  "filings": 3880,
+  "primary_filings": 3850
+ },
+ {
+  "year": 2024,
+  "quarter": 4,
+  "hits": 4190,
+  "capped": false,
+  "hits_read": 4190,
+  "filings": 3982,
+  "primary_filings": 3946
+ },
+ {
+  "year": 2025,
+  "quarter": 1,
+  "hits": 7285,
+  "capped": false,
+  "hits_read": 7285,
+  "filings": 4467,
+  "primary_filings": 3953
+ },
+ {
+  "year": 2025,
+  "quarter": 2,
+  "hits": 4556,
+  "capped": false,
+  "hits_read": 4556,
+  "filings": 4301,
+  "primary_filings": 4179
+ },
+ {
+  "year": 2025,
+  "quarter": 3,
+  "hits": 4300,
+  "capped": false,
+  "hits_read": 4300,
+  "filings": 4153,
+  "primary_filings": 4115
+ },
+ {
+  "year": 2025,
+  "quarter": 4,
+  "hits": 4314,
+  "capped": false,
+  "hits_read": 4314,
+  "filings": 4194,
+  "primary_filings": 4164
+ },
+ {
+  "year": 2026,
+  "quarter": 1,
+  "hits": 5536,
+  "capped": false,
+  "hits_read": 5536,
+  "filings": 4330,
+  "primary_filings": 4141
+ },
+ {
+  "year": 2026,
+  "quarter": 2,
+  "hits": 4634,
+  "capped": false,
+  "hits_read": 4634,
+  "filings": 4447,
+  "primary_filings": 4418
+ },
+ {
+  "year": 2026,
+  "quarter": 3,
+  "hits": 4520,
+  "capped": false,
+  "hits_read": 4520,
+  "filings": 4382,
+  "primary_filings": 4357
+ },
+ {
+  "year": 2026,
+  "quarter": 4,
+  "hits": 4600,
+  "capped": false,
+  "hits_read": 4600,
+  "filings": 4455,
+  "primary_filings": 4439
+ }
+]

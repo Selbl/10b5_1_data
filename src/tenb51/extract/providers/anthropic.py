@@ -17,6 +17,14 @@ from tenb51.extract.providers.base import (
 
 DEFAULT_MODEL = "claude-haiku-5-5"
 
+# Extraction needs no reasoning, so thinking is kept to the least each model allows:
+# off where it can be turned off, otherwise adaptive at low effort. Thinking is billed as output.
+THINKING_OFF = {
+    "claude-haiku-5-5": {"type": "disabled"},  # accepted at effort high or below
+    "claude-sonnet-5-5": {"type": "between_tools"},  # Sonnet 5.5's "off"; no tools here
+}
+LOW_EFFORT_DEFAULT = "low"  # models whose thinking cannot be turned off (Opus 5.5, Fable)
+
 
 def _import_sdk() -> Any:
     try:
@@ -34,7 +42,13 @@ class AnthropicProvider(Provider):
     def __init__(self, model: str | None = None, **options: Any) -> None:
         super().__init__(model, **options)
         self.max_tokens = int(options.get("max_tokens", 4096))
-        self.effort = options.get("effort")  # e.g. "low"; omitted means the model's default
+        self.thinking = options.get("thinking", "min")  # "min" or "adaptive"
+        off = THINKING_OFF.get(self.model) if self.thinking == "min" else None
+        self._thinking = off
+        # effort: as given; with thinking kept to a minimum and no way to turn it off, low
+        self.effort = options.get("effort") or (
+            LOW_EFFORT_DEFAULT if self.thinking == "min" and not off else None
+        )
         self.poll_seconds = float(options.get("poll_seconds", 60))
         self._sdk = _import_sdk()
         if options.get("client") is not None:
@@ -46,13 +60,17 @@ class AnthropicProvider(Provider):
         output_config: dict[str, Any] = {"format": {"type": "json_schema", "schema": schema}}
         if self.effort:
             output_config["effort"] = self.effort
-        return {
+        params: dict[str, Any] = {
             "model": self.model,
             "max_tokens": self.max_tokens,
-            "system": system,
+            # the system prompt is the same for every passage: cache it (best effort in a batch)
+            "system": [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
             "messages": [{"role": "user", "content": user}],
             "output_config": output_config,
         }
+        if self._thinking:
+            params["thinking"] = self._thinking
+        return params
 
     def _to_completion(self, message: Any) -> Completion:
         if message.stop_reason == "refusal":
@@ -64,7 +82,13 @@ class AnthropicProvider(Provider):
         usage = getattr(message, "usage", None)
         return Completion(
             text=text,
-            input_tokens=getattr(usage, "input_tokens", None),
+            # billed input: uncached + cache writes + cache reads
+            input_tokens=sum(
+                getattr(usage, k, 0) or 0
+                for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
+            )
+            if usage is not None
+            else None,
             output_tokens=getattr(usage, "output_tokens", None),
             stop_reason=message.stop_reason,
         )

@@ -1,0 +1,223 @@
+"""``10b5 backfill``: fill the warehouse with history, price the LLM step, then run it.
+
+    10b5 backfill fetch --from 2001-01-01 --to 2026-12-31   # EDGAR only, free; resumable
+    10b5 backfill price                                    # what each Claude model would cost
+    10b5 backfill run --provider anthropic --model claude-haiku-5-5 --max-usd 40 --yes
+
+Fetching: before Item 408 (filed before 2023-07-01) only 10-K/10-Qs whose main document
+mentions "10b5-1" give passages, so those are found with EDGAR full-text search; later
+filings come from the full index (they carry Item 408 tags or an Item 408 section). Form 4
+footnotes come from the SEC's quarterly insider data sets (2006 onwards).
+
+Running sends every passage the model has not answered yet, once per distinct prompt,
+through the provider's batch API where it has one (Claude: half price). It refuses to start
+without --yes, or when the estimate is above --max-usd.
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import date, timedelta
+
+import click
+
+from tenb51.extract.pricing import BATCH_DISCOUNT, PRICES, PRICES_AS_OF, PRICES_URL, Workload, cost
+
+ITEM408_START = date(2023, 7, 1)
+INSIDER_DATASETS_START = (2006, 1)
+
+# Measured on validation/pre2023 (Qwen 3.6 tokenizer): about 4.0 characters a token, and mean
+# answers of 170 tokens for a footnote and 60-80 for a 10-K/10-Q passage. Claude 4.7 and later
+# use a tokenizer that gives about 30% more tokens for the same text (pricing page).
+CHARS_PER_TOKEN = 4.0
+CLAUDE_TOKENIZER = 1.3
+OUTPUT_TOKENS = {"form4_footnote": 170, "item408": 80, "keyword_window": 60}
+# Opus 5.5 and Fable cannot turn thinking off; at effort low they think little on easy
+# passages, but that is a guess until a pilot measures it
+THINKING_TOKENS = {"claude-opus-5-5": (0, 300), "claude-fable-5-2": (0, 300)}
+
+
+def _quarters(start: date, end: date):
+    d = date(start.year, 3 * ((start.month - 1) // 3) + 1, 1)
+    while d <= end:
+        nxt = date(d.year + (d.month == 10), 1 if d.month == 10 else d.month + 3, 1)
+        yield max(d, start), min(nxt - timedelta(days=1), end)
+        d = nxt
+
+
+@click.group(help="Backfill history: fetch from EDGAR (free), price the LLM step, run it.")
+def backfill() -> None:
+    pass
+
+
+@backfill.command("fetch")
+@click.option("--from", "start", default="2001-01-01", show_default=True)
+@click.option("--to", "end", default=None, help="Default: today.")
+@click.option("--no-periodic", is_flag=True, help="Skip 10-K/10-Qs.")
+@click.option("--no-form4", is_flag=True, help="Skip the insider data sets.")
+@click.option("--limit", type=int, default=None, help="At most N filings a quarter (testing).")
+def fetch_cmd(start, end, no_periodic, no_form4, limit) -> None:
+    """Fetch history into the warehouse. Needs TENB51_USER_AGENT. Safe to re-run: it resumes."""
+    from tenb51.cli import _client, _store
+    from tenb51.fetch import fts, index
+    from tenb51.fetch.pipeline import ingest_entries, ingest_insider_datasets
+
+    start, end = date.fromisoformat(start), date.fromisoformat(end) if end else date.today()
+    client = _client()
+    with _store() as store:
+        if not no_periodic:
+            for a, b in _quarters(start, end):
+                if b < ITEM408_START:
+                    entries = list(fts.primary_entries(client, '"10b5-1"', a, b))
+                    how = "full-text search"
+                else:
+                    entries = list(index.discover(client, a, b, index.PERIODIC_FORMS))
+                    how = "full index"
+                c = ingest_entries(client, store, entries, limit=limit)
+                store.set_state("backfill_periodic_done", b.isoformat())
+                click.echo(f"{a}..{b} ({how}): {len(entries)} filings, {c}")
+        if not no_form4:
+            first = max((start.year, (start.month - 1) // 3 + 1), INSIDER_DATASETS_START)
+            quarters = [
+                (a.year, (a.month - 1) // 3 + 1)
+                for a, _ in _quarters(date(first[0], 3 * first[1] - 2, 1), end)
+            ]
+            done = store.get_state("backfill_form4_done") or ""
+            for y, q in quarters:
+                if f"{y}q{q}" <= done:
+                    continue
+                c = ingest_insider_datasets(client, store, [(y, q)])
+                store.set_state("backfill_form4_done", f"{y}q{q}")
+                click.echo(f"{y}q{q}: {c}")
+
+
+def measure(items) -> dict:
+    """Workload of the queue: distinct prompts by section, and their size in Claude tokens."""
+    from tenb51.extract.llm_schema import SYSTEM_PROMPT, build_user_prompt
+
+    by: dict[str, dict] = {}
+    seen: set[str] = set()
+    for it in items:
+        p = build_user_prompt(it)
+        if p in seen:
+            continue  # sent once (runner dedupes identical prompts)
+        seen.add(p)
+        s = by.setdefault(it.section, {"passages": 0, "chars": 0})
+        s["passages"] += 1
+        s["chars"] += len(p)
+    from tenb51.extract.runner import json_schema
+
+    tok = CLAUDE_TOKENIZER / CHARS_PER_TOKEN
+    schema_chars = len(json.dumps(json_schema()))  # the structured-output schema goes with every request
+    return {
+        "system_tokens": round((len(SYSTEM_PROMPT) + schema_chars) * tok),
+        "sections": {
+            sec: {
+                "passages": s["passages"],
+                "user_tokens": round(s["chars"] / s["passages"] * tok),
+                "output_tokens": OUTPUT_TOKENS.get(sec, 80),
+            }
+            for sec, s in by.items()
+        },
+    }
+
+
+def _total(model: str, m: dict, *, thinking: int, cache_hit_rate: float, batch: bool = True) -> float:
+    return sum(
+        cost(
+            model,
+            Workload(s["passages"], m["system_tokens"], s["user_tokens"], s["output_tokens"] + thinking),
+            batch=batch,
+            cache_hit_rate=cache_hit_rate,
+        )
+        for s in m["sections"].values()
+    )
+
+
+def price_table(m: dict, models=tuple(PRICES), cache_hit_rate: float = 0.9) -> list[dict]:
+    rows = []
+    for model in models:
+        lo, hi = THINKING_TOKENS.get(model, (0, 0))
+        rows.append(
+            {
+                "model": model,
+                "batch_usd": round(_total(model, m, thinking=lo, cache_hit_rate=cache_hit_rate), 4),
+                "batch_usd_high": round(_total(model, m, thinking=hi, cache_hit_rate=cache_hit_rate), 4),
+                "batch_no_cache_usd": round(_total(model, m, thinking=hi, cache_hit_rate=0.0), 4),
+                "standard_no_cache_usd": round(
+                    _total(model, m, thinking=hi, cache_hit_rate=0.0, batch=False), 2
+                ),
+            }
+        )
+    return rows
+
+
+@backfill.command("price")
+@click.option("--model", "models", multiple=True, help="Only these models (default: all priced).")
+@click.option("--cache-hit-rate", type=float, default=0.9, show_default=True)
+@click.option("--since", default=None, help="Only passages filed on or after this date.")
+@click.option("--json", "as_json", is_flag=True)
+def price_cmd(models, cache_hit_rate, since, as_json) -> None:
+    """Estimate the cost of the LLM step over the warehouse queue. Calls no model."""
+    from tenb51.extract.io import open_store, read_queue
+
+    store = open_store()
+    items = read_queue(store, date.fromisoformat(since) if since else None)
+    store.close()
+    m = measure(items)
+    rows = price_table(m, models or tuple(PRICES), cache_hit_rate)
+    if as_json:
+        click.echo(json.dumps({"workload": m, "prices": rows, "as_of": PRICES_AS_OF}, indent=2))
+        return
+    n = sum(s["passages"] for s in m["sections"].values())
+    click.echo(f"{len(items):,} queued passages, {n:,} distinct prompts:")
+    for sec, s in sorted(m["sections"].items()):
+        click.echo(
+            f"  {sec:15s} {s['passages']:>9,}  ~{s['user_tokens']:,} tokens in, ~{s['output_tokens']} out"
+        )
+    click.echo(f"  system prompt + schema ~{m['system_tokens']:,} tokens per request")
+    click.echo(
+        f"\nBatch API ({int(BATCH_DISCOUNT * 100)}% off), system prompt cached on {cache_hit_rate:.0%}:"
+    )
+    for r in rows:
+        rng = f"${r['batch_usd']:,.2f}" + (
+            f" to ${r['batch_usd_high']:,.2f}" if r["batch_usd_high"] != r["batch_usd"] else ""
+        )
+        click.echo(f"  {r['model']:20s} {rng:>22s}   (no cache hits: ${r['batch_no_cache_usd']:,.2f})")
+    click.echo(f"\nPrices from {PRICES_URL} as of {PRICES_AS_OF}. Token sizes are estimates.")
+
+
+@backfill.command("run")
+@click.option("--provider", default="anthropic", show_default=True)
+@click.option("--model", default=None, help="Default: the provider's default.")
+@click.option("--since", default=None, help="Only passages filed on or after this date.")
+@click.option("--max-usd", type=float, default=None, help="Refuse if the estimate is above this.")
+@click.option("--yes", is_flag=True, help="Required: confirms you accept the cost.")
+@click.option("--no-batch", is_flag=True, help="Send requests one by one (full price).")
+@click.option("--workers", type=int, default=8, show_default=True)
+@click.pass_context
+def run_cmd(ctx, provider, model, since, max_usd, yes, no_batch, workers) -> None:
+    """Run the LLM over every passage it has not answered yet, and load the results."""
+    from tenb51.extract.cli import extract
+    from tenb51.extract.io import open_store, read_queue
+    from tenb51.extract.providers import get_provider
+
+    store = open_store()
+    items = read_queue(store, date.fromisoformat(since) if since else None)
+    store.close()
+    info = get_provider(provider, model).info() if provider != "anthropic" else None
+    name = model or (info.model if info else "claude-haiku-5-5")
+    if provider == "anthropic":
+        if name not in PRICES:
+            raise click.UsageError(f"no price for {name}; add it to tenb51/extract/pricing.py")
+        row = price_table(measure(items), (name,))[0]
+        est = row["standard_no_cache_usd"] if no_batch else row["batch_no_cache_usd"]  # no cache hits assumed
+        click.echo(f"{name}: estimated ${est:,.2f} for this queue (cached answers are not resent).")
+        if max_usd is not None and est > max_usd:
+            raise click.ClickException(f"estimate ${est:,.2f} is above --max-usd {max_usd}")
+    if not yes:
+        raise click.ClickException("not started: add --yes to run (this spends money on paid providers)")
+    ctx.invoke(
+        extract, provider=provider, model=model, since=date.fromisoformat(since) if since else None,
+        batch=not no_batch, workers=workers,
+    )  # fmt: skip

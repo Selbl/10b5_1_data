@@ -1,0 +1,90 @@
+[
+ {
+  "year": 2006,
+  "quarter": 1,
+  "trades": 239578,
+  "footnote_passages": 5728,
+  "distinct_prompts": 5206,
+  "avg_prompt_chars": 240
+ },
+ {
+  "year": 2008,
+  "quarter": 3,
+  "trades": 151894,
+  "footnote_passages": 4414,
+  "distinct_prompts": 4171,
+  "avg_prompt_chars": 253
+ },
+ {
+  "year": 2010,
+  "quarter": 1,
+  "trades": 156920,
+  "footnote_passages": 4458,
+  "distinct_prompts": 4319,
+  "avg_prompt_chars": 255
+ },
+ {
+  "year": 2012,
+  "quarter": 3,
+  "trades": 109087,
+  "footnote_passages": 4217,
+  "distinct_prompts": 4145,
+  "avg_prompt_chars": 259
+ },
+ {
+  "year": 2014,
+  "quarter": 1,
+  "trades": 163047,
+  "footnote_passages": 5739,
+  "distinct_prompts": 5655,
+  "avg_prompt_chars": 256
+ },
+ {
+  "year": 2016,
+  "quarter": 3,
+  "trades": 98099,
+  "footnote_passages": 4415,
+  "distinct_prompts": 4396,
+  "avg_prompt_chars": 250
+ },
+ {
+  "year": 2018,
+  "quarter": 1,
+  "trades": 154305,
+  "footnote_passages": 5444,
+  "distinct_prompts": 5366,
+  "avg_prompt_chars": 260
+ },
+ {
+  "year": 2020,
+  "quarter": 3,
+  "trades": 97269,
+  "footnote_passages": 5647,
+  "distinct_prompts": 5580,
+  "avg_prompt_chars": 259
+ },
+ {
+  "year": 2022,
+  "quarter": 1,
+  "trades": 167471,
+  "footnote_passages": 4867,
+  "distinct_prompts": 4827,
+  "avg_prompt_chars": 273
+ },
+ {
+  "year": 2023,
+  "quarter": 3,
+  "trades": 86688,
+  "footnote_passages": 4244,
+  "distinct_prompts": 4216,
+  "avg_prompt_chars": 284
+ },
+ {
+  "year": 2025,
+  "quarter": 1,
+  "trades": 149003,
+  "footnote_passages": 4702,
+  "distinct_prompts": 4640,
+  "avg_prompt_chars": 285
+ }
+]

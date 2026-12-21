@@ -65,8 +65,23 @@ def ingest_periodic(
     refresh: bool = False,
     limit: int | None = None,
 ) -> Counts:
-    c = Counts()
     entries = index.discover(client, start, end, forms, daily=daily)
+    c = ingest_entries(client, store, entries, refresh=refresh, limit=limit)
+    store.set_state("periodic_last_end", end.isoformat())
+    return c
+
+
+def ingest_entries(
+    client: EdgarClient,
+    store: Store,
+    entries: Iterable[index.IndexEntry],
+    *,
+    refresh: bool = False,
+    limit: int | None = None,
+) -> Counts:
+    """Process the given 10-K/10-Q index entries (skipping ones already in the warehouse)."""
+    c = Counts()
+    entries = list(entries)
     if not refresh:
         entries = [e for e in entries if not store.has_accession("filings", e.accession)]
     if limit:
@@ -86,7 +101,6 @@ def ingest_periodic(
         c.plan_records += store.upsert("plan_records", recs)
         c.queue += store.upsert("llm_queue", queue)
         c.filings += store.upsert("filings", [f2])
-    store.set_state("periodic_last_end", end.isoformat())
     return c
 
 
