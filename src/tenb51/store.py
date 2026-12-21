@@ -124,6 +124,10 @@ class Store:
         row = self.con.execute('SELECT "value" FROM "state" WHERE "key" = ?', [key]).fetchone()
         return row[0] if row else default
 
+    def state_keys(self, prefix: str) -> list[str]:
+        rows = self.con.execute('SELECT "key" FROM "state" WHERE starts_with("key", ?)', [prefix]).fetchall()
+        return sorted(r[0] for r in rows)
+
     # ------------------------------------------------------------------- reads
 
     def read(self, table: str, where: str = "", params: Sequence[object] = ()) -> list[BaseModel]:

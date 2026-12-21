@@ -28,7 +28,8 @@ export TENB51_USER_AGENT="Your Name you@university.edu"   # required by the SEC
 # 2. 10-K/10-Q: Item 408 XBRL tags + plan passages queued for the LLM
 10b5 fetch filings --since 2024-01-01
 
-# 3. Recent Form 4s not yet in a bulk data set
+# 3. Recent Form 4s not yet in a bulk data set (the SEC posts them months late);
+#    later, `10b5 fetch insider-datasets --pending` swaps in each data set once it is out
 10b5 fetch form4-recent --since 2026-10-01
 
 # 4. LLM extraction on the queue (local model by default), XBRL cross-check, then a release

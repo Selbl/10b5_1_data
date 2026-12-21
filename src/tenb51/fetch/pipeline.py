@@ -90,6 +90,35 @@ def ingest_periodic(
     return c
 
 
+LOADED = "insider_dataset:"  # state key prefix: one key per bulk quarter loaded
+
+
+def last_ended_quarter(today: date) -> tuple[int, int]:
+    q = (today.month - 1) // 3  # 0 in January-March: the last quarter of the year before
+    return (today.year, q) if q else (today.year - 1, 4)
+
+
+def pending_insider_quarters(store: Store, today: date) -> list[tuple[int, int]]:
+    """Ended quarters whose bulk data set has not been loaded yet.
+
+    They run from the quarter of the warehouse's earliest Form 4 row (older quarters are a
+    backfill, not catch-up) to the last quarter that has ended. The SEC posts each data set
+    months after its quarter ends, so a quarter stays pending, run after run, until it is out.
+    """
+    first = store.con.execute("SELECT min(filed_date) FROM trades").fetchone()[0]
+    if first is None:
+        return []
+    loaded = {k.removeprefix(LOADED) for k in store.state_keys(LOADED)}
+    if last := store.get_state("insider_dataset_last"):  # warehouses from before per-quarter keys
+        loaded.add(last)
+    y, q = last_ended_quarter(today)
+    return [
+        (qy, qq)
+        for qy, qq in index.quarters_between(first, date(y, 3 * q - 2, 1))
+        if f"{qy}q{qq}" not in loaded
+    ]
+
+
 def ingest_insider_datasets(client: EdgarClient, store: Store, quarters: Iterable[tuple[int, int]]) -> Counts:
     c = Counts()
     for y, q in quarters:
@@ -107,6 +136,7 @@ def ingest_insider_datasets(client: EdgarClient, store: Store, quarters: Iterabl
         c.trades += store.upsert("trades", trades)
         c.queue += store.upsert("llm_queue", queue)
         store.set_state("insider_dataset_last", f"{y}q{q}")
+        store.set_state(f"{LOADED}{y}q{q}", "loaded")
         log.info("%dq%d: %d trades, %d plan footnotes", y, q, len(trades), len(queue))
     return c
 

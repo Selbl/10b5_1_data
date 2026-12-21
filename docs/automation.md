@@ -6,9 +6,25 @@ Mondays 07:00 UTC   GitHub Actions   10b5 batch fetch    last week's 10-K/10-Qs 
 Mondays 09:00       Mac (launchd)    scripts/mac_weekly.sh
                                        git pull, 10b5 batch drain (Qwen via Ollama), git push
 15 Jan/Apr/Jul/Oct  Mac (launchd)    scripts/mac_quarterly.sh
-                                       bulk Form 4 data set for the quarter, 10b5 release build,
+                                       bulk Form 4 data sets not loaded yet, 10b5 release build,
                                        GitHub *draft* release; you publish it (docs/releasing.md)
 ```
+
+## Weekly Form 4 rows and the bulk data sets
+
+Each batch's Form 4 trades come from the filings' own XML. The SEC's quarterly Insider
+Transactions Data Sets carry the same trades in a cleaner form, and when a quarter's data
+set is loaded its rows replace the weekly rows of the same filings. The SEC posts a data
+set months after the quarter ends (in December 2026 the newest was 2026q1), so the
+quarterly job runs `10b5 fetch insider-datasets --pending`: it loads every ended quarter,
+from the warehouse's first Form 4 row on, that is not loaded yet. A quarter the SEC has not
+posted keeps its weekly rows and is tried again next time. More than four pending quarters
+means a backfill, and the command stops so you can run it with `--from`/`--to` on purpose.
+
+Form 4 footnotes that the LLM reads do not become rows of `plans` (that table holds what
+10-K/10-Q filings disclose). The adoption date the LLM reads fills the trade's
+`footnote_plan_adoption_date` where the regular expression found none, and a trade where
+the two disagree is flagged `needs_review`.
 
 ## What a batch holds
 

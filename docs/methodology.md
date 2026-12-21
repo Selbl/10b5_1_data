@@ -41,7 +41,8 @@ Only public SEC EDGAR data are used:
   `TrdArrSecuritiesAggAvailAmt`, with the individual and arrangement axes).
 - **Form 4 filings**, from the SEC Insider Transactions Data Sets (quarterly bulk
   files, which include the Rule 10b5-1 checkbox `AFF10B5ONE` and footnotes) and,
-  for the most recent quarter, the Form 4 XML itself.
+  for quarters whose bulk file the SEC has not posted yet, the Form 4 XML itself.
+  A quarter's bulk rows replace its XML rows once the file is out.
 - **SEC company tickers**, to attach a ticker for convenience. Tickers change; merge
   on `issuer_cik`.
 

@@ -15,12 +15,13 @@ echo "=== $(date '+%F %T') quarterly release"
 y=$(date +%Y); m=$((10#$(date +%m)))
 q_end=$(( ((m - 1) / 3) * 3 )); if (( q_end == 0 )); then q_end=12; y=$((y - 1)); fi
 version=${1:-$(printf "v%d.%02d" $y $q_end)}
-quarter="${y}q$(( q_end / 3 ))"
 
 git pull --rebase --quiet origin main
 10b5 batch drain
-# the SEC's bulk Form 4 data set for the quarter replaces the weekly Form 4 rows (if it is out)
-10b5 fetch insider-datasets --from "$quarter" || echo "no bulk data set for $quarter yet; weekly Form 4 rows stay"
+# The SEC's bulk Form 4 data sets replace the weekly Form 4 rows of their quarter. They come
+# out months after the quarter ends, so this loads every ended quarter not loaded yet; one not
+# posted yet keeps its weekly rows and is tried again next quarter.
+10b5 fetch insider-datasets --pending
 10b5 extract       # footnotes of the bulk data set and anything else still queued
 10b5 review
 

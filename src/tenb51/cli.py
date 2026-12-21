@@ -65,18 +65,38 @@ def fetch_filings(since, until, daily, limit, refresh, offline):
     click.echo(f"filings: {c}")
 
 
+MAX_PENDING_QUARTERS = 4
+
+
 @fetch.command("insider-datasets")
-@click.option("--from", "q_from", required=True, help="First quarter, e.g. 2024q1")
+@click.option("--from", "q_from", help="First quarter, e.g. 2024q1")
 @click.option("--to", "q_to", help="Last quarter (default: same as --from)")
+@click.option(
+    "--pending",
+    is_flag=True,
+    help="Every ended quarter not loaded yet, from the warehouse's first Form 4 row on "
+    "(the quarterly job). A quarter the SEC has not posted stays pending for the next run.",
+)
 @click.option("--offline", is_flag=True)
-def fetch_insider(q_from, q_to, offline):
+def fetch_insider(q_from, q_to, pending, offline):
     """SEC Insider Transactions Data Sets (Form 4 trades, AFF10B5ONE flag, footnotes)."""
     from tenb51.fetch.index import quarters_between
-    from tenb51.fetch.pipeline import ingest_insider_datasets
+    from tenb51.fetch.pipeline import ingest_insider_datasets, pending_insider_quarters
 
-    (y1, q1), (y2, q2) = _quarter(q_from), _quarter(q_to or q_from)
-    qs = list(quarters_between(date(y1, 3 * q1 - 2, 1), date(y2, 3 * q2 - 2, 1)))
+    if pending == bool(q_from):
+        raise click.UsageError("give either --from (and --to) or --pending")
     with _store() as st:
+        if pending:
+            qs = pending_insider_quarters(st, date.today())
+            if len(qs) > MAX_PENDING_QUARTERS:
+                raise click.ClickException(
+                    f"{len(qs)} quarters pending ({qs[0][0]}q{qs[0][1]} on): that is a backfill. "
+                    "Load them with --from/--to."
+                )
+            click.echo("pending: " + (" ".join(f"{y}q{q}" for y, q in qs) or "none"))
+        else:
+            (y1, q1), (y2, q2) = _quarter(q_from), _quarter(q_to or q_from)
+            qs = list(quarters_between(date(y1, 3 * q1 - 2, 1), date(y2, 3 * q2 - 2, 1)))
         c = ingest_insider_datasets(_client(offline), st, qs)
     click.echo(f"insider data sets: {c}")
 
