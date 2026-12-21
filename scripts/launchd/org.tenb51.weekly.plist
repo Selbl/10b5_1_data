@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- Weekly drain, Mondays 09:00 local time (after the 07:00 UTC Actions fetch).
-     Install: see docs/automation.md. REPO is replaced by the install command. -->
+     Installed by scripts/launchd/install.sh, which fills in @REPO@ and @HOME@. -->
 <plist version="1.0">
 <dict>
   <key>Label</key><string>org.tenb51.weekly</string>
   <key>ProgramArguments</key>
-  <array><string>/bin/zsh</string><string>REPO/scripts/mac_weekly.sh</string></array>
+  <array><string>/bin/zsh</string><string>@REPO@/scripts/mac_weekly.sh</string></array>
   <key>StartCalendarInterval</key>
   <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>9</integer><key>Minute</key><integer>0</integer></dict>
-  <key>StandardErrorPath</key><string>HOMEDIR/Library/Logs/tenb51-weekly.err</string>
+  <key>StandardErrorPath</key><string>@HOME@/Library/Logs/tenb51-weekly.err</string>
   <key>EnvironmentVariables</key>
   <dict><key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string></dict>
 </dict>

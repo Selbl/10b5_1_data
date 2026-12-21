@@ -58,13 +58,8 @@ recomputed).
 ```bash
 git clone https://github.com/Selbl/10b5_1_data.git ~/10b5_1_automation
 cd ~/10b5_1_automation && python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
-REPO=$(pwd); UA="Name email@example.com"
-for j in weekly quarterly; do
-  sed -e "s#REPO#$REPO#g" -e "s#USER_AGENT#$UA#g" -e "s#HOMEDIR#$HOME#g" scripts/launchd/org.tenb51.$j.plist \
-    > ~/Library/LaunchAgents/org.tenb51.$j.plist
-  launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/org.tenb51.$j.plist
-done
-launchctl kickstart gui/$(id -u)/org.tenb51.weekly   # run once now; log in data/logs/weekly.log
+scripts/launchd/install.sh "Name email@example.com"   # also reinstalls after a change
+launchctl kickstart gui/$(id -u)/org.tenb51.weekly     # run once now; log in data/logs/weekly.log
 ```
 
    Errors from before the script opens its log go to `~/Library/Logs/tenb51-<job>.err`.

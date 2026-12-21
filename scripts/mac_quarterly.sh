@@ -10,6 +10,10 @@ source .venv/bin/activate
 mkdir -p data/logs
 exec >>data/logs/quarterly.log 2>&1
 echo "=== $(date '+%F %T') quarterly release"
+if [[ -z ${TENB51_USER_AGENT:-} ]]; then
+  echo "TENB51_USER_AGENT is not set: reinstall the jobs with scripts/launchd/install.sh"
+  exit 1
+fi
 
 # the quarter that just ended: release vYYYY.MM, named after its last month
 y=$(date +%Y); m=$((10#$(date +%m)))

@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- Quarterly draft release, 10:00 on the 15th of Jan/Apr/Jul/Oct (two weekly batches into
-     the new quarter, and usually after the SEC posts the quarter's bulk Form 4 data set).
-     Install: see docs/automation.md. REPO and USER_AGENT are replaced by the install command;
-     the installed copy lives in ~/Library/LaunchAgents and is never committed. -->
+     the new quarter). Installed by scripts/launchd/install.sh, which fills in @REPO@, @HOME@
+     and @USER_AGENT@; the installed copy lives in ~/Library/LaunchAgents, never in the repo. -->
 <plist version="1.0">
 <dict>
   <key>Label</key><string>org.tenb51.quarterly</string>
   <key>ProgramArguments</key>
-  <array><string>/bin/zsh</string><string>REPO/scripts/mac_quarterly.sh</string></array>
+  <array><string>/bin/zsh</string><string>@REPO@/scripts/mac_quarterly.sh</string></array>
   <key>StartCalendarInterval</key>
   <array>
     <dict><key>Month</key><integer>1</integer><key>Day</key><integer>15</integer><key>Hour</key><integer>10</integer></dict>
@@ -16,11 +15,11 @@
     <dict><key>Month</key><integer>7</integer><key>Day</key><integer>15</integer><key>Hour</key><integer>10</integer></dict>
     <dict><key>Month</key><integer>10</integer><key>Day</key><integer>15</integer><key>Hour</key><integer>10</integer></dict>
   </array>
-  <key>StandardErrorPath</key><string>HOMEDIR/Library/Logs/tenb51-quarterly.err</string>
+  <key>StandardErrorPath</key><string>@HOME@/Library/Logs/tenb51-quarterly.err</string>
   <key>EnvironmentVariables</key>
   <dict>
     <key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
-    <key>TENB51_USER_AGENT</key><string>USER_AGENT</string>
+    <key>TENB51_USER_AGENT</key><string>@USER_AGENT@</string>
   </dict>
 </dict>
 </plist>
