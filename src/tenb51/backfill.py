@@ -95,6 +95,21 @@ def fetch_cmd(start, end, no_periodic, no_form4, limit) -> None:
                 click.echo(f"{y}q{q}: {c}")
 
 
+def dated_only(items, all_footnotes: bool = False) -> list:
+    """The backfill sends a Form 4 footnote only if it writes a date, unless told otherwise."""
+    from tenb51.fetch.form4 import states_a_date
+
+    if all_footnotes:
+        return list(items)
+    return [it for it in items if it.section != "form4_footnote" or states_a_date(it.passage_text)]
+
+
+ALL_FOOTNOTES_HELP = (
+    "Also send Form 4 footnotes that write no date (by default they are skipped: they say no "
+    "more than the plan flag on the trade)."
+)
+
+
 def measure(items) -> dict:
     """Workload of the queue: distinct prompts by section, and their size in Claude tokens."""
     from tenb51.extract.llm_schema import SYSTEM_PROMPT, build_user_prompt
@@ -161,12 +176,13 @@ def price_table(m: dict, models=tuple(PRICES), cache_hit_rate: float = 0.9) -> l
 @click.option("--cache-hit-rate", type=float, default=0.9, show_default=True)
 @click.option("--since", default=None, help="Only passages filed on or after this date.")
 @click.option("--json", "as_json", is_flag=True)
-def price_cmd(models, cache_hit_rate, since, as_json) -> None:
+@click.option("--all-footnotes", is_flag=True, help=ALL_FOOTNOTES_HELP)
+def price_cmd(models, cache_hit_rate, since, as_json, all_footnotes) -> None:
     """Estimate the cost of the LLM step over the warehouse queue. Calls no model."""
     from tenb51.extract.io import open_store, read_queue
 
     store = open_store()
-    items = read_queue(store, date.fromisoformat(since) if since else None)
+    items = dated_only(read_queue(store, date.fromisoformat(since) if since else None), all_footnotes)
     store.close()
     m = measure(items)
     rows = price_table(m, models or tuple(PRICES), cache_hit_rate)
@@ -205,15 +221,16 @@ def price_cmd(models, cache_hit_rate, since, as_json) -> None:
 @click.option("--yes", is_flag=True, help="Required: confirms you accept the cost.")
 @click.option("--no-batch", is_flag=True, help="Send requests one by one (full price).")
 @click.option("--workers", type=int, default=8, show_default=True)
+@click.option("--all-footnotes", is_flag=True, help=ALL_FOOTNOTES_HELP)
 @click.pass_context
-def run_cmd(ctx, provider, model, since, max_usd, yes, no_batch, workers) -> None:
+def run_cmd(ctx, provider, model, since, max_usd, yes, no_batch, workers, all_footnotes) -> None:
     """Run the LLM over every passage it has not answered yet, and load the results."""
     from tenb51.extract.cli import extract
     from tenb51.extract.io import open_store, read_queue
     from tenb51.extract.providers import get_provider
 
     store = open_store()
-    items = read_queue(store, date.fromisoformat(since) if since else None)
+    items = dated_only(read_queue(store, date.fromisoformat(since) if since else None), all_footnotes)
     store.close()
     info = get_provider(provider, model).info() if provider != "anthropic" else None
     name = model or (info.model if info else "claude-haiku-5-5")
@@ -233,6 +250,7 @@ def run_cmd(ctx, provider, model, since, max_usd, yes, no_batch, workers) -> Non
     ctx.invoke(
         extract, provider=provider, model=model, since=date.fromisoformat(since) if since else None,
         batch=not no_batch, workers=workers, max_usd=max_usd,
+        dated_footnotes_only=not all_footnotes,
     )  # fmt: skip
 
 

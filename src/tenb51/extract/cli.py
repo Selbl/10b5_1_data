@@ -117,6 +117,11 @@ def _options(cfg: dict[str, Any], **cli: Any) -> dict[str, Any]:
     help="Hard cap on what this run may be billed (paid providers). Requests that could pass it are not sent.",
 )
 @click.option(
+    "--dated-footnotes-only",
+    is_flag=True,
+    help="Send a Form 4 footnote only if it writes a date (the rest say no more than the plan flag).",
+)
+@click.option(
     "--ledger",
     "ledger_path",
     default=DEFAULT_LEDGER,
@@ -142,6 +147,7 @@ def extract(
     seed,
     dry_run,
     max_usd,
+    dated_footnotes_only,
     ledger_path,
 ) -> None:
     """Run the LLM over every plan passage in the queue and cross-check with XBRL tags."""
@@ -161,6 +167,10 @@ def extract(
     if only_accessions:
         wanted = {ln.strip() for ln in Path(only_accessions).read_text().splitlines() if ln.strip()}
         items = [it for it in items if it.accession in wanted]
+    if dated_footnotes_only:
+        from tenb51.fetch.form4 import states_a_date
+
+        items = [it for it in items if it.section != "form4_footnote" or states_a_date(it.passage_text)]
     if limit:
         items = items[:limit]
 

@@ -33,6 +33,13 @@ _FN_DATE = re.compile(
 
 FOOTNOTE_HEADER = "Reporting person: {owner}\nFootnote: "
 
+# any written date: "May 3, 2024", "Sept. 3 2024", "5/3/24", "2024-05-03", "June 2021"
+_ANY_DATE = re.compile(
+    r"(?i)\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2},?\s+\d{4}"
+    r"|\b\d{1,2}/\d{1,2}/\d{2,4}\b|\b\d{4}-\d{2}-\d{2}\b"
+    r"|\b(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{4}\b"
+)
+
 
 def footnote_passage(owner_names: list[str], text: str) -> str:
     """The footnote as queued for the LLM, with who filed it.
@@ -46,6 +53,13 @@ def footnote_passage(owner_names: list[str], text: str) -> str:
 
 def mentions_plan(text: str | None) -> bool:
     return bool(text and KEYWORDS.search(text))
+
+
+def states_a_date(passage: str) -> bool:
+    """True if a queued footnote writes any date. One that does not ("sold under a Rule 10b5-1
+    plan") can tell the LLM nothing the keyword flag on the trade does not already say: on the
+    150 labelled 2021 footnotes, the 70 without a date held none of the 65 adoption dates."""
+    return bool(_ANY_DATE.search(passage.split("\nFootnote: ", 1)[-1]))
 
 
 def footnote_plan_date(text: str | None) -> date | None:

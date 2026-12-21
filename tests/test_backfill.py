@@ -77,3 +77,33 @@ def test_run_refuses_without_yes(monkeypatch, tmp_path):
     assert res.exit_code != 0 and "--yes" in res.output
     res = CliRunner().invoke(backfill.backfill, ["run", "--model", "claude-nope"])
     assert res.exit_code != 0 and "no price" in res.output
+
+
+def test_states_a_date_reads_the_footnote_not_the_header():
+    from tenb51.fetch.form4 import footnote_passage, states_a_date
+
+    assert states_a_date(footnote_passage(["DOE JANE"], "under a Rule 10b5-1 plan adopted on May 3, 2024"))
+    assert states_a_date(footnote_passage(["DOE JANE"], "plan adopted 5/3/24"))
+    assert states_a_date(footnote_passage(["DOE JANE"], "a 10b5-1 plan adopted in June 2021"))
+    assert not states_a_date(footnote_passage(["MAY 2021 TRUST"], "sold under a Rule 10b5-1 trading plan"))
+    assert not states_a_date("Reporting person: X\nFootnote: Weighted average price; range $10.01 to $10.55.")
+
+
+def test_dated_only_keeps_every_labelled_adoption_date():
+    import sys
+    from pathlib import Path
+
+    from tenb51.backfill import dated_only
+    from tenb51.schema import QueueItem
+
+    root = Path(__file__).parents[1] / "validation" / "pre2023"
+    sys.path.insert(0, str(root))
+    from footnote_labels import TERMINATIONS, label
+
+    items = [QueueItem.model_validate_json(x) for x in (root / "sample_queue.jsonl").read_text().splitlines()]
+    footnotes = [it for it in items if it.section == "form4_footnote"]
+    kept = {it.passage_sha256 for it in dated_only(items)}
+    dated = [i for i, it in enumerate(footnotes) if label(i)] + list(TERMINATIONS)
+    assert dated and all(footnotes[i].passage_sha256 in kept for i in dated)
+    assert all(it.passage_sha256 in kept for it in items if it.section != "form4_footnote")
+    assert len(kept & {it.passage_sha256 for it in footnotes}) == 80  # of 150

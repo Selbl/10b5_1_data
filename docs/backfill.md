@@ -77,17 +77,30 @@ with the published prices from that day:
 
 | | Passages | Claude tokens in (each) | Tokens out (each) |
 |---|---:|---:|---:|
-| Form 4 footnotes, 2006 Q1 to 2026 Q4 (4,775 a quarter) | 401,000 | 85 | 170 |
+| Form 4 footnotes that write a date, 2006 Q1 to 2026 Q4 (53% of 4,775 a quarter) | 214,000 | 85 | 170 |
 | 10-K/10-Q before Item 408 (27,672 filings mentioning 10b5-1) | 43,000 | 930 | 65 |
 | 10-K/10-Q after Item 408, without XBRL tags | 7,800 | 325 | 80 |
 | System prompt + output schema, every request | | 2,200 | |
 
 | Model | Batch, 90% cache hits | Batch, no cache hits | Without batch |
 |---|---:|---:|---:|
-| Claude Haiku 5.5 | $32 | $71 | $143 |
-| Claude Sonnet 5.5 | $603 | $1,428 | $2,855 |
-| Claude Opus 5.5 | $1,207 to $2,563 | $4,211 | $8,422 |
-| Claude Fable 5.2 | $2,325 to $5,036 | $8,422 | $16,844 |
+| Claude Haiku 5.5 | $19 | $42 | $84 |
+| Claude Sonnet 5.5 | $359 | $842 | $1,684 |
+| Claude Opus 5.5 | $717 to $1,511 | $2,478 | $4,955 |
+| Claude Fable 5.2 | $1,382 to $2,970 | $4,955 | $9,911 |
+
+With `--all-footnotes` (all 401,000 footnotes): Haiku $32 / $71 / $143, Sonnet $603 / $1,428 /
+$2,855.
+
+### Only footnotes that write a date
+
+Footnotes are queued only if they mention Rule 10b5-1. The backfill then sends one to the
+model only if it also writes a date ("May 3, 2024", "5/3/24", "June 2021"). A footnote like
+"sold under a Rule 10b5-1 trading plan" can only tell the model that a plan exists, which the
+plan flag on the trade already records. On the 150 labelled 2021 footnotes, 70 write no date,
+and none of the 65 adoption dates or the one termination is among them
+(`tests/test_backfill.py`). Skipped footnotes stay in the queue; `--all-footnotes` sends them.
+The weekly pipeline is unchanged. The 53% share comes from that one sample.
 
 Also sending the 59,000 Item 408 passages that have XBRL tags (a cross-check against the tags,
 not needed for the data) adds about 11% (Haiku: $3.50).
