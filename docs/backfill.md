@@ -119,7 +119,9 @@ Where the numbers come from:
 - **The cost driver.** The 400,000 footnotes are 88% of the requests. Most of their input is
   the shared system prompt, which is why caching matters so much.
 
-For comparison, the local Qwen model is free but takes 5 to 12 seconds a passage on the Mac:
-one to two months of continuous running for the whole backfill.
+For comparison, the local Qwen 3.6 35B-A3B model is free. On the Mac it averaged 3.4 seconds a
+passage in the weekly drain (474 in 27 minutes), so the ~265,000 passages above take about 10 days
+of continuous running (6 to 15 depending on the mix). With `--all-footnotes` (~450,000) it is
+closer to 2 to 3 weeks.
 
 
