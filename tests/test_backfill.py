@@ -107,3 +107,27 @@ def test_dated_only_keeps_every_labelled_adoption_date():
     assert dated and all(footnotes[i].passage_sha256 in kept for i in dated)
     assert all(it.passage_sha256 in kept for it in items if it.section != "form4_footnote")
     assert len(kept & {it.passage_sha256 for it in footnotes}) == 80  # of 150
+
+
+def test_form4_pass_fills_gaps_left_by_a_later_from(monkeypatch, tmp_path):
+    import tenb51.cli as cli
+    import tenb51.fetch.pipeline as pipeline
+    from tenb51.store import Store
+
+    path = tmp_path / "wh.duckdb"
+    with Store(path) as s:  # a run with --from 2026-01-01 loaded 2026q1 only
+        s.set_state(f"{pipeline.LOADED}2026q1", "loaded")
+    called = []
+
+    def fake_ingest(client, store, quarters):
+        called.extend(quarters)
+        return pipeline.Counts()
+
+    monkeypatch.setattr(cli, "_client", lambda: None)
+    monkeypatch.setattr(cli, "_store", lambda: Store(path))
+    monkeypatch.setattr(pipeline, "ingest_insider_datasets", fake_ingest)
+    res = CliRunner().invoke(
+        backfill.backfill, ["fetch", "--from", "2025-01-01", "--to", "2026-06-30", "--no-periodic"]
+    )
+    assert res.exit_code == 0, res.output
+    assert called == [(2025, 1), (2025, 2), (2025, 3), (2025, 4), (2026, 2)]

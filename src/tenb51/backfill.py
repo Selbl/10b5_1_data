@@ -86,12 +86,15 @@ def fetch_cmd(start, end, no_periodic, no_form4, limit) -> None:
                 (a.year, (a.month - 1) // 3 + 1)
                 for a, _ in _quarters(date(first[0], 3 * first[1] - 2, 1), end)
             ]
-            done = store.get_state("backfill_form4_done") or ""
+            # one state key per quarter loaded (set by ingest_insider_datasets), so a run with a
+            # later --from, or a quarter the SEC had not posted yet, never hides an earlier gap
+            from tenb51.fetch.pipeline import LOADED
+
+            loaded = {k.removeprefix(LOADED) for k in store.state_keys(LOADED)}
             for y, q in quarters:
-                if f"{y}q{q}" <= done:
+                if f"{y}q{q}" in loaded:
                     continue
                 c = ingest_insider_datasets(client, store, [(y, q)])
-                store.set_state("backfill_form4_done", f"{y}q{q}")
                 click.echo(f"{y}q{q}: {c}")
 
 
