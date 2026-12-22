@@ -7,6 +7,8 @@ keeps every pipeline step idempotent.
 
 from __future__ import annotations
 
+import logging
+import tempfile
 import types
 import typing
 from collections.abc import Iterable, Sequence
@@ -18,6 +20,10 @@ import duckdb
 from pydantic import BaseModel
 
 from tenb51.schema import ALL_MODELS
+
+log = logging.getLogger(__name__)
+
+BULK_ROWS = 1000  # from this many rows on, an upsert is one DELETE and one INSERT
 
 KEYS: dict[str, tuple[str, ...]] = {
     "filings": ("accession",),
@@ -93,6 +99,13 @@ class Store:
     def upsert(self, table: str, rows: Iterable[BaseModel]) -> int:
         model = ALL_MODELS[table]
         cols = list(model.model_fields)
+        rows = list(rows)
+        # not for tables with a timestamp: JSON and parameters treat time zones differently
+        if len(rows) >= BULK_ROWS and "TIMESTAMP" not in ddl(table, model):
+            try:
+                return self._upsert_bulk(table, rows)
+            except duckdb.Error as e:
+                log.warning("bulk write to %s failed (%s); writing row by row", table, e)
         records = [r.model_dump(mode="python") for r in rows]
         if not records:
             return 0
@@ -115,6 +128,36 @@ class Store:
             self.con.execute("ROLLBACK")
             raise
         return len(records)
+
+    def _upsert_bulk(self, table: str, rows: list[BaseModel]) -> int:
+        """Same result as the row-by-row upsert, but the table is scanned once, not once per row."""
+        model = ALL_MODELS[table]
+        types_ = ", ".join(f"'{n}': '{_sql_type(f.annotation)}'" for n, f in model.model_fields.items())
+        cols = ", ".join(f'"{n}"' for n in model.model_fields)
+        match = " AND ".join(f't."{k}" IS NOT DISTINCT FROM i."{k}"' for k in KEYS[table])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "rows.jsonl"
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.writelines(r.model_dump_json() + "\n" for r in rows)
+            self.con.execute(
+                "CREATE OR REPLACE TEMP TABLE incoming AS SELECT * FROM "
+                f"read_json(?, format = 'newline_delimited', columns = {{{types_}}})",
+                [str(path)],
+            )
+        try:
+            self.con.execute("BEGIN")
+            try:
+                self.con.execute(
+                    f'DELETE FROM "{table}" AS t WHERE EXISTS (SELECT 1 FROM incoming AS i WHERE {match})'
+                )
+                self.con.execute(f'INSERT INTO "{table}" ({cols}) SELECT {cols} FROM incoming')
+                self.con.execute("COMMIT")
+            except Exception:
+                self.con.execute("ROLLBACK")
+                raise
+        finally:
+            self.con.execute("DROP TABLE IF EXISTS incoming")
+        return len(rows)
 
     def set_state(self, key: str, value: str) -> None:
         self.con.execute('DELETE FROM "state" WHERE "key" = ?', [key])
@@ -143,7 +186,7 @@ class Store:
         """Drop every row of these filings, so a fuller source can replace them."""
         accs = sorted(set(accessions))
         if accs:
-            self.con.executemany(f'DELETE FROM "{table}" WHERE accession = ?', [[a] for a in accs])
+            self.con.execute(f'DELETE FROM "{table}" WHERE accession IN (SELECT unnest(?))', [accs])
 
     def has_accession(self, table: str, accession: str) -> bool:
         return bool(
