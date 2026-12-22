@@ -13,7 +13,6 @@ GitHub release as a draft; the Zenodo upload and publishing stay manual. A publi
    in your shell as `ZENODO_TOKEN`. Try the steps below once with `--sandbox` and a
    sandbox.zenodo.org token. Do **not** turn on Zenodo's GitHub integration for this
    repository: it archives only the source code, and would create a second record.
-3. Fill in the `TODO` author fields in `CITATION.cff` and `zenodo.json`.
 
 ## Each release
 

@@ -1,6 +1,5 @@
 # Citation metadata for the 10b5-1 plans dataset. GitHub shows a "Cite this repository"
-# box from this file. Fill in the TODO fields before the first release, and add the
-# Zenodo concept DOI once the first version is published.
+# box from this file. Add the Zenodo concept DOI once the first version is published.
 cff-version: 1.2.0
 message: >-
   If you use this dataset, please cite the release you used (version DOI on Zenodo)
@@ -13,8 +12,8 @@ abstract: >-
   linked to Form 4 insider trades. Built entirely from public SEC EDGAR filings,
   with a source-filing link and extraction provenance on every row.
 authors:
-  - family-names: "TODO"
-    given-names: "TODO"
+  - family-names: "Elbl Droguett"
+    given-names: "Stefan"
     affiliation: "Stanford Graduate School of Business"
     # orcid: "https://orcid.org/0000-0000-0000-0000"
 repository-code: "https://github.com/Selbl/10b5_1_data"
@@ -35,9 +34,10 @@ preferred-citation:
   type: thesis
   title: "Strategic Timing of Disclosure and Insider Trading under 10b5-1 Plans"
   authors:
-    - family-names: "TODO"
-      given-names: "TODO"
+    - family-names: "Elbl Droguett"
+      given-names: "Stefan"
   institution:
     name: "Stanford University"
   year: 2025
   url: "https://purl.stanford.edu/bw831jc1565"
+  doi: "10.25740/bw831jc1565"
