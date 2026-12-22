@@ -7,7 +7,7 @@
   "sampled_passages": 150,
   "passages": 9316,
   "user_tokens": 960,
-  "output_tokens": 60
+  "output_tokens": 170
  },
  "press_release": {
   "documents": 7717,
@@ -20,61 +20,61 @@
  "prices_main_only": [
   {
    "model": "claude-haiku-5-5",
-   "batch_usd": 0.8069,
-   "batch_usd_high": 0.8069,
-   "batch_no_cache_usd": 1.6103,
-   "standard_no_cache_usd": 3.22
+   "batch_usd": 1.0631,
+   "batch_usd_high": 1.0631,
+   "batch_no_cache_usd": 1.8665,
+   "standard_no_cache_usd": 3.73
   },
   {
    "model": "claude-sonnet-5-5",
-   "batch_usd": 15.2176,
-   "batch_usd_high": 15.2176,
-   "batch_no_cache_usd": 32.2054,
-   "standard_no_cache_usd": 64.41
+   "batch_usd": 20.3414,
+   "batch_usd_high": 20.3414,
+   "batch_no_cache_usd": 37.3292,
+   "standard_no_cache_usd": 74.66
   },
   {
    "model": "claude-opus-5-5",
-   "batch_usd": 30.4352,
-   "batch_usd_high": 58.3832,
-   "batch_no_cache_usd": 92.3588,
-   "standard_no_cache_usd": 184.72
+   "batch_usd": 40.6828,
+   "batch_usd_high": 68.6308,
+   "batch_no_cache_usd": 102.6064,
+   "standard_no_cache_usd": 205.21
   },
   {
    "model": "claude-fable-5-2",
-   "batch_usd": 59.0283,
-   "batch_usd_high": 114.9243,
-   "batch_no_cache_usd": 184.7176,
-   "standard_no_cache_usd": 369.44
+   "batch_usd": 79.5235,
+   "batch_usd_high": 135.4195,
+   "batch_no_cache_usd": 205.2128,
+   "standard_no_cache_usd": 410.43
   }
  ],
  "prices_with_press_releases": [
   {
    "model": "claude-haiku-5-5",
-   "batch_usd": 1.4972,
-   "batch_usd_high": 1.4972,
-   "batch_no_cache_usd": 2.9882,
-   "standard_no_cache_usd": 5.98
+   "batch_usd": 1.7534,
+   "batch_usd_high": 1.7534,
+   "batch_no_cache_usd": 3.2444,
+   "standard_no_cache_usd": 6.49
   },
   {
    "model": "claude-sonnet-5-5",
-   "batch_usd": 28.2351,
-   "batch_usd_high": 28.2351,
-   "batch_no_cache_usd": 59.7636,
-   "standard_no_cache_usd": 119.53
+   "batch_usd": 33.3589,
+   "batch_usd_high": 33.3589,
+   "batch_no_cache_usd": 64.8874,
+   "standard_no_cache_usd": 129.77
   },
   {
    "model": "claude-opus-5-5",
-   "batch_usd": 56.4701,
-   "batch_usd_high": 108.3401,
-   "batch_no_cache_usd": 171.3971,
-   "standard_no_cache_usd": 342.79
+   "batch_usd": 66.7177,
+   "batch_usd_high": 118.5877,
+   "batch_no_cache_usd": 181.6447,
+   "standard_no_cache_usd": 363.29
   },
   {
    "model": "claude-fable-5-2",
-   "batch_usd": 109.5215,
-   "batch_usd_high": 213.2615,
-   "batch_no_cache_usd": 342.7942,
-   "standard_no_cache_usd": 685.59
+   "batch_usd": 130.0167,
+   "batch_usd_high": 233.7567,
+   "batch_no_cache_usd": 363.2894,
+   "standard_no_cache_usd": 726.58
   }
  ]
 }

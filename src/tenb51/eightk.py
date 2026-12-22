@@ -40,6 +40,10 @@ DEFAULT_RPS = 2.0
 PAGE = 100
 MAX_HITS = 10_000  # EDGAR serves no more than this for one query
 
+# Mean answer per passage: about 300 tokens where a plan is reported and 40 where none is. In the
+# labelled sample (validation/8k) about half of the forms and 1 in 20 press releases report one.
+OUTPUT_TOKENS = {"main": 170, "press_release": 60}
+
 _TICKER = re.compile(r"\(([A-Z][A-Z0-9.\-]{0,9})(?:,[^)]*)?\)\s*\(CIK")
 
 
@@ -299,7 +303,7 @@ def run_cmd(ctx, provider, model, max_usd, yes, main_only, root) -> None:
 
 def scope_summary(counts: list[dict], sample: dict[str, tuple[int, list[QueueItem]]]) -> dict:
     """Scale the sampled documents up to all documents: passages, tokens and price per model."""
-    from tenb51.backfill import CHARS_PER_TOKEN, CLAUDE_TOKENIZER, OUTPUT_TOKENS, measure, price_table
+    from tenb51.backfill import CHARS_PER_TOKEN, CLAUDE_TOKENIZER, measure, price_table
     from tenb51.extract.llm_schema import build_user_prompt
 
     out: dict = {}
@@ -310,7 +314,7 @@ def scope_summary(counts: list[dict], sample: dict[str, tuple[int, list[QueueIte
         sections[kind] = {
             "passages": round(total * len(items) / max(n_docs, 1)),
             "user_tokens": round(chars * CLAUDE_TOKENIZER / CHARS_PER_TOKEN),
-            "output_tokens": OUTPUT_TOKENS["keyword_window"],
+            "output_tokens": OUTPUT_TOKENS[kind],
         }
         out[kind] = {"documents": total, "sampled": n_docs, "sampled_passages": len(items), **sections[kind]}
     system = measure([])["system_tokens"]
