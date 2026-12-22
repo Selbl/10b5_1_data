@@ -1,6 +1,6 @@
 # Data dictionary
 
-Schema version 1.0.0. Generated from `src/tenb51/release/public_schema.py`; do not edit by hand.
+Schema version 1.1.0. Generated from `src/tenb51/release/public_schema.py`; do not edit by hand.
 
 Every table ships as Parquet (typed, recommended) and gzipped CSV (UTF-8, comma-separated, ISO dates, empty field for missing). `datapackage.json` holds the same schema in Frictionless form.
 
@@ -9,7 +9,7 @@ Join keys: `issuer_cik` (all tables) to your own Compustat, CRSP or other data t
 ## Tables
 
 - [`filings`](#filings): One row per 10-K, 10-Q or amendment screened for Item 408 trading-arrangement disclosures.
-- [`plans`](#plans): One row per disclosed adoption, modification or termination of a Rule 10b5-1 plan or non-Rule 10b5-1 trading arrangement, from Item 408(a) of Regulation S-K (10-K Item 9B, 10-Q Part II Item 5).
+- [`plans`](#plans): One row per disclosed adoption, modification or termination of a Rule 10b5-1 plan or non-Rule 10b5-1 trading arrangement, from Item 408(a) of Regulation S-K (10-K Item 9B, 10-Q Part II Item 5). A plan disclosed again in later filings is one row.
 - [`trades`](#trades): Form 4 transactions by insiders of issuers that appear in the plans table.
 - [`plan_trade_links`](#plan_trade_links): Links between plans and the Form 4 trades executed under them. Links are inferred; see link_method.
 - [`insiders`](#insiders): One row per insider appearing in plans or trades.
@@ -39,7 +39,7 @@ Primary key: `accession`.
 
 ## plans
 
-One row per disclosed adoption, modification or termination of a Rule 10b5-1 plan or non-Rule 10b5-1 trading arrangement, from Item 408(a) of Regulation S-K (10-K Item 9B, 10-Q Part II Item 5).
+One row per disclosed adoption, modification or termination of a Rule 10b5-1 plan or non-Rule 10b5-1 trading arrangement, from Item 408(a) of Regulation S-K (10-K Item 9B, 10-Q Part II Item 5). A plan disclosed again in later filings is one row.
 
 Primary key: `plan_event_id`.
 References: `filing_accession` to `filings.accession`; `insider_id` to `insiders.insider_id`.
@@ -67,6 +67,11 @@ References: `filing_accession` to `filings.accession`; `insider_id` to `insiders
 | `filing_form` | string |  | Form type of the disclosing filing. |
 | `filing_date` | date | yes | Filing date of the disclosing filing. |
 | `period_of_report` | date |  | Fiscal period end of the disclosing filing. |
+| `n_filings_disclosing` | integer |  | Number of filings that disclosed this event. |
+| `first_disclosed_date` | date |  | Filing date of the first filing that disclosed this event. |
+| `last_disclosed_date` | date |  | Filing date of the last filing that disclosed this event. |
+| `repeat_accessions` | string |  | Semicolon-separated accessions of the other filings that disclosed this event. Empty when none. |
+| `possible_repeat_of` | string |  | plan_event_id of an earlier event that may be the same one, when the filings do not say enough to be sure (usually no exact date). Keep only rows where this is empty for a conservative count of plans. |
 | `xbrl_llm_agree` | boolean |  | For events read from both XBRL tags and text: True when they match on dates and share counts. Empty when only one source exists. |
 | `n_trades_linked` | integer |  | Trades linked to this plan in plan_trade_links (on adoption rows). |
 | `source_url` | string | yes | Link to the source filing on EDGAR (the 10-K or 10-Q that disclosed the event). Every row has one. |
@@ -115,6 +120,8 @@ References: `insider_id` to `insiders.insider_id`.
 | `shares_owned_after` | number |  | Securities owned following the transaction. |
 | `direct_indirect` | string |  | D (direct) or I (indirect) ownership. Values: `D`, `I`. |
 | `rule_10b5_1_checkbox` | boolean |  | The Form 4 Rule 10b5-1 checkbox (AFF10B5ONE), on Forms 4 filed from April 2023. |
+| `superseded_by` | string |  | Accession of a later 4/A that reports this transaction again. Leave these rows out when counting or adding up trades. |
+| `is_joint_filer_copy` | boolean |  | True on the second and later reporting owners' rows of a jointly filed Form 4. They repeat the first owner's transaction, so leave them out when adding up shares across insiders. |
 | `footnote_mentions_plan` | boolean |  | True when a footnote on this row refers to a 10b5-1 plan. |
 | `footnote_plan_adoption_date` | date |  | Plan adoption date stated in a footnote, if any. |
 | `source_url` | string | yes | Link to the source filing on EDGAR (the Form 4). Every row has one. |

@@ -361,9 +361,11 @@ def render_release_notes(
             f"{rstats.matched:,} event(s) found by both XBRL tags and the LLM, {rstats.xbrl_only:,} by XBRL only, "
             f"{rstats.llm_only:,} by the LLM only; {rstats.disagreements:,} flagged for review because the two "
             f"readings differ or only one found the event. {rstats.superseded_filings:,} filing(s) superseded by an "
-            f"amendment, {rstats.duplicate_events_dropped:,} repeated disclosure(s) dropped, "
+            f"amendment, {rstats.duplicate_events_dropped:,} repeated disclosure(s) folded into the first, "
+            f"{rstats.possible_repeats:,} kept but marked as a possible repeat, "
             f"{rstats.terminations_matched:,} termination(s) matched to their adoption, "
-            f"{rstats.insiders_matched_to_cik:,} plan event(s) matched to a Form 4 reporting-owner CIK.",
+            f"{rstats.insiders_matched_to_cik:,} plan event(s) matched to a Form 4 reporting-owner CIK. "
+            f"{rstats.trades_superseded:,} Form 4 row(s) superseded by a 4/A.",
             "",
         ]
     if scoreboard:

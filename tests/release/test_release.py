@@ -14,7 +14,6 @@ from tenb51.release import build_release
 from tenb51.release.build import ReleaseError, check_version
 from tenb51.release.dictionary import render_data_dictionary
 from tenb51.release.public_schema import TABLES
-from tenb51.release.reconcile import names_match
 from tenb51.release.site import publish_to_site
 
 from . import sample_warehouse as W
@@ -257,13 +256,6 @@ def test_insiders_table(warehouse, tmp_path, no_corrections):
     }
     assert rows[f"cik:{W.JANE_CIK}"][1:] == (2, 3)
     assert f"name:{W.BETA}:alex roe" in rows
-
-
-def test_names_match():
-    assert names_match("Jane Q. Doe", "DOE JANE Q")
-    assert names_match("Dr. John Smith Jr.", "SMITH JOHN")
-    assert not names_match("John Smith", "SMITH JANE")
-    assert not names_match("Smith", "SMITH JOHN")
 
 
 # ------------------------------------------------------------------ corrections

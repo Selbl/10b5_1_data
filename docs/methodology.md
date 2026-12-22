@@ -100,28 +100,58 @@ Other reconciliation rules:
   original filing's events for the same period; the original is kept in `filings`
   with `superseded_by` set. Amendments that do not touch Item 408 (for example a
   10-K/A adding Part III) do not.
-- **Repeated disclosures.** The same event (same plan, action and date) disclosed in
-  two filings is kept once, from the earlier filing.
-- **Insider identity.** Names in 10-K/10-Q text are matched to Form 4 reporting
-  owners of the same issuer. A unique match gives `insider_cik` and an `insider_id`
-  of `cik:<CIK>`; otherwise the ID is `name:<issuer CIK>:<normalised name>`.
+- **Repeated disclosures.** A plan adopted in the first quarter is often disclosed again
+  in later filings. It is kept once, with `n_filings_disclosing`, `first_disclosed_date`,
+  `last_disclosed_date` and the other filings in `repeat_accessions`. The row kept is the
+  earliest one that gives an exact date. For one insider, action and plan type:
+
+  | The two disclosures | Result |
+  |---|---|
+  | Same date (shares or end date may differ, not both) | one plan |
+  | Dates up to 3 days apart; shares or end date agree, and neither conflicts | one plan |
+  | An exact date is missing; shares and end date both agree | one plan |
+  | An exact date is missing; nothing conflicts, filings within 400 days | both kept, later one marked `possible_repeat_of` |
+  | Dates up to 3 days apart with nothing else to compare; or different dates, same shares and end date; or same date, different shares and end date | both kept, later one marked `possible_repeat_of` |
+  | Anything else | two plans |
+
+  Rows listed side by side in one filing are separate plans unless they are identical, so
+  two plans adopted by one person on one day are both kept. For a conservative count of
+  plans, keep only rows where `possible_repeat_of` is empty.
+- **Insider identity.** Names are compared only within one issuer, first with its Form 4
+  reporting owners, then with the other names in its filings. Word order, titles, middle
+  names, initials, common nicknames (Bob and Robert) and one misspelled word are allowed
+  for; a bare surname ("Mr. Houston") counts if only one insider has it. A name that fits
+  two people is assigned to neither, and trusts and funds are not matched to people. A
+  match to a Form 4 owner gives `insider_cik` and an `insider_id` of `cik:<CIK>`; otherwise
+  the ID is `name:<issuer CIK>:<normalised name>`, using the fullest name. As a check, none
+  of the 9,147 pairs of different people who filed Form 4s for the same issuer in the
+  2026-W51 batch match each other.
 - **Plans across filings.** An adoption gets a `plan_id` from the issuer, insider,
   plan type and adoption date. A termination takes the `plan_id` of the same
-  insider's latest earlier adoption of the same type; when none is in the data
+  insider's latest earlier adoption of the same type that has not already ended (of two
+  adopted the same day, the one with the same share count); when none is in the data
   (usually a plan adopted before 2023), it gets its own `plan_id` and an empty
   `adoption_date`.
+- **Amended Form 4s.** A 4/A repeats transactions already reported. Rows are paired by
+  issuer, owner, transaction date, code and direction, plus shares or price, and the
+  original gets the 4/A's accession in `superseded_by`. Rows the 4/A does not repeat stay.
+  Where the 4/A may replace a row but neither shares nor price agrees, the original is only
+  flagged `needs_review`. A 4/A that corrects the transaction date itself is not detected.
+- **Joint Form 4s.** A Form 4 filed by several owners gives one row per owner. All but the
+  first have `is_joint_filer_copy` set; leave them out when adding up shares.
 
 ## 5. Linking trades to plans
 
 A trade is linked to a plan when either:
 
 1. a Form 4 footnote on the trade states a plan adoption date equal to the plan's
-   adoption date (`footnote_date`, confidence 1.0); or
+   adoption date (`footnote_date`, confidence 1.0, divided by the number of the insider's
+   plans adopted that day); or
 2. the trade has the Rule 10b5-1 checkbox ticked and falls between the plan's
    adoption and its termination or scheduled end (`checkbox_window`, confidence
    0.8, divided by the number of the insider's plans that overlap the trade date).
 
-Links are only made when the insider's plan disclosure was matched to a Form 4 CIK.
+Superseded Form 4 rows are not linked. Links are only made when the insider's plan disclosure was matched to a Form 4 CIK.
 The checkbox exists only on Forms 4 filed from April 2023.
 
 ## 6. Validation

@@ -10,8 +10,12 @@ tables in the connection's ``main`` schema, with the columns of
 * Amendments whose Item 408 disclosure restates the original supersede it.
 * Insider names are matched to Form 4 reporting owners of the same issuer to
   get a CIK, so plans and trades share ``insider_id``.
+* A plan disclosed again in later filings is kept once (``matching.collapse_repeats``).
+  Names are matched fuzzily within the company; a repeat that is not certain is kept
+  and marked with ``possible_repeat_of``.
 * Terminations are matched to the insider's earlier adoption so both events
   share a ``plan_id``.
+* Form 4 rows restated by a later 4/A get ``superseded_by`` and are not linked to plans.
 * Form 4 footnotes read by the LLM are not plan events (``plans`` holds what
   10-K/10-Q filings disclose); the adoption date the LLM read fills the trade's
   ``footnote_plan_adoption_date`` where the regular expression found none.
@@ -30,6 +34,7 @@ import duckdb
 
 from tenb51.schema import make_insider_id, make_plan_id, normalize_name
 
+from .matching import best_unique, collapse_repeats, is_entity, name_score, surname_only
 from .public_schema import DUCKDB_TYPES, TABLES
 
 TEN_K_Q = "(form LIKE '10-K%' OR form LIKE '10-Q%')"
@@ -55,11 +60,14 @@ class ReconcileStats:
     disagreements: int = 0
     superseded_filings: int = 0
     duplicate_events_dropped: int = 0
+    possible_repeats: int = 0
     insiders_matched_to_cik: int = 0
+    insider_name_variants_joined: int = 0
     terminations_matched: int = 0
     footnote_records: int = 0
     footnote_dates_filled: int = 0
     footnote_dates_disagree: int = 0
+    trades_superseded: int = 0
     notes: list[str] = field(default_factory=list)
 
 
@@ -90,19 +98,6 @@ def _col(have: set[str], name: str, sql_type: str, alias: str | None = None) -> 
     if name in have:
         return f'TRY_CAST("{name}" AS {sql_type}) AS "{alias}"'
     return f'CAST(NULL AS {sql_type}) AS "{alias}"'
-
-
-def name_tokens(name: str) -> set[str]:
-    return {t for t in normalize_name(name or "").split() if len(t) > 1}
-
-
-def names_match(a: str, b: str) -> bool:
-    """Loose person-name match that tolerates order ("Cook Timothy D") and middle initials."""
-    ta, tb = name_tokens(a), name_tokens(b)
-    if not ta or not tb:
-        return False
-    small, big = (ta, tb) if len(ta) <= len(tb) else (tb, ta)
-    return len(small) >= 2 and small <= big or ta == tb
 
 
 def _same_value(a, b) -> bool:
@@ -167,6 +162,21 @@ def _merge_pair(x: dict, lr: dict | None, llm_ran: bool, xbrl_present: bool) -> 
     return row
 
 
+def _agreement(x: dict, lr: dict) -> tuple:
+    def equal(f):
+        return x.get(f) == lr.get(f) if f != "aggregate_shares" else _same_shares(x.get(f), lr.get(f))
+
+    return (
+        equal("plan_date"),
+        equal("aggregate_shares") + equal("plan_end_date"),
+        name_score(x["insider_name"], lr["insider_name"]),
+    )
+
+
+def _same_shares(a, b) -> bool:
+    return a == b if a is None or b is None else _same_value(a, b)
+
+
 def _match_filing(records: list[dict], llm_ran: bool, stats: ReconcileStats) -> list[dict]:
     xbrl = [r for r in records if r["extraction_method"] == "xbrl"]
     llm = [r for r in records if r["extraction_method"] == "llm"]
@@ -177,12 +187,10 @@ def _match_filing(records: list[dict], llm_ran: bool, stats: ReconcileStats) -> 
         cands = [
             lr
             for lr in unused
-            if lr["action"] == x["action"] and names_match(lr["insider_name"], x["insider_name"])
+            if lr["action"] == x["action"] and name_score(lr["insider_name"], x["insider_name"])
         ]
-        if len(cands) > 1 and x.get("plan_date"):
-            dated = [lr for lr in cands if lr.get("plan_date") == x["plan_date"]]
-            cands = dated or cands
-        lr = cands[0] if cands else None
+        # Someone with several plans: take the reading that agrees on date, then on shares and end date.
+        lr = max(cands, key=lambda c: _agreement(x, c), default=None)
         if lr:
             unused.remove(lr)
             stats.matched += 1
@@ -217,9 +225,49 @@ def _owner_index(con, tables: set[str]) -> dict[int, list[tuple[int, str]]]:
     return idx
 
 
-def _match_owner(name: str, issuer_cik: int, idx: dict[int, list[tuple[int, str]]]) -> int | None:
-    hits = {oc for oc, on in idx.get(issuer_cik, []) if names_match(name, on)}
-    return hits.pop() if len(hits) == 1 else None
+def _assign_insiders(
+    events: list[dict], owners: dict[int, list[tuple[int, str]]], stats: ReconcileStats
+) -> None:
+    """Set ``insider_cik`` and ``insider_id`` on every event.
+
+    Names are compared within one issuer: first with its Form 4 reporting owners, which gives a
+    CIK, then with the other names its filings use, so "Bob Smith" and "Robert A. Smith" share an
+    ID. A name that fits two people is not assigned to either.
+    """
+    by_issuer: dict[int, dict[str, list[dict]]] = defaultdict(lambda: defaultdict(list))
+    for e in events:
+        by_issuer[e["issuer_cik"]][e["insider_name"]].append(e)
+    for cik, by_name in by_issuer.items():
+        filers: dict[object, set[str]] = defaultdict(set)
+        entities: dict[object, set[str]] = defaultdict(set)
+        for owner_cik, owner_name in owners.get(cik, []):
+            (entities if is_entity(owner_name) else filers)[owner_cik].add(owner_name)
+
+        ids: dict[str, tuple[int | None, str]] = {}
+        people: dict[object, set[str]] = defaultdict(set)  # insider_id -> names seen
+        rest: list[tuple[str, bool]] = []
+        for name in sorted(by_name):
+            owner, ambiguous = best_unique(name, entities if is_entity(name) else filers)
+            if owner:
+                iid = make_insider_id(name, cik, owner)
+                ids[name] = (owner, iid)
+                people[iid].add(name)
+            else:
+                rest.append((name, ambiguous))
+        # Fullest names first; bare surnames ("Mr. Houston") last, once everyone else is known.
+        rest.sort(key=lambda r: (surname_only(r[0]) is not None, -len(normalize_name(r[0]).split()), r[0]))
+        for name, ambiguous in rest:
+            known, _ = (None, False) if ambiguous else best_unique(name, people)
+            iid = known or make_insider_id(name, cik)
+            owner = int(iid[4:]) if iid.startswith("cik:") else None
+            if known and normalize_name(name) not in {normalize_name(n) for n in people[iid]}:
+                stats.insider_name_variants_joined += 1
+            ids[name] = (owner, iid)
+            people[iid].add(name)
+        for name, evs in by_name.items():
+            for e in evs:
+                e["insider_cik"], e["insider_id"] = ids[name]
+                stats.insiders_matched_to_cik += ids[name][0] is not None
 
 
 def _supersessions(
@@ -305,19 +353,22 @@ def build_plans(con, tables: set[str], stats: ReconcileStats) -> tuple[list[dict
         if acc in superseded:
             continue
         f = fby.get(acc, {})
-        rs.sort(key=lambda r: (normalize_name(r["insider_name"]), r["action"], str(r.get("plan_date") or "")))
+        rs.sort(
+            key=lambda r: (
+                normalize_name(r["insider_name"]),
+                r["action"],
+                str(r.get("plan_date") or ""),
+                str(r.get("plan_end_date") or ""),
+                r.get("aggregate_shares") or 0,
+            )
+        )
         for seq, r in enumerate(rs, 1):
             cik = int(r["cik"])
-            owner = _match_owner(r["insider_name"], cik, owners)
-            if owner:
-                stats.insiders_matched_to_cik += 1
             e = {
                 "plan_event_id": f"{acc}:{seq:02d}",
                 "issuer_cik": cik,
                 "issuer_name": f.get("company_name"),
                 "ticker": f.get("ticker"),
-                "insider_id": make_insider_id(r["insider_name"], cik, owner),
-                "insider_cik": owner,
                 "insider_name": r["insider_name"],
                 "insider_title": r.get("insider_title"),
                 "action": r["action"],
@@ -352,21 +403,36 @@ def build_plans(con, tables: set[str], stats: ReconcileStats) -> tuple[list[dict
                 stats.notes.append(f"{acc}: plan records with no matching 10-K/10-Q filing row")
             events.append(e)
 
+    _assign_insiders(events, owners, stats)
+    events, stats.duplicate_events_dropped = collapse_repeats(events)
+    stats.possible_repeats = sum(e["possible_repeat_of"] is not None for e in events)
     _assign_plan_ids(events, stats)
-    events = _drop_repeats(events, stats)
     return events, filings
 
 
 def _assign_plan_ids(events: list[dict], stats: ReconcileStats) -> None:
+    """Give every plan its own ID; terminations take the ID of the adoption they end."""
+    used: dict[str, int] = defaultdict(int)
+
+    def plan_id(e: dict, kind: str) -> str:
+        # Without a date, the filing that disclosed the plan tells it from the insider's other plans.
+        if not e["action_date"]:
+            kind = f"{kind}:{e['filing_accession']}"
+        base = make_plan_id(e["issuer_cik"], e["insider_id"], kind, e["action_date"])
+        used[base] += 1
+        if used[base] == 1:
+            return base
+        return make_plan_id(e["issuer_cik"], e["insider_id"], f"{kind}#{used[base]}", e["action_date"])
+
+    ordered = sorted(events, key=lambda e: (e["filing_date"] or dt.date.max, e["plan_event_id"]))
     adoptions: dict[tuple, list[dict]] = defaultdict(list)
-    for e in events:
+    for e in ordered:
         if e["action"] in ("adopt", "modify"):
             e["adoption_date"] = e["action_date"]
-            e["plan_id"] = make_plan_id(
-                e["issuer_cik"], e["insider_id"], e["arrangement_type"], e["action_date"]
-            )
+            e["plan_id"] = plan_id(e, e["arrangement_type"])
             adoptions[(e["issuer_cik"], e["insider_id"])].append(e)
-    for e in events:
+    ended: set[str] = set()
+    for e in ordered:
         if e["action"] != "terminate":
             continue
         end = e["action_date"]
@@ -378,28 +444,23 @@ def _assign_plan_ids(events: list[dict], stats: ReconcileStats) -> None:
             if a["action_date"] is None or end is None or a["action_date"] <= end
         ]
         if cands:
-            a = max(cands, key=lambda a: (a["action_date"] or dt.date.min, a["filing_date"] or dt.date.min))
+            # The latest adoption still running; of two adopted the same day, the one with these shares.
+            a = max(
+                cands,
+                key=lambda a: (
+                    a["plan_id"] not in ended,
+                    a["action_date"] or dt.date.min,
+                    a["aggregate_shares"] is not None and a["aggregate_shares"] == e["aggregate_shares"],
+                    a["filing_date"] or dt.date.min,
+                ),
+            )
             e["plan_id"], e["adoption_date"] = a["plan_id"], a["action_date"]
+            ended.add(a["plan_id"])
             stats.terminations_matched += 1
         else:
             # Usually a plan adopted before Item 408 took effect (2023), so no adoption was disclosed.
             e["adoption_date"] = None
-            e["plan_id"] = make_plan_id(
-                e["issuer_cik"], e["insider_id"], f"{e['arrangement_type']}:terminate", end
-            )
-
-
-def _drop_repeats(events: list[dict], stats: ReconcileStats) -> list[dict]:
-    """The same event disclosed in two filings (for example a 10-Q and the next 10-K) is kept once."""
-    seen: dict[tuple, dict] = {}
-    for e in sorted(events, key=lambda e: (e["filing_date"] or dt.date.max, e["plan_event_id"])):
-        k = (e["plan_id"], e["action"], e["action_date"])
-        if e["action_date"] is not None and k in seen:
-            stats.duplicate_events_dropped += 1
-            continue
-        seen[k] = e
-    kept = {id(e) for e in seen.values()} | {id(e) for e in events if e["action_date"] is None}
-    return [e for e in events if id(e) in kept]
+            e["plan_id"] = plan_id(e, f"{e['arrangement_type']}:terminate")
 
 
 # ---------------------------------------------------------------- tables
@@ -440,6 +501,8 @@ def _create_trades(con, tables: set[str], stats: ReconcileStats | None = None) -
                {c("shares", "DOUBLE")}, {c("price", "DOUBLE")}, {c("acquired_disposed", "VARCHAR")},
                {c("shares_owned_after", "DOUBLE")}, {c("direct_indirect", "VARCHAR")},
                {c("aff10b5one", "BOOLEAN", "rule_10b5_1_checkbox")},
+               CAST(NULL AS VARCHAR) AS superseded_by,
+               regexp_matches(row_key, ':o[1-9][0-9]*$') AS is_joint_filer_copy,
                coalesce({'"footnote_mentions_plan"' if "footnote_mentions_plan" in have else "NULL"}, FALSE) AS footnote_mentions_plan,
                {c("footnote_plan_date", "DATE", "footnote_plan_adoption_date")},
                {c("source_url", "VARCHAR")}, {c("extraction_method", "VARCHAR")},
@@ -456,6 +519,7 @@ def _create_trades(con, tables: set[str], stats: ReconcileStats | None = None) -
     con.execute("""
         UPDATE trades SET llm_filled_fields = 'footnote_plan_adoption_date'
         WHERE footnote_plan_adoption_date IS NOT NULL AND llm_model IS NOT NULL AND llm_model <> ''""")
+    _mark_superseded_trades(con, stats or ReconcileStats())
     assert [r[0] for r in con.execute("DESCRIBE trades").fetchall()] == table.column_names
 
 
@@ -499,6 +563,65 @@ def _fill_footnote_dates(con, stats: ReconcileStats) -> None:
     con.execute("DROP TABLE fn_dates")
 
 
+def _mark_superseded_trades(con, stats: ReconcileStats) -> None:
+    """Set ``superseded_by`` on Form 4 rows that a later 4/A reports again.
+
+    A 4/A does not say in the data which filing it amends, so rows are paired: same issuer,
+    owner, date, code, table and direction. Pass 1 pairs rows with the same shares and price,
+    pass 2 rows with the same shares (the price was corrected), and pass 3 a single left-over
+    row on each side with the same price (the shares were corrected).
+    A 4/A often repeats only some rows, so unpaired rows stay. Where a left-over row
+    faces a left-over 4/A row and nothing agrees, the original is flagged for review.
+    """
+    con.execute("""
+        CREATE TEMP TABLE am AS
+        SELECT trade_id, accession, issuer_cik, insider_id, transaction_date AS td,
+               coalesce(transaction_code, '') AS code, is_derivative AS dv,
+               coalesce(acquired_disposed, '') AS ad, shares, price, filing_date, (form LIKE '%/A') AS is_a
+        FROM trades SEMI JOIN (SELECT DISTINCT issuer_cik, insider_id FROM trades WHERE form LIKE '%/A') k
+          USING (issuer_cik, insider_id)
+        WHERE transaction_date IS NOT NULL AND filing_date IS NOT NULL""")
+    con.execute("CREATE TEMP TABLE sup (old VARCHAR, new VARCHAR, new_acc VARCHAR, new_filed DATE)")
+    key = "issuer_cik, insider_id, td, code, dv, ad"
+    on_key = " AND ".join(f"o.{c} = n.{c}" for c in key.split(", "))
+    later = (
+        "n.is_a AND n.accession <> o.accession AND (n.filing_date, n.is_a, n.accession) "
+        "> (o.filing_date, o.is_a, o.accession)"
+    )
+    for same in (
+        "o.shares IS NOT DISTINCT FROM n.shares AND o.price IS NOT DISTINCT FROM n.price",
+        "o.shares = n.shares AND o.shares > 0",
+    ):
+        part = "shares, price" if "price" in same else "shares"
+        con.execute(f"""
+            INSERT INTO sup
+            WITH r AS (SELECT *, row_number() OVER (
+                           PARTITION BY accession, {key}, {part} ORDER BY trade_id) AS rn FROM am)
+            SELECT o.trade_id, n.trade_id, n.accession, n.filing_date
+            FROM r o JOIN r n ON {on_key} AND o.rn = n.rn AND {later} AND {same}
+            WHERE o.trade_id NOT IN (SELECT old FROM sup) AND n.trade_id NOT IN (SELECT new FROM sup)""")
+    con.execute(f"""
+        CREATE TEMP TABLE left_over AS
+        SELECT o.trade_id AS old, n.trade_id AS new, n.accession AS new_acc, n.filing_date AS new_filed,
+               coalesce(o.price = n.price AND o.price > 0, FALSE) AS agrees,
+               count(*) OVER (PARTITION BY o.trade_id, n.accession) AS n_new,
+               count(*) OVER (PARTITION BY n.trade_id) AS n_old
+        FROM am o JOIN am n ON {on_key} AND {later}
+        WHERE o.trade_id NOT IN (SELECT old FROM sup) AND n.trade_id NOT IN (SELECT new FROM sup)""")
+    con.execute("""
+        INSERT INTO sup SELECT old, new, new_acc, new_filed FROM left_over
+        WHERE agrees AND n_new = 1 AND n_old = 1""")
+    con.execute("""
+        UPDATE trades SET needs_review = TRUE
+        WHERE trade_id IN (SELECT old FROM left_over) AND trade_id NOT IN (SELECT old FROM sup)""")
+    stats.trades_superseded = con.execute("""
+        UPDATE trades SET superseded_by = s.acc
+        FROM (SELECT old, max_by(new_acc, (new_filed, new_acc)) AS acc FROM sup GROUP BY old) s
+        WHERE trades.trade_id = s.old""").fetchone()[0]
+    for t in ("am", "sup", "left_over"):
+        con.execute(f"DROP TABLE {t}")
+
+
 def _create_links(con) -> None:
     con.execute("""
         CREATE OR REPLACE TEMP TABLE plan_windows AS
@@ -511,10 +634,12 @@ def _create_links(con) -> None:
     con.execute(f"""
         CREATE TABLE plan_trade_links AS
         WITH fn AS (
-            SELECT w.plan_id, t.trade_id, 'footnote_date' AS link_method, 1.0 AS link_confidence
+            SELECT w.plan_id, t.trade_id, 'footnote_date' AS link_method,
+                   1.0 / count(*) OVER (PARTITION BY t.trade_id) AS link_confidence
             FROM trades t JOIN plan_windows w
               ON t.issuer_cik = w.issuer_cik AND t.insider_id = w.insider_id
              AND t.footnote_plan_adoption_date = w.start_date
+            WHERE t.superseded_by IS NULL
         ),
         cb AS (
             SELECT w.plan_id, t.trade_id, 'checkbox_window' AS link_method,
@@ -523,7 +648,7 @@ def _create_links(con) -> None:
               ON t.issuer_cik = w.issuer_cik AND t.insider_id = w.insider_id
              AND t.transaction_date >= w.start_date
              AND (w.end_date IS NULL OR t.transaction_date <= w.end_date)
-            WHERE t.rule_10b5_1_checkbox AND t.trade_id NOT IN (SELECT trade_id FROM fn)
+            WHERE t.rule_10b5_1_checkbox AND t.superseded_by IS NULL AND t.trade_id NOT IN (SELECT trade_id FROM fn)
         )
         SELECT * FROM fn UNION ALL SELECT * FROM cb""")
 

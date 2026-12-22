@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-RELEASE_SCHEMA_VERSION = "1.0.0"
+RELEASE_SCHEMA_VERSION = "1.1.0"
 
 EDGAR_ARCHIVE = "https://www.sec.gov/Archives/edgar/data"
 
@@ -158,7 +158,8 @@ PLANS = Table(
     name="plans",
     description=(
         "One row per disclosed adoption, modification or termination of a Rule 10b5-1 plan or non-Rule "
-        "10b5-1 trading arrangement, from Item 408(a) of Regulation S-K (10-K Item 9B, 10-Q Part II Item 5)."
+        "10b5-1 trading arrangement, from Item 408(a) of Regulation S-K (10-K Item 9B, 10-Q Part II Item 5). "
+        "A plan disclosed again in later filings is one row."
     ),
     primary_key=("plan_event_id",),
     foreign_keys=(("filing_accession", "filings", "accession"), ("insider_id", "insiders", "insider_id")),
@@ -227,6 +228,21 @@ PLANS = Table(
         Column("filing_form", "string", "Form type of the disclosing filing."),
         Column("filing_date", "date", "Filing date of the disclosing filing.", required=True),
         Column("period_of_report", "date", "Fiscal period end of the disclosing filing."),
+        Column("n_filings_disclosing", "integer", "Number of filings that disclosed this event."),
+        Column("first_disclosed_date", "date", "Filing date of the first filing that disclosed this event."),
+        Column("last_disclosed_date", "date", "Filing date of the last filing that disclosed this event."),
+        Column(
+            "repeat_accessions",
+            "string",
+            "Semicolon-separated accessions of the other filings that disclosed this event. Empty when none.",
+        ),
+        Column(
+            "possible_repeat_of",
+            "string",
+            "plan_event_id of an earlier event that may be the same one, when the filings do not say enough "
+            "to be sure (usually no exact date). Keep only rows where this is empty for a conservative count "
+            "of plans.",
+        ),
         Column(
             "xbrl_llm_agree",
             "boolean",
@@ -276,6 +292,18 @@ TRADES = Table(
             "rule_10b5_1_checkbox",
             "boolean",
             "The Form 4 Rule 10b5-1 checkbox (AFF10B5ONE), on Forms 4 filed from April 2023.",
+        ),
+        Column(
+            "superseded_by",
+            "string",
+            "Accession of a later 4/A that reports this transaction again. Leave these rows out when counting "
+            "or adding up trades.",
+        ),
+        Column(
+            "is_joint_filer_copy",
+            "boolean",
+            "True on the second and later reporting owners' rows of a jointly filed Form 4. They repeat the "
+            "first owner's transaction, so leave them out when adding up shares across insiders.",
         ),
         Column(
             "footnote_mentions_plan", "boolean", "True when a footnote on this row refers to a 10b5-1 plan."

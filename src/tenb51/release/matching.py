@@ -1,0 +1,334 @@
+"""Decide when two names are one person, and when two disclosures are one plan.
+
+Names are only ever compared within one company, so the candidates are a handful of
+directors and officers and a fuzzy match is safe where it would not be across EDGAR.
+A match must also be unique: a name that fits two people is left alone.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import re
+from difflib import SequenceMatcher
+from functools import lru_cache
+
+from tenb51.schema import normalize_name
+
+# Scores returned by ``name_score``.
+SAME, VARIANT, TYPO = 1.0, 0.9, 0.8
+TYPO_RATIO = 0.88  # Catherine/Katherine 0.89 passes; Daniel/Danielle 0.86 does not
+NEAR_DAYS = 3  # adoption dates this close may be one date misreported
+REPEAT_WINDOW_DAYS = 400  # an undated plan is compared with filings of about the last year
+
+_NICKNAMES = [
+    set(g.split())
+    for g in """
+    robert bob rob bobby robbie
+    william bill will billy willie
+    james jim jimmy jamie
+    john jack johnny jon
+    jonathan jon
+    joseph joe joey
+    thomas tom tommy
+    timothy tim
+    richard rick dick rich ricky
+    michael mike mick
+    matthew matt
+    daniel dan danny
+    david dave
+    donald don
+    edward ed eddie ted
+    theodore ted theo
+    charles charlie chuck
+    christopher chris
+    christine christina chris tina
+    anthony tony
+    andrew andy drew
+    alexander alex
+    alexandra alex
+    benjamin ben
+    samuel sam
+    samantha sam
+    stephen steven steve stephan
+    gregory greg gregg
+    jeffrey jeff geoffrey geoff jeffery
+    kenneth ken kenny
+    lawrence larry laurence
+    leonard len lenny leo
+    nicholas nick nicolas
+    patrick pat
+    patricia pat patty tricia
+    peter pete
+    philip phil phillip
+    raymond ray
+    ronald ron
+    russell russ
+    vincent vince
+    walter walt
+    frederick fred
+    gerald gerry jerry
+    jerome jerry
+    harold hal harry
+    henry hank harry
+    eugene gene
+    douglas doug
+    bradley brad
+    zachary zach zack
+    nathan nate nathaniel
+    joshua josh
+    jacob jake
+    elizabeth liz beth betsy
+    katherine kathy kate katie catherine cathy kathryn
+    margaret maggie peggy meg
+    jennifer jen jenny
+    jessica jess
+    susan sue suzanne
+    deborah debbie deb debra
+    barbara barb
+    rebecca becky
+    pamela pam
+    cynthia cindy
+    kimberly kim
+    victoria vicky
+    victor vic
+    judith judy
+    abigail abby
+    mohamad mohammed mohammad muhammad mohamed
+    """.strip().splitlines()
+]
+
+_ENTITY = re.compile(
+    r"\b(?:trust|trustee|llc|lp|llp|inc|corp|corporation|company|ltd|limited|fund|funds|partner|partners|partnership|"
+    r"foundation|capital|holdings|ventures|estate|associates|advisors|management|investments?|plc|sa|gmbh)\b"
+)
+_SUFFIX = re.compile(r"\b(jr|sr|ii|iii|iv)\b\.?", re.I)
+
+
+def is_entity(name: str) -> bool:
+    """True for a trust, fund or company rather than a person."""
+    return bool(_ENTITY.search(normalize_name(name or "")))
+
+
+def _suffix(name: str) -> str | None:
+    m = _SUFFIX.search(name or "")
+    return m.group(1).lower() if m else None
+
+
+def _token_score(a: str, b: str) -> float:
+    if a == b:
+        return SAME
+    if len(a) == 1 or len(b) == 1:
+        return VARIANT if a[0] == b[0] else 0.0
+    if any(a in g and b in g for g in _NICKNAMES):
+        return VARIANT
+    if min(len(a), len(b)) >= 5 and SequenceMatcher(None, *sorted((a, b))).ratio() >= TYPO_RATIO:
+        return TYPO
+    return 0.0
+
+
+@lru_cache(maxsize=200_000)
+def name_score(a: str, b: str) -> float:
+    """How well two person names agree: 1.0 same words, 0.9 nickname or initial, 0.8 one misspelling, 0 no.
+
+    Word order is ignored ("DOE JANE Q" is "Jane Q. Doe"). Every word of the shorter name must
+    have a partner in the longer one, so "John A. Smith" is not "John B. Smith".
+    """
+    ta, tb = normalize_name(a or "").split(), normalize_name(b or "").split()
+    small, big = (ta, tb) if len(ta) <= len(tb) else (tb, ta)
+    if len(small) < 2:
+        return 0.0
+    sa, sb = _suffix(a), _suffix(b)
+    if sa and sb and sa != sb:
+        return 0.0
+    left = list(big)
+    scores: list[float] = []
+    full = 0
+    initial = False
+    # Exact partners first, so an initial cannot take the word another token needs.
+    todo = []
+    for t in small:
+        if t in left:
+            left.remove(t)
+            scores.append(SAME)
+            full += len(t) > 1
+        else:
+            todo.append(t)
+    for t in sorted(todo, key=len, reverse=True):
+        best = max(left, key=lambda u: _token_score(t, u), default=None)
+        s = _token_score(t, best) if best else 0.0
+        if not s:
+            return 0.0
+        left.remove(best)
+        scores.append(s)
+        initial |= min(len(t), len(best)) == 1
+        full += s == TYPO
+    if not full or scores.count(TYPO) > 1:
+        return 0.0
+    # An initial is weak evidence: "Russo Fidelma" must not fit "Russo Patricia F", so nothing but
+    # initials may be left over once one was used.
+    if initial and any(len(t) > 1 for t in left):
+        return 0.0
+    return min(scores)
+
+
+def surname_only(name: str) -> str | None:
+    """'houston' for "Mr. Houston"; None for a name with more than one word."""
+    toks = normalize_name(name or "").split()
+    return toks[0] if len(toks) == 1 and len(toks[0]) > 1 else None
+
+
+def best_unique(name: str, people: dict[object, set[str]]) -> tuple[object | None, bool]:
+    """The one person in ``people`` (key -> known names) that ``name`` fits, and whether it was ambiguous."""
+    alone = surname_only(name)
+    if alone:
+        hits = [k for k, names in people.items() if any(alone in normalize_name(n).split() for n in names)]
+        return (hits[0], False) if len(hits) == 1 else (None, len(hits) > 1)
+    scored = {k: max((name_score(name, n) for n in names), default=0.0) for k, names in people.items()}
+    top = max(scored.values(), default=0.0)
+    if not top:
+        return None, False
+    hits = [k for k, s in scored.items() if s == top]
+    return (hits[0], False) if len(hits) == 1 else (None, True)
+
+
+# ------------------------------------------------------------------ plans
+
+
+def _cmp_number(a, b) -> bool | None:
+    if a is None or b is None:
+        return None
+    return abs(a - b) <= 0.01 * max(abs(a), abs(b), 1)
+
+
+def _cmp(a, b) -> bool | None:
+    return None if a is None or b is None else a == b
+
+
+def same_source(a: dict, b: dict) -> bool:
+    """Two rows one reader listed side by side: tags of one filing, or one passage."""
+    if a["filing_accession"] != b["filing_accession"] or a["extraction_method"] != b["extraction_method"]:
+        return False
+    return a["extraction_method"] == "xbrl" or a.get("passage_sha256") == b.get("passage_sha256")
+
+
+def compare_events(a: dict, b: dict) -> tuple[str, int]:
+    """('same' | 'possible' | 'different', strength) for two disclosures by one insider.
+
+    The caller has already checked company, insider and action. ``strength`` ranks candidates.
+    """
+    if "unknown" not in (a["arrangement_type"], b["arrangement_type"]) and (
+        a["arrangement_type"] != b["arrangement_type"]
+    ):
+        return "different", 0
+    shares = _cmp_number(a.get("aggregate_shares"), b.get("aggregate_shares"))
+    end = _cmp(a.get("plan_end_date"), b.get("plan_end_date"))
+    da, db = a.get("action_date"), b.get("action_date")
+    strength = 2 * (shares is True) + 2 * (end is True) - (shares is False) - (end is False)
+
+    if same_source(a, b):
+        # Two rows of one table are two plans, unless nothing at all tells them apart.
+        same = (
+            da == db
+            and a.get("aggregate_shares") == b.get("aggregate_shares")
+            and a.get("plan_end_date") == b.get("plan_end_date")
+        )
+        return ("same", 10) if same else ("different", 0)
+
+    if da and db:
+        if da == db:
+            return ("possible" if shares is False and end is False else "same"), 10 + strength
+        near = abs((da - db).days) <= NEAR_DAYS
+        if near and shares is not False and end is not False:
+            return ("same" if shares or end else "possible"), 5 + strength
+        if shares and end:
+            return "possible", strength  # one plan with a mistyped date, or a renewal on the same terms
+        return "different", 0
+
+    # At least one has no exact date.
+    if shares is False or end is False:
+        return "different", 0
+    fa, fb = a.get("filing_date"), b.get("filing_date")
+    if fa and fb and abs((fa - fb).days) > REPEAT_WINDOW_DAYS:
+        return "different", 0
+    for dated, undated_filed in ((da, fb), (db, fa)):
+        if dated and undated_filed and dated > undated_filed:
+            return "different", 0  # adopted after the other filing was made
+    return ("same" if shares and end else "possible"), strength
+
+
+def collapse_repeats(events: list[dict]) -> tuple[list[dict], int]:
+    """Keep each event once. Returns (kept events, number of repeats folded in).
+
+    ``events`` need ``insider_id`` set. The kept row is the earliest disclosure that gives an
+    exact date (else the earliest). It records how often and when the plan was disclosed.
+    An event that may be a repeat is kept, with ``possible_repeat_of`` naming the earlier one.
+    """
+    groups: dict[tuple, list[list[dict]]] = {}
+    order = sorted(events, key=lambda e: (e["filing_date"] or dt.date.max, e["plan_event_id"]))
+    maybe: list[tuple[list[dict], list[dict]]] = []
+    i = 0
+    while i < len(order):  # one filing at a time, so its rows are matched one to one
+        acc = order[i]["filing_accession"]
+        j = i
+        while j < len(order) and order[j]["filing_accession"] == acc:
+            j += 1
+        batch, i = order[i:j], j
+        by_key: dict[tuple, list[dict]] = {}
+        for e in batch:
+            by_key.setdefault((e["issuer_cik"], e["insider_id"], e["action"]), []).append(e)
+        for key, rows in by_key.items():
+            known = groups.setdefault(key, [])
+            earlier = list(known)
+            pairs = []
+            for ri, e in enumerate(rows):
+                for ci, c in enumerate(earlier):
+                    verdict, s = max((compare_events(m, e) for m in c), key=_rank)
+                    if verdict != "different":
+                        pairs.append((verdict == "same", s, -ri, ci))
+            placed: dict[int, list[dict]] = {}
+            taken: set[int] = set()
+            for same, _, nri, ci in sorted(pairs, reverse=True):
+                if same and -nri not in placed and ci not in taken:
+                    placed[-nri] = earlier[ci]
+                    taken.add(ci)
+            fresh: list[list[dict]] = []
+            for ri, e in enumerate(rows):
+                if ri in placed:
+                    placed[ri].append(e)
+                    continue
+                twin = None
+                for c in [*placed.values(), *fresh]:
+                    if any(m["filing_accession"] == acc and compare_events(m, e)[0] == "same" for m in c):
+                        twin = c
+                        break
+                if twin is not None:
+                    twin.append(e)
+                    continue
+                c = [e]
+                fresh.append(c)
+                known.append(c)
+                options = [(s, ci) for _, s, nri, ci in pairs if -nri == ri and ci not in taken]
+                if options:
+                    maybe.append((c, earlier[max(options)[1]]))
+    kept: list[dict] = []
+    keeper: dict[int, dict] = {}
+    for clusters in groups.values():
+        for c in clusters:
+            k = next((e for e in c if e["action_date"]), c[0])
+            dates = [e["filing_date"] for e in c if e["filing_date"]]
+            k["first_disclosed_date"] = min(dates, default=None)
+            k["last_disclosed_date"] = max(dates, default=None)
+            accs = {e["filing_accession"] for e in c}
+            k["n_filings_disclosing"] = len(accs)
+            k["repeat_accessions"] = ";".join(sorted(accs - {k["filing_accession"]})) or None
+            k["possible_repeat_of"] = None
+            keeper[id(c)] = k
+            kept.append(k)
+    for later, first in maybe:
+        keeper[id(later)]["possible_repeat_of"] = keeper[id(first)]["plan_event_id"]
+    kept_ids = {id(e) for e in kept}
+    return [e for e in events if id(e) in kept_ids], len(events) - len(kept)
+
+
+def _rank(v: tuple[str, int]) -> tuple[int, int]:
+    return ({"same": 2, "possible": 1, "different": 0}[v[0]], v[1])
