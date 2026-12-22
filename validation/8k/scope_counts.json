@@ -1,0 +1,730 @@
+[
+ {
+  "quarter": "2001q1",
+  "filings": 12,
+  "main": 7,
+  "press_release": 5,
+  "other": 0
+ },
+ {
+  "quarter": "2001q2",
+  "filings": 5,
+  "main": 5,
+  "press_release": 0,
+  "other": 1
+ },
+ {
+  "quarter": "2001q3",
+  "filings": 17,
+  "main": 16,
+  "press_release": 5,
+  "other": 3
+ },
+ {
+  "quarter": "2001q4",
+  "filings": 10,
+  "main": 10,
+  "press_release": 1,
+  "other": 4
+ },
+ {
+  "quarter": "2002q1",
+  "filings": 14,
+  "main": 13,
+  "press_release": 1,
+  "other": 4
+ },
+ {
+  "quarter": "2002q2",
+  "filings": 29,
+  "main": 26,
+  "press_release": 7,
+  "other": 4
+ },
+ {
+  "quarter": "2002q3",
+  "filings": 38,
+  "main": 38,
+  "press_release": 8,
+  "other": 1
+ },
+ {
+  "quarter": "2002q4",
+  "filings": 36,
+  "main": 35,
+  "press_release": 8,
+  "other": 2
+ },
+ {
+  "quarter": "2003q1",
+  "filings": 33,
+  "main": 31,
+  "press_release": 7,
+  "other": 4
+ },
+ {
+  "quarter": "2003q2",
+  "filings": 54,
+  "main": 35,
+  "press_release": 24,
+  "other": 5
+ },
+ {
+  "quarter": "2003q3",
+  "filings": 56,
+  "main": 42,
+  "press_release": 25,
+  "other": 16
+ },
+ {
+  "quarter": "2003q4",
+  "filings": 70,
+  "main": 58,
+  "press_release": 26,
+  "other": 11
+ },
+ {
+  "quarter": "2004q1",
+  "filings": 105,
+  "main": 84,
+  "press_release": 39,
+  "other": 19
+ },
+ {
+  "quarter": "2004q2",
+  "filings": 97,
+  "main": 71,
+  "press_release": 52,
+  "other": 18
+ },
+ {
+  "quarter": "2004q3",
+  "filings": 108,
+  "main": 82,
+  "press_release": 45,
+  "other": 20
+ },
+ {
+  "quarter": "2004q4",
+  "filings": 144,
+  "main": 108,
+  "press_release": 63,
+  "other": 26
+ },
+ {
+  "quarter": "2005q1",
+  "filings": 122,
+  "main": 90,
+  "press_release": 53,
+  "other": 17
+ },
+ {
+  "quarter": "2005q2",
+  "filings": 136,
+  "main": 105,
+  "press_release": 61,
+  "other": 29
+ },
+ {
+  "quarter": "2005q3",
+  "filings": 143,
+  "main": 111,
+  "press_release": 57,
+  "other": 45
+ },
+ {
+  "quarter": "2005q4",
+  "filings": 146,
+  "main": 102,
+  "press_release": 76,
+  "other": 43
+ },
+ {
+  "quarter": "2006q1",
+  "filings": 173,
+  "main": 124,
+  "press_release": 79,
+  "other": 29
+ },
+ {
+  "quarter": "2006q2",
+  "filings": 181,
+  "main": 138,
+  "press_release": 80,
+  "other": 41
+ },
+ {
+  "quarter": "2006q3",
+  "filings": 183,
+  "main": 124,
+  "press_release": 88,
+  "other": 33
+ },
+ {
+  "quarter": "2006q4",
+  "filings": 179,
+  "main": 130,
+  "press_release": 77,
+  "other": 53
+ },
+ {
+  "quarter": "2007q1",
+  "filings": 180,
+  "main": 143,
+  "press_release": 78,
+  "other": 42
+ },
+ {
+  "quarter": "2007q2",
+  "filings": 199,
+  "main": 154,
+  "press_release": 81,
+  "other": 57
+ },
+ {
+  "quarter": "2007q3",
+  "filings": 221,
+  "main": 172,
+  "press_release": 96,
+  "other": 58
+ },
+ {
+  "quarter": "2007q4",
+  "filings": 219,
+  "main": 160,
+  "press_release": 101,
+  "other": 79
+ },
+ {
+  "quarter": "2008q1",
+  "filings": 184,
+  "main": 133,
+  "press_release": 85,
+  "other": 50
+ },
+ {
+  "quarter": "2008q2",
+  "filings": 182,
+  "main": 128,
+  "press_release": 88,
+  "other": 58
+ },
+ {
+  "quarter": "2008q3",
+  "filings": 155,
+  "main": 108,
+  "press_release": 69,
+  "other": 35
+ },
+ {
+  "quarter": "2008q4",
+  "filings": 166,
+  "main": 108,
+  "press_release": 100,
+  "other": 28
+ },
+ {
+  "quarter": "2009q1",
+  "filings": 111,
+  "main": 80,
+  "press_release": 57,
+  "other": 37
+ },
+ {
+  "quarter": "2009q2",
+  "filings": 143,
+  "main": 101,
+  "press_release": 61,
+  "other": 80
+ },
+ {
+  "quarter": "2009q3",
+  "filings": 123,
+  "main": 92,
+  "press_release": 45,
+  "other": 71
+ },
+ {
+  "quarter": "2009q4",
+  "filings": 130,
+  "main": 99,
+  "press_release": 55,
+  "other": 77
+ },
+ {
+  "quarter": "2010q1",
+  "filings": 141,
+  "main": 99,
+  "press_release": 63,
+  "other": 68
+ },
+ {
+  "quarter": "2010q2",
+  "filings": 145,
+  "main": 111,
+  "press_release": 47,
+  "other": 70
+ },
+ {
+  "quarter": "2010q3",
+  "filings": 131,
+  "main": 88,
+  "press_release": 64,
+  "other": 57
+ },
+ {
+  "quarter": "2010q4",
+  "filings": 177,
+  "main": 131,
+  "press_release": 70,
+  "other": 83
+ },
+ {
+  "quarter": "2011q1",
+  "filings": 161,
+  "main": 118,
+  "press_release": 59,
+  "other": 88
+ },
+ {
+  "quarter": "2011q2",
+  "filings": 161,
+  "main": 124,
+  "press_release": 65,
+  "other": 71
+ },
+ {
+  "quarter": "2011q3",
+  "filings": 152,
+  "main": 107,
+  "press_release": 68,
+  "other": 57
+ },
+ {
+  "quarter": "2011q4",
+  "filings": 178,
+  "main": 129,
+  "press_release": 71,
+  "other": 45
+ },
+ {
+  "quarter": "2012q1",
+  "filings": 152,
+  "main": 101,
+  "press_release": 72,
+  "other": 75
+ },
+ {
+  "quarter": "2012q2",
+  "filings": 158,
+  "main": 106,
+  "press_release": 67,
+  "other": 70
+ },
+ {
+  "quarter": "2012q3",
+  "filings": 119,
+  "main": 83,
+  "press_release": 56,
+  "other": 79
+ },
+ {
+  "quarter": "2012q4",
+  "filings": 166,
+  "main": 113,
+  "press_release": 80,
+  "other": 66
+ },
+ {
+  "quarter": "2013q1",
+  "filings": 165,
+  "main": 113,
+  "press_release": 73,
+  "other": 93
+ },
+ {
+  "quarter": "2013q2",
+  "filings": 134,
+  "main": 86,
+  "press_release": 64,
+  "other": 112
+ },
+ {
+  "quarter": "2013q3",
+  "filings": 122,
+  "main": 81,
+  "press_release": 53,
+  "other": 106
+ },
+ {
+  "quarter": "2013q4",
+  "filings": 144,
+  "main": 110,
+  "press_release": 54,
+  "other": 104
+ },
+ {
+  "quarter": "2014q1",
+  "filings": 137,
+  "main": 95,
+  "press_release": 62,
+  "other": 96
+ },
+ {
+  "quarter": "2014q2",
+  "filings": 127,
+  "main": 71,
+  "press_release": 74,
+  "other": 150
+ },
+ {
+  "quarter": "2014q3",
+  "filings": 141,
+  "main": 94,
+  "press_release": 61,
+  "other": 92
+ },
+ {
+  "quarter": "2014q4",
+  "filings": 185,
+  "main": 114,
+  "press_release": 108,
+  "other": 111
+ },
+ {
+  "quarter": "2015q1",
+  "filings": 146,
+  "main": 80,
+  "press_release": 93,
+  "other": 141
+ },
+ {
+  "quarter": "2015q2",
+  "filings": 139,
+  "main": 99,
+  "press_release": 66,
+  "other": 136
+ },
+ {
+  "quarter": "2015q3",
+  "filings": 140,
+  "main": 87,
+  "press_release": 78,
+  "other": 112
+ },
+ {
+  "quarter": "2015q4",
+  "filings": 192,
+  "main": 93,
+  "press_release": 127,
+  "other": 99
+ },
+ {
+  "quarter": "2016q1",
+  "filings": 182,
+  "main": 79,
+  "press_release": 125,
+  "other": 101
+ },
+ {
+  "quarter": "2016q2",
+  "filings": 154,
+  "main": 85,
+  "press_release": 91,
+  "other": 122
+ },
+ {
+  "quarter": "2016q3",
+  "filings": 116,
+  "main": 67,
+  "press_release": 64,
+  "other": 137
+ },
+ {
+  "quarter": "2016q4",
+  "filings": 138,
+  "main": 82,
+  "press_release": 71,
+  "other": 154
+ },
+ {
+  "quarter": "2017q1",
+  "filings": 118,
+  "main": 71,
+  "press_release": 65,
+  "other": 150
+ },
+ {
+  "quarter": "2017q2",
+  "filings": 125,
+  "main": 74,
+  "press_release": 77,
+  "other": 156
+ },
+ {
+  "quarter": "2017q3",
+  "filings": 111,
+  "main": 73,
+  "press_release": 50,
+  "other": 134
+ },
+ {
+  "quarter": "2017q4",
+  "filings": 141,
+  "main": 92,
+  "press_release": 81,
+  "other": 154
+ },
+ {
+  "quarter": "2018q1",
+  "filings": 117,
+  "main": 73,
+  "press_release": 51,
+  "other": 182
+ },
+ {
+  "quarter": "2018q2",
+  "filings": 148,
+  "main": 80,
+  "press_release": 88,
+  "other": 174
+ },
+ {
+  "quarter": "2018q3",
+  "filings": 99,
+  "main": 55,
+  "press_release": 52,
+  "other": 164
+ },
+ {
+  "quarter": "2018q4",
+  "filings": 170,
+  "main": 95,
+  "press_release": 106,
+  "other": 159
+ },
+ {
+  "quarter": "2019q1",
+  "filings": 147,
+  "main": 78,
+  "press_release": 84,
+  "other": 147
+ },
+ {
+  "quarter": "2019q2",
+  "filings": 154,
+  "main": 93,
+  "press_release": 87,
+  "other": 151
+ },
+ {
+  "quarter": "2019q3",
+  "filings": 134,
+  "main": 86,
+  "press_release": 76,
+  "other": 136
+ },
+ {
+  "quarter": "2019q4",
+  "filings": 138,
+  "main": 83,
+  "press_release": 79,
+  "other": 157
+ },
+ {
+  "quarter": "2020q1",
+  "filings": 157,
+  "main": 90,
+  "press_release": 96,
+  "other": 146
+ },
+ {
+  "quarter": "2020q2",
+  "filings": 96,
+  "main": 43,
+  "press_release": 63,
+  "other": 248
+ },
+ {
+  "quarter": "2020q3",
+  "filings": 118,
+  "main": 76,
+  "press_release": 54,
+  "other": 188
+ },
+ {
+  "quarter": "2020q4",
+  "filings": 147,
+  "main": 80,
+  "press_release": 86,
+  "other": 218
+ },
+ {
+  "quarter": "2021q1",
+  "filings": 154,
+  "main": 93,
+  "press_release": 94,
+  "other": 360
+ },
+ {
+  "quarter": "2021q2",
+  "filings": 165,
+  "main": 102,
+  "press_release": 87,
+  "other": 265
+ },
+ {
+  "quarter": "2021q3",
+  "filings": 142,
+  "main": 83,
+  "press_release": 88,
+  "other": 246
+ },
+ {
+  "quarter": "2021q4",
+  "filings": 187,
+  "main": 111,
+  "press_release": 110,
+  "other": 257
+ },
+ {
+  "quarter": "2022q1",
+  "filings": 202,
+  "main": 117,
+  "press_release": 137,
+  "other": 160
+ },
+ {
+  "quarter": "2022q2",
+  "filings": 200,
+  "main": 116,
+  "press_release": 125,
+  "other": 160
+ },
+ {
+  "quarter": "2022q3",
+  "filings": 166,
+  "main": 95,
+  "press_release": 103,
+  "other": 200
+ },
+ {
+  "quarter": "2022q4",
+  "filings": 168,
+  "main": 93,
+  "press_release": 107,
+  "other": 217
+ },
+ {
+  "quarter": "2023q1",
+  "filings": 179,
+  "main": 90,
+  "press_release": 122,
+  "other": 213
+ },
+ {
+  "quarter": "2023q2",
+  "filings": 149,
+  "main": 74,
+  "press_release": 108,
+  "other": 238
+ },
+ {
+  "quarter": "2023q3",
+  "filings": 116,
+  "main": 60,
+  "press_release": 83,
+  "other": 180
+ },
+ {
+  "quarter": "2023q4",
+  "filings": 162,
+  "main": 84,
+  "press_release": 106,
+  "other": 195
+ },
+ {
+  "quarter": "2024q1",
+  "filings": 144,
+  "main": 72,
+  "press_release": 91,
+  "other": 238
+ },
+ {
+  "quarter": "2024q2",
+  "filings": 156,
+  "main": 91,
+  "press_release": 112,
+  "other": 171
+ },
+ {
+  "quarter": "2024q3",
+  "filings": 133,
+  "main": 77,
+  "press_release": 87,
+  "other": 179
+ },
+ {
+  "quarter": "2024q4",
+  "filings": 156,
+  "main": 85,
+  "press_release": 105,
+  "other": 228
+ },
+ {
+  "quarter": "2025q1",
+  "filings": 151,
+  "main": 78,
+  "press_release": 108,
+  "other": 189
+ },
+ {
+  "quarter": "2025q2",
+  "filings": 182,
+  "main": 98,
+  "press_release": 121,
+  "other": 194
+ },
+ {
+  "quarter": "2025q3",
+  "filings": 192,
+  "main": 111,
+  "press_release": 136,
+  "other": 224
+ },
+ {
+  "quarter": "2025q4",
+  "filings": 197,
+  "main": 109,
+  "press_release": 135,
+  "other": 241
+ },
+ {
+  "quarter": "2026q1",
+  "filings": 204,
+  "main": 111,
+  "press_release": 130,
+  "other": 242
+ },
+ {
+  "quarter": "2026q2",
+  "filings": 176,
+  "main": 96,
+  "press_release": 112,
+  "other": 318
+ },
+ {
+  "quarter": "2026q3",
+  "filings": 145,
+  "main": 87,
+  "press_release": 97,
+  "other": 224
+ },
+ {
+  "quarter": "2026q4",
+  "filings": 237,
+  "main": 132,
+  "press_release": 169,
+  "other": 217
+ }
+]
