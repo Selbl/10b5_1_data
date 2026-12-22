@@ -23,7 +23,8 @@ import random
 import re
 import time
 from collections import Counter
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from pathlib import Path
 from urllib.parse import urlencode
@@ -37,6 +38,7 @@ PHRASE = '"10b5-1"'
 ROOT = Path("pipeline/8k")
 SCOPE_DIR = Path("validation/8k")
 DEFAULT_RPS = 2.0
+WORKERS = 8
 PAGE = 100
 MAX_HITS = 10_000  # EDGAR serves no more than this for one query
 
@@ -143,6 +145,26 @@ def read_document(client, doc: EightKDocument) -> list[QueueItem]:
     )
 
 
+def read_documents(
+    client, docs: Iterable[EightKDocument], workers: int = WORKERS
+) -> Iterator[tuple[EightKDocument, list[QueueItem] | Exception]]:
+    """Read several documents at a time, in order. One that fails gives its exception.
+
+    A download waits on EDGAR far longer than the gap between two requests, so reading one by
+    one would not reach the request rate. The client's limiter keeps all threads within it.
+    """
+
+    def one(d: EightKDocument) -> list[QueueItem] | Exception:
+        try:
+            return read_document(client, d)
+        except Exception as e:  # one bad document must not stop the quarter
+            return e
+
+    docs = list(docs)
+    with ThreadPoolExecutor(workers) as pool:
+        yield from zip(docs, pool.map(one, docs), strict=True)
+
+
 def quarters(start: date, end: date) -> Iterator[tuple[str, date, date]]:
     """(name, first day, last day) of each calendar quarter; whole quarters, up to ``end``."""
     from tenb51.fetch.index import quarters_between
@@ -214,22 +236,23 @@ def fetch_cmd(start, end, max_minutes, rps, root) -> None:
         # a quarter fetched while still open, or with errors, keeps what it has and gets the rest
         known = {d.source_url: d for d in read_gz(out / "documents.jsonl.gz", EightKDocument)}
         queue = read_gz(out / "queue.jsonl.gz", QueueItem)
-        docs, errors = [], []
+        docs, errors, todo = [], [], []
         for d in search(client, a, b):
             if document_kind(d.document_type) == "other":
                 continue
             old = known.get(d.source_url)
             if old and old.n_passages is not None:
                 docs.append(old)
-                continue
-            try:
-                found = read_document(client, d)
-            except Exception as e:  # one bad document must not stop the quarter
-                errors.append(f"{d.source_url}: {e}")
+            else:
+                todo.append(d)
+        for d, found in read_documents(client, todo):
+            if isinstance(found, Exception):
+                errors.append(f"{d.source_url}: {found}")
                 docs.append(d)
                 continue
             queue += found
             docs.append(d.model_copy(update={"n_passages": len(found)}))
+        docs.sort(key=lambda d: (d.filed_date, d.source_url))
         write_gz(out / "documents.jsonl.gz", docs)
         write_gz(out / "queue.jsonl.gz", sorted(queue, key=lambda q: (q.accession, q.passage_sha256)))
         # full-text search can lag a few days, so a quarter is complete a week after it ends
@@ -352,11 +375,9 @@ def scope_cmd(start, end, n_sample, seed, out, rps) -> None:
     for kind in ("main", "press_release"):
         pool = [d for d in docs if document_kind(d.document_type) == kind]
         items, n = [], 0
-        for d in rng.sample(pool, min(n_sample, len(pool))):
-            try:
-                found = read_document(client, d)
-            except Exception as e:
-                errors.append(f"{d.source_url}: {e}")
+        for d, found in read_documents(client, rng.sample(pool, min(n_sample, len(pool)))):
+            if isinstance(found, Exception):
+                errors.append(f"{d.source_url}: {found}")
                 continue
             n += 1
             items += found

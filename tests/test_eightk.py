@@ -103,3 +103,21 @@ def test_scope_scales_the_sample(monkeypatch, tmp_path):
     s = json.loads((tmp_path / "scope_summary.json").read_text())
     assert s["main"]["documents"] == s["main"]["passages"] == 20 and s["press_release"]["passages"] == 40
     assert s["prices_main_only"][0]["batch_usd"] <= s["prices_with_press_releases"][0]["batch_usd"]
+
+
+def test_documents_are_read_in_parallel_and_kept_in_order():
+    import threading
+
+    docs = eightk.search(
+        FakeClient([_hit(i, "8-K") for i in range(8)]), date(2014, 10, 1), date(2014, 12, 31)
+    )
+    together = threading.Barrier(4, timeout=10)  # passes only if four reads are under way at once
+
+    class Client(FakeClient):
+        def get_bytes(self, url, **kw):
+            together.wait()
+            return super().get_bytes(url)
+
+    out = list(eightk.read_documents(Client([], broken=[docs[3].source_url]), docs, workers=4))
+    assert [d for d, _ in out] == docs
+    assert [isinstance(f, Exception) for _, f in out] == [i == 3 for i in range(8)]

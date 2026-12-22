@@ -43,7 +43,7 @@ the extraction has been checked on 8-Ks.
 
 Measured on 2026-12-22 (`validation/8k/`): 14,490 filings since 2001, with 9,316 forms and 7,717
 press releases to read, about 17,300 passages. At 2 requests a second the fetch takes about two
-and a half hours. Batch API, from 90% to no cache hits:
+and a half hours; with `--rps 8`, once the main backfill has ended, under an hour. Batch API, from 90% to no cache hits:
 
 | Model | Forms only | Forms and press releases |
 |---|---:|---:|
