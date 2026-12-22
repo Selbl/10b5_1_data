@@ -1,0 +1,66 @@
+# Form 8-K routine, apart from the weekly batch and the main backfill: it runs here, not on the
+# Mac, and never touches the warehouse. "scope" counts and samples (validation/8k); "fetch" saves
+# the passages by quarter (pipeline/8k) and resumes where the last run stopped.
+# Uses the repository secret SEC_USER_AGENT.
+name: Form 8-K
+
+on:
+  workflow_dispatch:
+    inputs:
+      command:
+        type: choice
+        options: [scope, fetch]
+        default: scope
+      from:
+        description: "First filing date"
+        default: "2001-01-01"
+      to:
+        description: "Last filing date (blank: today)"
+        required: false
+      rps:
+        description: "EDGAR requests a second (10 is the SEC's limit over all your machines)"
+        default: "2"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: eightk
+  cancel-in-progress: false
+
+jobs:
+  eightk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+      - name: Run
+        timeout-minutes: 340
+        env:
+          TENB51_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          TENB51_DATA_DIR: ${{ runner.temp }}/tenb51
+          COMMAND: ${{ inputs.command }}
+          FROM: ${{ inputs.from }}
+          TO: ${{ inputs.to }}
+          RPS: ${{ inputs.rps }}
+        run: |
+          args=(--from "$FROM" --rps "$RPS")
+          if [ -n "$TO" ]; then args+=(--to "$TO"); fi
+          if [ "$COMMAND" = fetch ]; then args+=(--max-minutes 300); fi
+          10b5 eightk "$COMMAND" "${args[@]}"
+      - name: Commit what was fetched
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p pipeline/8k validation/8k
+          git add pipeline/8k validation/8k
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git commit -m "Form 8-K: ${{ inputs.command }} from EDGAR"
+          for i in 1 2 3 4; do git pull --rebase && git push && exit 0; sleep $((i * 10)); done
+          exit 1

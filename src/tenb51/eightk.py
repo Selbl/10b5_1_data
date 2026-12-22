@@ -1,0 +1,366 @@
+"""``10b5 eightk``: Form 8-K, a routine of its own that shares nothing with the other forms' data.
+
+    10b5 eightk scope                  # count the 8-Ks that mention 10b5-1, sample them, price the LLM step
+    10b5 eightk fetch --from 2001-01-01    # EDGAR only, free; resumes by quarter
+    10b5 eightk price                  # price the LLM step on what was fetched; calls no model
+    10b5 eightk run --provider anthropic --max-usd 10 --yes
+
+Before Item 408 (2023) some companies announced an insider's plan only in an 8-K: in the main
+document (Item 7.01 or 8.01) or in a press release attached to it (Exhibit 99). EDGAR full-text
+search finds the documents that mention "10b5-1", and the text around each mention is queued
+for the LLM.
+
+It never opens the DuckDB warehouse. Fetched passages are files, one folder per quarter
+(``pipeline/8k/<YYYYqN>/``), and the answer cache, spending ledger and results are under
+``data/8k/``. The SEC's limit of 10 requests a second is per user, over all their machines, so
+the default here is 2: together with the main backfill's 8 it stays within the limit.
+"""
+
+from __future__ import annotations
+
+import json
+import random
+import re
+import time
+from collections import Counter
+from collections.abc import Iterator
+from datetime import date, timedelta
+from pathlib import Path
+from urllib.parse import urlencode
+
+import click
+from pydantic import BaseModel, ConfigDict
+
+from tenb51.schema import QueueItem
+
+PHRASE = '"10b5-1"'
+ROOT = Path("pipeline/8k")
+SCOPE_DIR = Path("validation/8k")
+DEFAULT_RPS = 2.0
+PAGE = 100
+MAX_HITS = 10_000  # EDGAR serves no more than this for one query
+
+_TICKER = re.compile(r"\(([A-Z][A-Z0-9.\-]{0,9})(?:,[^)]*)?\)\s*\(CIK")
+
+
+class EightKDocument(BaseModel):
+    """One document of an 8-K (the form itself or a press release) that mentions 10b5-1."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    accession: str
+    cik: int
+    company_name: str
+    ticker: str | None = None
+    form: str
+    filed_date: date
+    items: list[str] = []
+    document_type: str  # as in EDGAR: 8-K, 8-K/A, EX-99.1 ...
+    source_url: str
+    n_passages: int | None = None  # None: not read yet
+
+
+# ---------------------------------------------------------------- full-text search
+
+
+def document_kind(file_type: str) -> str:
+    """'main' and 'press_release' are read; other exhibits (contracts, policies) are not."""
+    t = file_type.upper()
+    if t.startswith("8-K"):
+        return "main"
+    return "press_release" if t.startswith("EX-99") else "other"
+
+
+def _page(client, start: date, end: date, offset: int = 0) -> dict:
+    q = urlencode(
+        {"q": PHRASE, "forms": "8-K", "dateRange": "custom", "startdt": start, "enddt": end, "from": offset}
+    )
+    # not cached: the answer for a quarter still open changes every day
+    return client.get_json(f"https://efts.sec.gov/LATEST/search-index?{q}", use_cache=False)["hits"]
+
+
+def _hits(client, start: date, end: date) -> list[dict]:
+    first = _page(client, start, end)
+    total = first["total"]
+    n = int(total["value"])
+    if total.get("relation") not in (None, "eq") or n > MAX_HITS:
+        if start >= end:
+            raise RuntimeError(f"{start}: more hits in one day than EDGAR serves")
+        mid = start + (end - start) // 2
+        return _hits(client, start, mid) + _hits(client, mid + timedelta(days=1), end)
+    out = list(first["hits"])
+    for offset in range(PAGE, n, PAGE):
+        out += _page(client, start, end, offset)["hits"]
+    return out
+
+
+def search(client, start: date, end: date) -> list[EightKDocument]:
+    """Every document of an 8-K filed in [start, end] that mentions the phrase, exhibits included."""
+    from tenb51.fetch.edgar import document_url
+
+    out: dict[str, EightKDocument] = {}
+    for h in _hits(client, start, end):
+        s = h["_source"]
+        accession, filename = h["_id"].split(":", 1)
+        cik = int(s["ciks"][0])
+        display = (s.get("display_names") or [""])[0]
+        ticker = _TICKER.search(display)
+        out[h["_id"]] = EightKDocument(
+            accession=accession,
+            cik=cik,
+            company_name=re.split(r"\s+\((?:[A-Z0-9.\-, ]+\)\s+\()?CIK", display)[0].strip(),
+            ticker=ticker.group(1) if ticker else None,
+            form=s.get("form") or "8-K",
+            filed_date=date.fromisoformat(s["file_date"]),
+            items=s.get("items") or [],
+            document_type=s.get("file_type") or "",
+            source_url=document_url(cik, accession, filename),
+        )
+    return sorted(out.values(), key=lambda d: (d.filed_date, d.source_url))
+
+
+# ---------------------------------------------------------------------- passages
+
+
+def read_document(client, doc: EightKDocument) -> list[QueueItem]:
+    """The text around each mention of 10b5-1 in one document, as LLM queue rows."""
+    from tenb51.fetch.passages import html_to_text, keyword_windows, to_queue_items
+
+    raw = client.get_bytes(doc.source_url)
+    text = raw.decode("utf-8", "replace") if doc.source_url.endswith(".txt") else html_to_text(raw)
+    return to_queue_items(
+        keyword_windows(text),
+        accession=doc.accession,
+        cik=doc.cik,
+        form=doc.form,
+        filed_date=doc.filed_date,
+        has_xbrl_tags=False,
+        source_url=doc.source_url,
+    )
+
+
+def quarters(start: date, end: date) -> Iterator[tuple[str, date, date]]:
+    """(name, first day, last day) of each calendar quarter; whole quarters, up to ``end``."""
+    from tenb51.fetch.index import quarters_between
+
+    for y, q in quarters_between(start, end):
+        a = date(y, 3 * q - 2, 1)
+        b = date(y + (q == 4), 1 if q == 4 else 3 * q + 1, 1) - timedelta(days=1)
+        yield f"{y}q{q}", a, min(b, end)
+
+
+def _client(rps: float):
+    from tenb51.config import load_settings
+    from tenb51.fetch.edgar import EdgarClient
+
+    s = load_settings()
+    return EdgarClient(s.user_agent, s.data_dir / "8k" / "raw", max_rps=rps)
+
+
+def load_queue(root: Path = ROOT, *, main_only: bool = False) -> list[QueueItem]:
+    from tenb51.batch import read_gz
+
+    items: list[QueueItem] = []
+    for folder in sorted(root.glob("*q*")):
+        rows = read_gz(folder / "queue.jsonl.gz", QueueItem)
+        if main_only:
+            docs = read_gz(folder / "documents.jsonl.gz", EightKDocument)
+            main = {d.source_url for d in docs if document_kind(d.document_type) == "main"}
+            rows = [r for r in rows if r.source_url in main]
+        items += rows
+    return items
+
+
+@click.group()
+def eightk() -> None:
+    """Form 8-K: insiders' plans announced in current reports. Separate from the other forms."""
+
+
+_rps = click.option(
+    "--rps", type=click.FloatRange(0.1, 10), default=DEFAULT_RPS, show_default=True,
+    help="EDGAR requests a second. The SEC allows 10 per user over all machines.",
+)  # fmt: skip
+_main_only = click.option("--main-only", is_flag=True, help="Leave out press releases (Exhibit 99).")
+_root = click.option("--root", type=click.Path(path_type=Path), default=ROOT, show_default=True)
+
+
+# ------------------------------------------------------------------------- fetch
+
+
+@eightk.command("fetch")
+@click.option("--from", "start", default="2001-01-01", show_default=True)
+@click.option("--to", "end", default=None, help="Default: today.")
+@click.option("--max-minutes", type=float, default=None, help="Start no new quarter after this long.")
+@_rps
+@_root
+def fetch_cmd(start, end, max_minutes, rps, root) -> None:
+    """Fetch the passages, quarter by quarter. Needs TENB51_USER_AGENT. Re-run to resume."""
+    from tenb51.batch import read_gz, read_manifest, write_gz, write_manifest
+
+    today = date.today()
+    start, end = date.fromisoformat(start), min(date.fromisoformat(end) if end else today, today)
+    client, t0 = _client(rps), time.monotonic()
+    for name, a, b in quarters(start, end):
+        out = root / name
+        if (out / "manifest.json").exists() and read_manifest(out)["complete"]:
+            continue
+        if max_minutes and time.monotonic() - t0 > max_minutes * 60:
+            click.echo(f"stopped before {name} after {max_minutes:g} minutes; re-run to go on")
+            break
+        # a quarter fetched while still open, or with errors, keeps what it has and gets the rest
+        known = {d.source_url: d for d in read_gz(out / "documents.jsonl.gz", EightKDocument)}
+        queue = read_gz(out / "queue.jsonl.gz", QueueItem)
+        docs, errors = [], []
+        for d in search(client, a, b):
+            if document_kind(d.document_type) == "other":
+                continue
+            old = known.get(d.source_url)
+            if old and old.n_passages is not None:
+                docs.append(old)
+                continue
+            try:
+                found = read_document(client, d)
+            except Exception as e:  # one bad document must not stop the quarter
+                errors.append(f"{d.source_url}: {e}")
+                docs.append(d)
+                continue
+            queue += found
+            docs.append(d.model_copy(update={"n_passages": len(found)}))
+        write_gz(out / "documents.jsonl.gz", docs)
+        write_gz(out / "queue.jsonl.gz", sorted(queue, key=lambda q: (q.accession, q.passage_sha256)))
+        # full-text search can lag a few days, so a quarter is complete a week after it ends
+        last_day = date(b.year, 3 * int(name[-1]) + 1, 1) if name[-1] != "4" else date(b.year + 1, 1, 1)
+        complete = not errors and today >= last_day + timedelta(days=7)
+        write_manifest(
+            out,
+            {"quarter": name, "through": b, "documents": len(docs), "passages": len(queue),
+             "errors": errors, "complete": complete},
+        )  # fmt: skip
+        click.echo(f"{name}: {len(docs)} documents, {len(queue)} passages, {len(errors)} errors")
+
+
+# --------------------------------------------------------------------- price, run
+
+
+def _show_price(items: list[QueueItem], models: tuple[str, ...] = ()) -> None:
+    from tenb51.backfill import measure, price_table
+    from tenb51.extract.pricing import PRICES, PRICES_AS_OF
+
+    m = measure(items)
+    n = sum(s["passages"] for s in m["sections"].values())
+    click.echo(f"{len(items):,} passages, {n:,} distinct prompts; Batch API, 90% to 0% cache hits:")
+    for r in price_table(m, models or tuple(PRICES)):
+        click.echo(f"  {r['model']:20s} ${r['batch_usd']:,.2f} to ${r['batch_no_cache_usd']:,.2f}")
+    click.echo(f"Prices as of {PRICES_AS_OF}. Token sizes are estimates.")
+
+
+@eightk.command("price")
+@click.option("--model", "models", multiple=True, help="Only these models (default: all priced).")
+@_main_only
+@_root
+def price_cmd(models, main_only, root) -> None:
+    """Price the LLM step on the fetched passages. Calls no model."""
+    _show_price(load_queue(root, main_only=main_only), models)
+
+
+@eightk.command("run")
+@click.option("--provider", default="anthropic", show_default=True)
+@click.option("--model", default=None, help="Default: Haiku on Claude, or the provider's default.")
+@click.option("--max-usd", type=float, default=10.0, show_default=True, help="Hard cap on this run's bill.")
+@click.option("--yes", is_flag=True, help="Required: confirms you accept the cost.")
+@_main_only
+@_root
+@click.pass_context
+def run_cmd(ctx, provider, model, max_usd, yes, main_only, root) -> None:
+    """Run the LLM on every passage it has not answered yet. Results go to data/8k/extract/."""
+    from tenb51.config import load_settings
+    from tenb51.extract.cli import extract
+    from tenb51.extract.io import write_jsonl
+
+    items = load_queue(root, main_only=main_only)
+    if provider == "anthropic":
+        model = model or "claude-haiku-5-5"
+        _show_price(items, (model,))
+    if not yes:
+        raise click.ClickException("not started: add --yes to run (this spends money on paid providers)")
+    if not items:
+        raise click.ClickException(f"no passages in {root}: run `10b5 eightk fetch` first")
+    home = load_settings().data_dir / "8k"
+    write_jsonl(home / "queue.jsonl", items)
+    ctx.invoke(
+        extract, provider=provider, model=model, queue_path=str(home / "queue.jsonl"),
+        out_dir=str(home / "extract"), cache_path=str(home / "llm_cache.sqlite"),
+        ledger_path=str(home / "llm_spend.sqlite"), batch=provider == "anthropic", max_usd=max_usd,
+    )  # fmt: skip
+
+
+# ------------------------------------------------------------------------- scope
+
+
+def scope_summary(counts: list[dict], sample: dict[str, tuple[int, list[QueueItem]]]) -> dict:
+    """Scale the sampled documents up to all documents: passages, tokens and price per model."""
+    from tenb51.backfill import CHARS_PER_TOKEN, CLAUDE_TOKENIZER, OUTPUT_TOKENS, measure, price_table
+    from tenb51.extract.llm_schema import build_user_prompt
+
+    out: dict = {}
+    sections = {}
+    for kind, (n_docs, items) in sample.items():
+        total = sum(c[kind] for c in counts)
+        chars = sum(len(build_user_prompt(it)) for it in items) / max(len(items), 1)
+        sections[kind] = {
+            "passages": round(total * len(items) / max(n_docs, 1)),
+            "user_tokens": round(chars * CLAUDE_TOKENIZER / CHARS_PER_TOKEN),
+            "output_tokens": OUTPUT_TOKENS["keyword_window"],
+        }
+        out[kind] = {"documents": total, "sampled": n_docs, "sampled_passages": len(items), **sections[kind]}
+    system = measure([])["system_tokens"]
+    for label, kinds in {"main_only": ["main"], "with_press_releases": list(sections)}.items():
+        w = {"system_tokens": system, "sections": {k: sections[k] for k in kinds}}
+        out[f"prices_{label}"] = price_table(w)
+    return out
+
+
+@eightk.command("scope")
+@click.option("--from", "start", default="2001-01-01", show_default=True)
+@click.option("--to", "end", default=None, help="Default: today.")
+@click.option("--sample", "n_sample", type=int, default=150, show_default=True, help="Documents per kind.")
+@click.option("--seed", type=int, default=8, show_default=True)
+@click.option("--out", type=click.Path(path_type=Path), default=SCOPE_DIR, show_default=True)
+@_rps
+def scope_cmd(start, end, n_sample, seed, out, rps) -> None:
+    """Count the 8-K documents that mention 10b5-1, read a random sample, price a full run."""
+    from tenb51.extract.io import write_jsonl
+
+    client = _client(rps)
+    docs: list[EightKDocument] = []
+    counts = []
+    for name, a, b in quarters(date.fromisoformat(start), date.fromisoformat(end) if end else date.today()):
+        found = search(client, a, b)
+        docs += found
+        kinds = Counter(document_kind(d.document_type) for d in found)
+        filings = len({d.accession for d in found if document_kind(d.document_type) != "other"})
+        counts.append(
+            {"quarter": name, "filings": filings, **{k: kinds[k] for k in ("main", "press_release", "other")}}
+        )
+        click.echo(json.dumps(counts[-1]))
+    rng = random.Random(seed)
+    sample, rows, errors = {}, [], []
+    for kind in ("main", "press_release"):
+        pool = [d for d in docs if document_kind(d.document_type) == kind]
+        items, n = [], 0
+        for d in rng.sample(pool, min(n_sample, len(pool))):
+            try:
+                found = read_document(client, d)
+            except Exception as e:
+                errors.append(f"{d.source_url}: {e}")
+                continue
+            n += 1
+            items += found
+            rows.append(d.model_copy(update={"n_passages": len(found)}))
+        sample[kind] = (n, items)
+    write_jsonl(out / "sample_documents.jsonl", rows)
+    write_jsonl(out / "sample_queue.jsonl", [it for _, items in sample.values() for it in items])
+    (out / "scope_counts.json").write_text(json.dumps(counts, indent=1) + "\n")
+    summary = {"through": end or date.today().isoformat(), "errors": errors, **scope_summary(counts, sample)}
+    (out / "scope_summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+    click.echo(json.dumps(summary, indent=1))
