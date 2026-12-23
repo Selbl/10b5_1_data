@@ -439,7 +439,9 @@ def render_release_notes(
             f"{rstats.eightk_plan_events:,} plan reading(s) came from Form 8-Ks; "
             f"{rstats.eightk_set_aside:,} more were left out as only intended or the company's own buyback. "
             f"{rstats.group_names_flagged:,} event(s) name a group or an unnamed role rather than one insider "
-            '(such as "certain of our executive officers"); they are kept and flagged for review.',
+            '(such as "certain of our executive officers"); they are kept and flagged for review. '
+            f"{rstats.announced_dates:,} event(s) have an `announced_date` and "
+            f"{rstats.events_with_notes:,} have `notes`.",
             "",
         ]
     if scoreboard:

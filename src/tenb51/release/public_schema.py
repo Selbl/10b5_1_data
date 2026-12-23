@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-RELEASE_SCHEMA_VERSION = "1.2.0"
+RELEASE_SCHEMA_VERSION = "1.3.0"
 
 EDGAR_ARCHIVE = "https://www.sec.gov/Archives/edgar/data"
 
@@ -217,6 +217,13 @@ PLANS = Table(
             "date",
             "Adoption date of the plan: equal to action_date for adoptions, taken from the matched adoption for terminations.",
         ),
+        Column(
+            "announced_date",
+            "date",
+            "Date on which the company announced the plan, when the filing states it ('On May 13, 2002, the Company "
+            "announced...'). Not the adoption date, which is usually earlier or not given. Empty when the filing "
+            "gives no such date; first_disclosed_date is then the first date the plan is known to be public.",
+        ),
         Column("plan_end_date", "date", "Scheduled expiry of the plan, if disclosed."),
         Column("duration_text", "string", "Duration as written (for example 'until all shares are sold')."),
         Column(
@@ -240,6 +247,13 @@ PLANS = Table(
         Column("filing_form", "string", "Form type of the disclosing filing."),
         Column("filing_date", "date", "Filing date of the disclosing filing.", required=True),
         Column("period_of_report", "date", "Fiscal period end of the disclosing filing."),
+        Column(
+            "notes",
+            "string",
+            "What the text says about the plan that no other column holds, in fixed wording: when it was "
+            "announced, when the company was told of it, the month or quarter of adoption when no day is given, "
+            "and when trading under it starts. Read by rules, not by a model. Empty when none was found.",
+        ),
         Column("n_filings_disclosing", "integer", "Number of filings that disclosed this event."),
         Column("first_disclosed_date", "date", "Filing date of the first filing that disclosed this event."),
         Column("last_disclosed_date", "date", "Filing date of the last filing that disclosed this event."),

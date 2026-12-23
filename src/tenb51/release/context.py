@@ -1,0 +1,247 @@
+"""Read what a passage says about a plan that no other column holds, with fixed rules and no model.
+
+Before Item 408 many filings name an insider's plan without its adoption date, but give another
+date: when the company announced it, the month it was adopted, or when trading starts. These
+go to ``announced_date`` and ``notes``. Each rule looks at one sentence at a time, and only at a
+sentence about this insider's plan; two different answers for one plan count as none.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import re
+from collections.abc import Iterable, Iterator
+from dataclasses import dataclass, fields
+from functools import lru_cache
+
+from tenb51.schema import normalize_name
+
+_MONTHS = "january february march april may june july august september october november december".split()
+_MONTH = r"(?:jan(?:uary|\.)?|feb(?:ruary|\.)?|mar(?:ch|\.)?|apr(?:il|\.)?|may|june?|july?|aug(?:ust|\.)?|" \
+    r"sept?(?:ember|\.)?|oct(?:ober|\.)?|nov(?:ember|\.)?|dec(?:ember|\.)?)"  # fmt: skip
+_DAY = rf"(?P<m>{_MONTH})\s+(?P<d>\d{{1,2}})(?:st|nd|rd|th)?,?\s+(?P<y>(?:19|20)\d\d)\b|" \
+    r"(?P<nm>\d{1,2})/(?P<nd>\d{1,2})/(?P<ny>(?:19|20)\d\d|\d\d)\b"  # fmt: skip
+_DATE = re.compile(_DAY, re.I)
+_PERIOD = re.compile(
+    rf"\b(?:in|during)\s+(?:(?P<part>early|mid|late)[\s-]+)?(?:the\s+month\s+of\s+)?(?P<m>{_MONTH})(?:\s+of)?,?\s+"
+    r"(?P<y>20\d\d)\b|\b(?:in|during)\s+the\s+(?:company.s\s+|our\s+)?(?P<fiscal>fiscal\s+)?"
+    r"(?P<q>first|second|third|fourth)\s+(?:fiscal\s+)?quarter\s+of\s+(?P<fy>fiscal\s+(?:year\s+)?)?(?P<qy>20\d\d)\b",
+    re.I,
+)
+_TWO_PERIODS = re.compile(rf"\s*,?\s*(?:and|or|through|to)\s+(?:in\s+)?(?:early\s+|late\s+)?{_MONTH}\s", re.I)
+_PLAN = re.compile(
+    r"10b-?5-?\s?1|\b(?:trading|selling|sales?|stock|diversification|purchase|disposition)\s+"
+    r"(?:plans?|programs?|arrangements?)\b|\bplans?\b",
+    re.I,
+)
+_INSIDERS = re.compile(r"\b(?:officers?|directors?|executives?|insiders?|chairman|president)\b", re.I)
+_BUYBACK = re.compile(r"\b(?:re-?purchas|buy-?\s?back)", re.I)
+_ANNOUNCE = re.compile(
+    r"\b(?:announc(?:ed|es|ing|e)|disclosed|publicly\s+reported|(?:issued|released)\s+a\s+(?:press|news)\s+release|"
+    r"press\s+release|(?:filed|furnished)\s+(?:a|its)\s+(?:current\s+)?report|"
+    r"(?:filed|furnished)\s+(?:a|its)\s+(?:current\s+report\s+on\s+)?form\s+8-k|(?:the\s+company|we)\s+reported)\b",
+    re.I,
+)
+_NOTIFIED = re.compile(r"\b(?:notified|informed|advised)\b", re.I)
+_ADOPT = r"adopt(?:ed|s|ion)?|enter(?:ed|s|ing)?\s+into|establish(?:ed|es)?|implement(?:ed)?|set\s+up|initiated|put\s+in\s+place"
+_ACTED = {
+    "adopt": re.compile(rf"\b(?:{_ADOPT})\b(?!\s+by\s+the\s+(?:SEC|Securities|Commission|U\.?S)\b)", re.I),
+    "modify": re.compile(r"\b(?:amend(?:ed|ment)?|modif(?:ied|ication)|extended|revised)\b", re.I),
+    "terminate": re.compile(r"\b(?:terminat(?:ed|ion)|cancell?ed|cancellation|discontinued)\b", re.I),
+}
+_ANY_ACT = re.compile("|".join(p.pattern for p in _ACTED.values()), re.I)
+_START = re.compile(
+    r"\b(?:commenc(?:e|es|ed|ing)|begin(?:s|ning)?|start(?:s|ed|ing)?|into\s+effect)\s+"
+    r"(?:(?:no|not)\s+(?:earlier|sooner)\s+than\s+|on\s+or\s+(?:about|after)\s+|on\s+|after\s+|as\s+of\s+)?"
+    rf"(?:{_DAY})",
+    re.I,
+)
+# Another date sits between a verb and the plan's own: "established a plan for options expiring in March".
+_OTHER_DATE = re.compile(
+    r"\b(?:expir|end(?:s|ing)?\b|begin|commenc|start|grant|until|through|vest|terminat|sales?\s+(?:will|may)|acquir|complet)",
+    re.I,
+)
+# A sentence about an earlier plan of the same person, not the one this event reports.
+_EARLIER_PLAN = re.compile(
+    r"\b(?:previous|prior|similar|existing|earlier|expired|expiring|replac(?:e|es|ed|ing))\s+(?:\S+\s+){0,4}(?:plans?|programs?)\b",
+    re.I,
+)
+_ENDED = re.compile(
+    r"\b(?:has|have|had|was|were)\s+(?:been\s+)?(?:\w+\s+)?(?:terminated|expired|completed|cancell?ed|concluded)\b",
+    re.I,
+)
+_TRADE_FORM = re.compile(r"\bforms?\s+(?:4|144)\b", re.I)
+_HEADER = re.compile(r"^.*(?:earliest\s+event\s+reported|\bitem\s+\d\.\d\d\.?)", re.I)
+_ABBREVIATION = re.compile(
+    r"(?:\b(?:mr|mrs|ms|dr|jr|sr|esq|inc|corp|co|ltd|no|vs|st|u\.s|ph\.d|m\.d|jan|feb|mar|apr|aug|sept?|oct|nov|dec)|\b[a-z])\.$",
+    re.I,
+)
+
+
+@dataclass(frozen=True)
+class Context:
+    announced_date: dt.date | None = None
+    notified_date: dt.date | None = None
+    action_period: str | None = None  # as "2006-02", "the first quarter of 2008"
+    start_date: dt.date | None = None
+
+
+@lru_cache(maxsize=64)  # a passage is read once for each insider it names
+def sentences(text: str) -> tuple[str, ...]:
+    text = re.sub(r"\s+", " ", text)
+    start = 0
+    out = []
+    for m in re.finditer(r"[.;]\s+(?=[A-Z\"“(])", text):
+        if not _ABBREVIATION.search(text[start : m.start() + 1]):
+            out.append(text[start : m.end()].strip())
+            start = m.end()
+    return (*out, text[start:].strip())
+
+
+def _as_date(m: re.Match) -> dt.date | None:
+    g = m.groupdict()
+    try:
+        if g["m"]:
+            return dt.date(int(g["y"]), _month(g["m"]), int(g["d"]))
+        y = int(g["ny"])
+        return dt.date(y if y > 99 else 2000 + y, int(g["nm"]), int(g["nd"]))
+    except ValueError:
+        return None
+
+
+def _month(name: str) -> int:
+    return next(i for i, m in enumerate(_MONTHS, 1) if m.startswith(name.lower()[:3]))
+
+
+def _surname(name: str) -> str | None:
+    words = [w for w in normalize_name(name.split(",")[0]).split() if len(w) > 1]
+    return words[-1] if words else None
+
+
+def _only(values: Iterable) -> object | None:
+    found = {v for v in values if v}
+    return found.pop() if len(found) == 1 else None
+
+
+def _dates_near(verb: re.Pattern, s: str) -> Iterator[dt.date]:
+    """Dates that belong to ``verb``: "On May 13, 2002, the Company announced", "announced on May 13, 2002"."""
+    dates = list(_DATE.finditer(s))
+    for v in verb.finditer(s):
+        for d in dates:
+            before = d.end() <= v.start()
+            between = s[d.end() : v.start()] if before else s[v.end() : d.start()]
+            if len(between) > (150 if before else 60) or _ANY_ACT.search(between) or _DATE.search(between):
+                continue
+            if not before and re.search(r"\bthat\s+on\s*$", between, re.I):
+                continue  # "announced that on May 13 she adopted a plan" dates the plan
+            lead = s[max(0, d.start() - 12) : d.start()].lower()
+            today = before and re.search(r"\btoday\s*$", between, re.I)  # a press release's own date
+            if today or re.search(r"\b(?:on|dated|dated as of|of)\s*$", lead) or (before and d.start() < 3):
+                yield _as_date(d)
+                break
+
+
+def _periods(act: re.Pattern, s: str) -> Iterator[str]:
+    for p in _PERIOD.finditer(s):
+        if _TWO_PERIODS.match(s, p.end()):  # "in December 2003 and January 2004, A and B adopted"
+            continue
+        for a in act.finditer(s):
+            before = p.end() <= a.start()
+            between = s[p.end() : a.start()] if before else s[a.end() : p.start()]
+            if (
+                len(between) <= (700 if before else 160)
+                and not _OTHER_DATE.search(between)
+                and not re.search(r"[;|]", between)
+            ):
+                yield _period(p)
+                break
+
+
+def _period(p: re.Match) -> str:
+    if p["m"]:
+        return f"{p['part'].lower() + ' ' if p['part'] else ''}{p['y']}-{_month(p['m']):02d}"
+    fiscal = "fiscal " if p["fiscal"] or p["fy"] else ""
+    return f"the {p['q'].lower()} quarter of {fiscal}{p['qy']}"
+
+
+def read_context(
+    passage: str, name: str, action: str, *, filed: dt.date | None, action_date: dt.date | None = None,
+    others: Iterable[str] = (),
+) -> Context:  # fmt: skip
+    """What ``passage`` says about the plan of ``name``. ``others``: the other insiders it reports a plan of."""
+    surname = _surname(name)
+    rest = {o for o in map(_surname, others) if o and o != surname}
+    alone = not rest
+    act = _ACTED[action]
+    announced, notified, periods, starts = [], [], [], []
+    for s in sentences(passage):
+        s = _HEADER.sub("", s)
+        if not _PLAN.search(s):
+            continue
+        words = set(normalize_name(s).split())
+        named = surname in words
+        if not named and (_BUYBACK.search(s) or rest & words or not (alone or _INSIDERS.search(s))):
+            continue
+        if _EARLIER_PLAN.search(s) or (action != "terminate" and _ENDED.search(s)):
+            continue
+        if action == "adopt" or act.search(s):
+            if not _TRADE_FORM.search(s):  # "filed a Form 4 which disclosed sales under the plan"
+                announced += [(named, d) for d in _dates_near(_ANNOUNCE, s)]
+            if act.search(s):  # not "was informed that she sold shares under the plan"
+                notified += [(named, d) for d in _dates_near(_NOTIFIED, s)]
+            if not action_date:
+                periods += [(named, p) for p in _periods(act, s)]
+        if action != "terminate" and (named or alone):
+            # not "during the period beginning February 1 and ending February 3, each adopted a plan"
+            starts += [(named, _as_date(m)) for m in _START.finditer(s) if not act.search(s, m.end())]
+
+    def pick(found: list[tuple[bool, object]]):
+        own = [v for named, v in found if named]
+        return _only(own or [v for _, v in found])
+
+    def past(d: dt.date | None) -> dt.date | None:
+        ok = d and d.year >= 2000 and (not filed or d <= filed) and (not action_date or d >= action_date)
+        return d if ok else None
+
+    period = pick(periods)
+    month = period and re.search(r"(\d{4})-(\d\d)$", period)
+    if month and filed and (int(month[1]), int(month[2])) > (filed.year, filed.month):
+        period = None
+    told, start = past(pick(notified)), pick(starts)
+    return Context(
+        past(pick(announced)),
+        told if told != action_date else None,
+        period,
+        start if start and (not action_date or start > action_date) else None,
+    )
+
+
+CONTEXT_FIELDS = tuple(f.name for f in fields(Context))
+
+
+def share_context(kept: dict, repeats: list[dict]) -> None:
+    """Give the kept row of a repeated plan what only its other disclosures say."""
+    for f in CONTEXT_FIELDS:
+        if kept.get(f):
+            continue
+        value = next((e[f] for e in repeats if e.get(f)), None)
+        if f != "action_period" and value and kept["action_date"] and value < kept["action_date"]:
+            value = None
+        kept[f] = value
+
+
+_ACTION_WORD = {"adopt": "Adopted", "modify": "Modified", "terminate": "Terminated"}
+
+
+def notes(e: dict) -> str | None:
+    """The ``notes`` text of a plan event, from the context fields set on it."""
+    parts = []
+    if e.get("announced_date"):
+        parts.append(f"Announced by the company on {e['announced_date']}.")
+    if e.get("notified_date"):
+        parts.append(f"The company was told of it on {e['notified_date']}.")
+    if e.get("action_period") and not e.get("action_date"):
+        parts.append(f"{_ACTION_WORD[e['action']]} in {e['action_period']}, exact day not given.")
+    if e.get("start_date"):
+        parts.append(f"Trading under the plan starts on or after {e['start_date']}.")
+    return " ".join(parts) or None

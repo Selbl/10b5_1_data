@@ -39,6 +39,7 @@ import duckdb
 
 from tenb51.schema import make_insider_id, make_plan_id, normalize_name
 
+from .context import notes, read_context
 from .eightk_source import has_eightk
 from .matching import best_unique, collapse_repeats, is_entity, is_group, name_score, surname_only
 from .public_schema import DUCKDB_TYPES, TABLES
@@ -79,6 +80,8 @@ class ReconcileStats:
     eightk_plan_events: int = 0
     group_names_flagged: int = 0
     eightk_set_aside: int = 0
+    announced_dates: int = 0
+    events_with_notes: int = 0
     notes: list[str] = field(default_factory=list)
 
 
@@ -432,11 +435,47 @@ def build_plans(con, tables: set[str], stats: ReconcileStats) -> tuple[list[dict
                 stats.notes.append(f"{acc}: plan records with no matching filing row")
             events.append(e)
 
+    _read_contexts(con, tables, events)
     _assign_insiders(events, owners, stats)
     events, stats.duplicate_events_dropped = collapse_repeats(events)
+    for e in events:
+        e["notes"] = notes(e)
+    stats.announced_dates = sum(e["announced_date"] is not None for e in events)
+    stats.events_with_notes = sum(e["notes"] is not None for e in events)
     stats.possible_repeats = sum(e["possible_repeat_of"] is not None for e in events)
     _assign_plan_ids(events, stats)
     return events, filings
+
+
+def _read_contexts(con, tables: set[str], events: list[dict]) -> None:
+    """Set the context fields (announcement date and the like) from the passage each event was read from."""
+    by_passage: dict[tuple, list[dict]] = defaultdict(list)
+    for e in events:
+        if e.get("passage_sha256"):
+            by_passage[(e["filing_accession"], e["passage_sha256"])].append(e)
+    queues = (["wh.llm_queue"] if "llm_queue" in tables else []) + (
+        ["eightk_queue"] if has_eightk(con) else []
+    )
+    if not by_passage or not queues:
+        return
+    con.execute("CREATE TEMP TABLE context_keys (accession VARCHAR, passage_sha256 VARCHAR)")
+    con.execute(
+        "INSERT INTO context_keys SELECT unnest(?::VARCHAR[]), unnest(?::VARCHAR[])",
+        [[k[0] for k in by_passage], [k[1] for k in by_passage]],
+    )
+    for queue in queues:
+        cur = con.execute(f"""
+            SELECT DISTINCT accession, passage_sha256, passage_text
+            FROM {queue} SEMI JOIN context_keys USING (accession, passage_sha256)""")
+        for acc, sha, text in cur.fetchall():
+            here = by_passage[(acc, sha)]
+            for e in here:
+                context = read_context(
+                    text, e["insider_name"], e["action"], filed=e["filing_date"], action_date=e["action_date"],
+                    others=[o["insider_name"] for o in here],
+                )  # fmt: skip
+                e.update(vars(context))
+    con.execute("DROP TABLE context_keys")
 
 
 def _assign_plan_ids(events: list[dict], stats: ReconcileStats) -> None:

@@ -14,6 +14,8 @@ from functools import lru_cache
 
 from tenb51.schema import normalize_name
 
+from .context import share_context
+
 # Scores returned by ``name_score``.
 SAME, VARIANT, TYPO = 1.0, 0.9, 0.8
 TYPO_RATIO = 0.88  # Catherine/Katherine 0.89 passes; Daniel/Danielle 0.86 does not
@@ -361,6 +363,7 @@ def collapse_repeats(events: list[dict]) -> tuple[list[dict], int]:
             k["n_filings_disclosing"] = len(accs)
             k["repeat_accessions"] = ";".join(sorted(accs - {k["filing_accession"]})) or None
             k["possible_repeat_of"] = None
+            share_context(k, c)
             keeper[id(c)] = k
             kept.append(k)
     for later, first in maybe:

@@ -124,6 +124,14 @@ Other reconciliation rules:
   the form and in its press release: its passages are one plan when nothing conflicts and one of
   them has no exact date. For a conservative count of
   plans, keep only rows where `possible_repeat_of` is empty.
+- **Announcement dates and notes.** Filings before Item 408 often leave out the day a plan was
+  adopted but give another date. Fixed rules (`release/context.py`, no model) read the passage
+  sentence by sentence and fill `announced_date` and `notes`: when the company announced the plan
+  or was told of it, the month or quarter of adoption, and when trading starts. A sentence counts
+  only if it is about this insider's plan, and two different dates for one plan count as none.
+  These dates never go into `action_date` or `adoption_date`. Of 75
+  8-K plans with a note, drawn at random and read by Claude, not by a person, 73 notes were right; the two
+  mistakes (another date taken for the month of adoption) are now ruled out.
 - **Insider identity.** Names are compared only within one issuer, first with its Form 4
   reporting owners, then with the other names in its filings. Word order, titles, middle
   names, initials, common nicknames (Bob and Robert) and one misspelled word are allowed

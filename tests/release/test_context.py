@@ -1,0 +1,125 @@
+"""Announcement dates and notes read from the passage text."""
+
+from __future__ import annotations
+
+import json
+from datetime import date
+
+import pytest
+
+from tenb51 import schema as S
+from tenb51.release.context import notes, read_context
+
+from . import sample_warehouse as W
+from .test_forms_and_outcomes import REPO, build, rows
+
+FILED = date(2008, 6, 30)
+
+
+def note(text, name="Jane Q. Doe", action="adopt", *, action_date=None, others=(), filed=FILED):
+    c = read_context(text, name, action, filed=filed, action_date=action_date, others=others)
+    return notes({"action": action, "action_date": action_date, **vars(c)})
+
+
+def test_the_passage_that_asked_for_it():
+    row = next(
+        r
+        for r in map(json.loads, (REPO / "validation/manual_check/sample.jsonl").read_text().splitlines())
+        if r["id"] == 9
+    )
+    names = [a["insider_name"] for a in row["answer"]]
+    for name in names:
+        c = read_context(
+            row["passage_text"], name, "adopt", filed=date.fromisoformat(row["filed_date"]), others=names
+        )
+        assert c.announced_date == date(2002, 5, 13)
+        assert notes({"action": "adopt", **vars(c)}) == "Announced by the company on 2002-05-13."
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        (
+            "On May 1, 2008, Acme Inc. issued a press release announcing that Jane Doe has adopted a 10b5-1 plan.",
+            "Announced by the company on 2008-05-01.",
+        ),
+        (
+            "DENVER, May 1, 2008 -- Acme Inc. (NYSE: ACM) today announced that Jane Doe adopted a trading plan.",
+            "Announced by the company on 2008-05-01.",
+        ),
+        (
+            "On May 1, 2008, Ms. Doe informed the Company that she had entered into a Rule 10b5-1 plan.",
+            "The company was told of it on 2008-05-01.",
+        ),
+        (
+            "In February 2008, Jane Doe entered into a Rule 10b5-1 trading plan.",
+            "Adopted in 2008-02, exact day not given.",
+        ),
+        (
+            "Jane Doe adopted a Rule 10b5-1 plan in the first quarter of fiscal 2008.",
+            "Adopted in the first quarter of fiscal 2008, exact day not given.",
+        ),
+        (
+            "Sales under Ms. Doe's plan will commence no earlier than July 15, 2008.",
+            "Trading under the plan starts on or after 2008-07-15.",
+        ),
+    ],
+)
+def test_what_is_read(text, expected):
+    assert note(text) == expected
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # the company's own buyback
+        "On May 1, 2008, the Company announced a share repurchase program under a Rule 10b5-1 plan.",
+        # the date of a sale, of the rule, of an option, of an earlier plan
+        "On May 1, 2008 Ms. Doe filed a Form 4 which disclosed sales under her 10b5-1 plan.",
+        "Ms. Doe's plan complies with Rule 10b5-1 adopted by the SEC in October 2000.",
+        "Ms. Doe adopted a trading plan to exercise options expiring in March 2009.",
+        "The new plan replaces Ms. Doe's trading plan established in December 2006.",
+        # two dates: no telling which
+        "In December 2007 and January 2008, Jane Doe and John Roe adopted trading plans.",
+        # after the filing
+        "In March 2009, Jane Doe adopted a trading plan.",
+    ],
+)
+def test_what_is_left_out(text):
+    assert note(text) is None
+
+
+def test_another_insiders_date_is_not_used():
+    text = "In May 2008, John Roe adopted a trading plan. Jane Doe also adopted a trading plan."
+    assert note(text, others=["Jane Q. Doe", "John Roe"]) is None
+    assert note(text, "John Roe", others=["Jane Q. Doe", "John Roe"]).startswith("Adopted in 2008-05")
+
+
+def test_an_announcement_before_the_adoption_is_of_another_plan():
+    text = "On May 1, 2008, the Company announced that Jane Doe adopted a trading plan."
+    assert note(text, action_date=date(2008, 6, 1)) is None
+
+
+def test_release_has_the_columns_and_repeats_share_them(tmp_path):
+    def disclosure(acc, sha, text, form, filed, **kw):
+        q = S.QueueItem(
+            accession=acc, cik=W.ALPHA, form=form, filed_date=filed, section="item408", passage_text=text,
+            passage_sha256=sha * 64,
+        )  # fmt: skip
+        r = S.PlanRecord(
+            accession=acc, cik=W.ALPHA, insider_name="Ann Ray", action="adopt", extraction_method="llm",
+            plan_end_date=date(2025, 12, 31), aggregate_shares=700, passage_sha256=sha * 64, **W.LLM, **kw,
+        )  # fmt: skip
+        return q, r
+
+    first = disclosure(W.A_10Q, "7", "Ann Ray adopted a trading plan.", "10-Q", date(2024, 5, 2))
+    second = disclosure(
+        W.A_10K, "8", "On April 9, 2024, the Company announced that Ann Ray had entered into a trading plan.",
+        "10-K", date(2025, 2, 10),
+    )  # fmt: skip
+    res = build(tmp_path, extra_records=[first[1], second[1]], queue=[first[0], second[0]])
+    (ann,) = rows(res, "plans", "insider_name = 'Ann Ray'")
+    assert ann["filing_accession"] == W.A_10Q and ann["repeat_accessions"] == W.A_10K
+    assert ann["announced_date"] == date(2024, 4, 9) and ann["action_date"] is None
+    assert ann["notes"] == "Announced by the company on 2024-04-09."
+    assert all(p["notes"] is None for p in rows(res, "plans", "insider_name <> 'Ann Ray'"))
