@@ -410,6 +410,10 @@ def render_release_notes(
         "|---|---:|",
         *[f"| {o} | {n:,} |" for o, n in stats["plan_outcomes"]],
         "",
+        f"Counted by plan (`plan_id`), not by row: the {stats['plans']['rows']:,} rows of `plans` are "
+        f"{sum(n for _, n in stats['plan_outcomes']):,} plans, because a termination matched to its "
+        "adoption shares that plan's `plan_id` and outcome.",
+        "",
     ]
     if stats["llm_models"]:
         lines += [
