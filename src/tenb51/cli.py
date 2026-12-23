@@ -135,6 +135,7 @@ for _name, _target in (
     ("batch", "tenb51.batch:batch"),
     ("backfill", "tenb51.backfill:backfill"),
     ("eightk", "tenb51.eightk:eightk"),
+    ("progress", "tenb51.progress:progress"),
 ):
     _mod, _attr = _target.split(":")
     try:

@@ -21,7 +21,7 @@ resumes, and pays only for what is left.
 from __future__ import annotations
 
 import json
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 import click
 
@@ -255,6 +255,53 @@ def run_cmd(ctx, provider, model, since, max_usd, yes, no_batch, workers, all_fo
         batch=not no_batch, workers=workers, max_usd=max_usd,
         dated_footnotes_only=not all_footnotes,
     )  # fmt: skip
+
+
+def _since(value: str | None) -> datetime:
+    if not value:
+        return datetime.now(UTC) - timedelta(days=3)
+    t = datetime.fromisoformat(value)
+    return t if t.tzinfo else t.replace(tzinfo=UTC)
+
+
+@backfill.command("recover")
+@click.option("--model", default="claude-haiku-5-5", show_default=True, help="The model the lost run used.")
+@click.option(
+    "--since", "batches_since", help="Only batches created after this time (ISO). Default: 3 days ago."
+)
+@click.option("--filed-since", help="The --since the lost run was given, if any.")
+@click.option("--all-footnotes", is_flag=True, help="Give it if the lost run was given it.")
+@click.option("--cache", "cache_path", default="data/cache/llm_cache.sqlite", show_default=True)
+@click.option("--ledger", "ledger_path", default="data/cache/llm_spend.sqlite", show_default=True)
+def recover_cmd(model, batches_since, filed_since, all_footnotes, cache_path, ledger_path) -> None:
+    """Free: read a stopped run's finished batches back from Anthropic into the cache.
+
+    Run it after a `backfill run` died (closed Terminal, crash, Ctrl-C) and before running it
+    again: the re-run then pays only for the passages whose answers never came back."""
+    from tenb51.config import load_settings
+    from tenb51.extract.io import open_store, read_queue
+    from tenb51.extract.providers import get_provider
+    from tenb51.extract.recover import ledger_batch_ids, recover
+    from tenb51.extract.runner import ResultCache
+
+    try:
+        store = open_store()
+    except Exception as exc:  # duckdb holds one writer: the run may still be going
+        raise click.ClickException(f"cannot open the warehouse ({exc}); is a run still going?") from exc
+    items = dated_only(
+        read_queue(store, date.fromisoformat(filed_since) if filed_since else None), all_footnotes
+    )
+    store.close()
+    other = ledger_batch_ids(str(load_settings().data_dir / "8k" / "llm_spend.sqlite"))
+    rec = recover(
+        get_provider("anthropic", model), items, ResultCache(cache_path),
+        ledger_path=ledger_path, since=_since(batches_since), exclude=other, echo=click.echo,
+    )  # fmt: skip
+    click.echo(f"{rec.new:,} answers added to the cache. Reading them cost nothing.")
+    if rec.pending:
+        click.echo(f"{len(rec.pending)} batch(es) still processing: run this again once they end.")
+    else:
+        click.echo("Now re-run the same `10b5 backfill run ...` command: it sends only what is missing.")
 
 
 @backfill.command("spent")

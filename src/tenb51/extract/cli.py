@@ -191,6 +191,8 @@ def extract(
         except BudgetError as exc:
             raise click.UsageError(str(exc)) from exc
     extractor = Extractor(llm, ResultCache(cache_path), workers=workers, budget=budget)
+    if budget is not None:
+        extractor.state_path = Path(ledger_path).with_name("run_state.json")
     info = extractor.info
     click.echo(
         f"provider={info.provider} model={info.model} quantization={info.quantization or '-'}", err=True

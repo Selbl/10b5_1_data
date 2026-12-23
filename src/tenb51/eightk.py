@@ -355,6 +355,38 @@ def run_cmd(ctx, provider, model, max_usd, yes, main_only, root) -> None:
     click.echo(f"answers saved to {save_answers(home / 'extract', root / 'results')}: commit them to publish")
 
 
+@eightk.command("recover")
+@click.option("--model", default="claude-haiku-5-5", show_default=True)
+@click.option(
+    "--since", "batches_since", help="Only batches created after this time (ISO). Default: 3 days ago."
+)
+@_root
+def recover_cmd(model, batches_since, root) -> None:
+    """Free: read a stopped 8-K run's finished batches back from Anthropic, then re-run it."""
+    from tenb51.backfill import _since
+    from tenb51.config import load_settings
+    from tenb51.extract.io import read_jsonl
+    from tenb51.extract.providers import get_provider
+    from tenb51.extract.recover import ledger_batch_ids, recover
+    from tenb51.extract.runner import ResultCache
+
+    home = load_settings().data_dir / "8k"
+    if not (home / "queue.jsonl").exists():
+        raise click.ClickException(f"no {home / 'queue.jsonl'}: no 8-K run to recover")
+    items = list(read_jsonl(home / "queue.jsonl", QueueItem))  # the queue exactly as the run sent it
+    other = ledger_batch_ids(str(load_settings().data_dir / "cache" / "llm_spend.sqlite"))
+    rec = recover(
+        get_provider("anthropic", model), items, ResultCache(home / "llm_cache.sqlite"),
+        ledger_path=str(home / "llm_spend.sqlite"), since=_since(batches_since), exclude=other,
+        echo=click.echo,
+    )  # fmt: skip
+    click.echo(f"{rec.new:,} answers added to the cache. Reading them cost nothing.")
+    if rec.pending:
+        click.echo(f"{len(rec.pending)} batch(es) still processing: run this again once they end.")
+    else:
+        click.echo("Now re-run `10b5 eightk run ...`: it sends only what is missing.")
+
+
 def save_answers(extract_dir: Path, results: Path) -> Path:
     """Copy each model's answers next to the passages, so the repository holds both."""
     for src in sorted(extract_dir.glob("*/*.jsonl")):

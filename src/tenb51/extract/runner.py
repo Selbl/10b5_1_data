@@ -115,6 +115,15 @@ class DryRunEstimate:
         )
 
 
+def usable(comp: Completion) -> bool:
+    """An answer worth caching: it parses as the extraction schema."""
+    try:
+        LlmExtraction.model_validate_json(comp.text)
+    except (ValidationError, json.JSONDecodeError):
+        return False
+    return True
+
+
 class ResultCache:
     """SQLite cache of raw model output keyed by (provider, model, prompt, schema, input)."""
 
@@ -162,6 +171,15 @@ class ResultCache:
             )
             self._db.commit()
 
+    def put_many(self, rows: list[tuple[str, Completion]], digest: str | None) -> None:
+        now = datetime.now(UTC).isoformat()
+        with self._lock:
+            self._db.executemany(
+                "INSERT OR REPLACE INTO llm_cache VALUES (?, ?, ?, ?, ?, ?)",
+                [(k, c.text, c.input_tokens, c.output_tokens, digest, now) for k, c in rows],
+            )
+            self._db.commit()
+
     def close(self) -> None:
         self._db.close()
 
@@ -184,6 +202,7 @@ class Extractor:
         self.provider = provider
         self.budget = budget
         self.skipped: set[int] = set()  # indexes of items not sent because of the cap
+        self.state_path: str | Path | None = None  # where run() notes its start and size
         self.cache = cache or ResultCache(None)
         self.workers = max(1, workers)
         self.retries = retries
@@ -214,6 +233,7 @@ class Extractor:
         items = list(items)
         prompts = [build_user_prompt(it) for it in items]
         keys = [self.cache.key(self.info, p) for p in prompts]
+        self._keys = keys
         completions: dict[int, Completion | ProviderError] = {}
         for i, key in enumerate(keys):
             hit = self.cache.get(key)
@@ -226,6 +246,16 @@ class Extractor:
             if i not in completions:
                 first.setdefault(keys[i], i)
         todo = sorted(first.values())
+        if self.state_path:  # read by `10b5 progress`
+            Path(self.state_path).write_text(
+                json.dumps(
+                    {
+                        "started_at": datetime.now(UTC).isoformat(),
+                        "total": len(todo),
+                        "model": self.info.model,
+                    }
+                )
+            )
 
         use_batch = batch and self.provider.supports_batch
         if self.budget is not None:
@@ -233,14 +263,14 @@ class Extractor:
         elif use_batch:
             for start in range(0, len(todo), BATCH_CHUNK):
                 chunk = todo[start : start + BATCH_CHUNK]
-                completions.update(self._send_batch(chunk, prompts))
+                completions.update(self._save(self._send_batch(chunk, prompts)))
         elif self.workers > 1 and not self.provider.is_local:
             with ThreadPoolExecutor(self.workers) as pool:
                 for i, comp in zip(todo, pool.map(lambda j: self._call(prompts[j]), todo), strict=True):
-                    completions[i] = comp
+                    completions.update(self._save({i: comp}))
         else:
             for i in todo:
-                completions[i] = self._call(prompts[i])
+                completions.update(self._save({i: self._call(prompts[i])}))
 
         # passages whose prompt was held back by the cap are left out of the results
         held = {keys[i] for i in todo if i not in completions}
@@ -279,6 +309,14 @@ class Extractor:
             if charge and self.budget is not None:
                 self.budget.charge(self._billed() - before)
 
+    def _save(self, answers: dict[int, Completion | ProviderError]) -> dict[int, Completion | ProviderError]:
+        """Cache each usable answer as soon as it arrives, so a run that dies later (a closed
+        Terminal, a crash) loses nothing already paid for: a re-run reads them from the cache."""
+        rows = [(self._keys[i], c) for i, c in answers.items() if isinstance(c, Completion) and usable(c)]
+        if rows:
+            self.cache.put_many(rows, self.info.model_digest)
+        return answers
+
     def _send_batch(self, chunk: list[int], prompts: list[str]) -> dict[int, Completion | ProviderError]:
         reqs = [Request(f"p{i:07d}", SYSTEM_PROMPT, prompts[i]) for i in chunk]
         answers = self.provider.complete_batch(reqs, self.schema)
@@ -316,14 +354,14 @@ class Extractor:
             before = self._billed()
             try:
                 if batch:
-                    completions.update(self._send_batch(chunk, prompts))
+                    completions.update(self._save(self._send_batch(chunk, prompts)))
                 elif self.workers > 1 and not self.provider.is_local:
                     with ThreadPoolExecutor(self.workers) as pool:
                         out = pool.map(lambda j: self._call(prompts[j]), chunk)
-                        completions.update(zip(chunk, out, strict=True))
+                        completions.update(self._save(dict(zip(chunk, out, strict=True))))
                 else:
                     for i in chunk:
-                        completions[i] = self._call(prompts[i], charge=True)
+                        completions.update(self._save({i: self._call(prompts[i], charge=True)}))
             except BaseException:
                 # the chunk may be billed though its results were lost: count its worst case
                 budget.charge_unknown(sum(worst[pos : pos + n]), batch_id=self._batch_id())

@@ -35,9 +35,28 @@ footnote on many Form 4s) are sent once. The run:
   5.2 (which cannot turn it off) at effort `low`. To let the model think as it likes, set
   `thinking = "adaptive"` under `[options]` in the extract config.
 
-It refuses to start without `--yes`. Answers are cached locally
-(`data/cache/llm_cache.sqlite`), so a run that stops can be re-run and pays only for what is
-left. Credentials: `ANTHROPIC_API_KEY`, set in your own terminal.
+It refuses to start without `--yes`. Each batch's answers are cached locally
+(`data/cache/llm_cache.sqlite`) as soon as the batch ends, so a run that stops can be re-run
+and pays only for what is left. (Before 2026-12-23 they were cached only when the whole run
+ended; for a run that died then, use `recover` below.) Credentials: `ANTHROPIC_API_KEY`, set
+in your own terminal.
+
+### Watching a run
+
+`10b5 progress` (free, read-only) shows each paid run (the main run and the 8-K run): requests
+answered out of the total, dollars billed, and time left at the pace so far. Answers arrive a
+batch of up to 5,000 at a time, so the count moves in steps. `10b5 progress --watch 10`
+refreshes every 10 minutes and sends a Mac notification at 25%, 50% and 75%, and when a run
+finishes or stops. With `ANTHROPIC_API_KEY` set it also shows the batch Anthropic is working on.
+
+### When a run dies
+
+A batch keeps running on Anthropic's side, is billed, and its answers stay downloadable for 29
+days. `10b5 backfill recover` (or `10b5 eightk recover`) reads every finished batch of the last
+3 days back into the cache for free, including one that was in flight when the run died, and
+puts what each cost in the ledger. Then re-run the same command: it sends only what is missing.
+Recovery maps each answer back to its passage by its place in the queue, and checks that the
+quotes in the answers are in those passages, so the other run's batches are left alone.
 
 ## The spending cap
 

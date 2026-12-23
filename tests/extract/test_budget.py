@@ -136,3 +136,18 @@ def test_cli_cap_leaves_whole_filings_for_later(tmp_path, monkeypatch):
     assert out["not_sent_cap"] > 0 and out["billed_usd"] <= 0.003
     assert "spending cap reached" in res.stderr
     assert Ledger(tmp_path / "l.sqlite").total_usd() <= 0.003
+
+
+def test_batches_back_before_a_crash_are_cached_and_not_paid_again(queue, tmp_path, monkeypatch):
+    from tenb51.extract import runner
+    from tenb51.extract.runner import ResultCache
+
+    monkeypatch.setattr(runner, "BATCH_CHUNK", 2)
+    cache = tmp_path / "cache.sqlite"
+    p = BilledFakeProvider(explode_on_batch=2)
+    with pytest.raises(ProviderError):
+        Extractor(p, ResultCache(cache), budget=_budget(50)).run(queue, batch=True)
+    p2 = BilledFakeProvider()
+    results = Extractor(p2, ResultCache(cache), budget=_budget(50)).run(queue, batch=True)
+    assert sum(p2.batches) == len({r.passage_sha256 for r in results}) - 2  # the first batch came from cache
+    assert sum(r.cached for r in results) >= 2
