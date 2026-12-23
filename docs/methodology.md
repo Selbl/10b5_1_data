@@ -258,7 +258,7 @@ missed plan. 8 of the 12 10-K/10-Q passages were fully right; the others show
 the patterns below. This check is not a substitute for the hand-labelled
 check in `validation/manual_check/`.
 
-- Groups and unnamed roles. About 180 events name a group or a role, such as
+- Groups and unnamed roles. About 200 events (199 in v2026.12) name a group or a role, such as
   "certain of our executive officers" or "one director", rather than one
   insider. They are kept and flagged `needs_review`; drop them for a count of
   insiders.
