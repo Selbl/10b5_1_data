@@ -1,0 +1,130 @@
+{
+  "release": "v2026.12.4",
+  "usd_range": "batch API: 90% cache hits, no cache hits",
+  "groups": {
+    "A tag and text disagree on shares or date": {
+      "rows": 916,
+      "with_linked_trades": 499,
+      "passages": 667,
+      "claude-haiku-5-5": [
+        0.07,
+        0.13
+      ],
+      "claude-sonnet-5-5": [
+        2.71,
+        3.93
+      ],
+      "claude-opus-5-5": [
+        7.42,
+        9.86
+      ]
+    },
+    "B name is a company, a bare surname or unnamed people": {
+      "rows": 364,
+      "with_linked_trades": 2,
+      "passages": 295,
+      "claude-haiku-5-5": [
+        0.04,
+        0.06
+      ],
+      "claude-sonnet-5-5": [
+        1.31,
+        1.85
+      ],
+      "claude-opus-5-5": [
+        3.51,
+        4.59
+      ]
+    },
+    "C 10-K/Q text before July 2023, first disclosure": {
+      "rows": 2025,
+      "with_linked_trades": 215,
+      "passages": 1242,
+      "claude-haiku-5-5": [
+        0.15,
+        0.26
+      ],
+      "claude-sonnet-5-5": [
+        5.39,
+        7.66
+      ],
+      "claude-opus-5-5": [
+        14.5,
+        19.04
+      ]
+    },
+    "D later 10-K/Q text, flagged": {
+      "rows": 978,
+      "with_linked_trades": 394,
+      "passages": 675,
+      "claude-haiku-5-5": [
+        0.07,
+        0.13
+      ],
+      "claude-sonnet-5-5": [
+        2.69,
+        3.92
+      ],
+      "claude-opus-5-5": [
+        7.41,
+        9.87
+      ]
+    }
+  },
+  "all_groups": {
+    "rows": 4081,
+    "passages": 2649,
+    "claude-haiku-5-5": [
+      0.3,
+      0.53
+    ],
+    "claude-sonnet-5-5": [
+      11.09,
+      15.92
+    ],
+    "claude-opus-5-5": [
+      30.12,
+      39.79
+    ]
+  },
+  "share_disagreements": {
+    "other": 18,
+    "text value released": 176,
+    "tag value released": 646
+  },
+  "plan_rows": {
+    "10-K/Q tags": {
+      "rows": 18356,
+      "flagged": 3389,
+      "possible_repeat": 107,
+      "no_date": 220,
+      "no_shares": 1292,
+      "no_sec_number": 726
+    },
+    "8-K": {
+      "rows": 7276,
+      "flagged": 1720,
+      "possible_repeat": 320,
+      "no_date": 2717,
+      "no_shares": 2354,
+      "no_sec_number": 630
+    },
+    "10-K/Q text before July 2023": {
+      "rows": 4011,
+      "flagged": 997,
+      "possible_repeat": 1986,
+      "no_date": 3342,
+      "no_shares": 2913,
+      "no_sec_number": 910
+    },
+    "10-K/Q text later": {
+      "rows": 1299,
+      "flagged": 978,
+      "possible_repeat": 18,
+      "no_date": 94,
+      "no_shares": 314,
+      "no_sec_number": 75
+    }
+  },
+  "flagged_with_no_visible_reason": 2636
+}
