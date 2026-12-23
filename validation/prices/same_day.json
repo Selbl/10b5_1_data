@@ -1,0 +1,25 @@
+{
+  "release": "v2026.12.3",
+  "all": {
+    "open_market_trades": 3370392,
+    "comparable": 1344340,
+    "within_5pct": 0.97134,
+    "within_10pct": 0.98848,
+    "within_25pct": 0.99442,
+    "off_by_more_than_2x": 4132,
+    "dated_after_filing": 677,
+    "filed_over_a_year_late": 21054,
+    "dated_on_a_weekend": 5158
+  },
+  "linked_to_plan": {
+    "open_market_trades": 167574,
+    "comparable": 73051,
+    "within_5pct": 0.98419,
+    "within_10pct": 0.9983,
+    "within_25pct": 0.99971,
+    "off_by_more_than_2x": 6,
+    "dated_after_filing": 8,
+    "filed_over_a_year_late": 43,
+    "dated_on_a_weekend": 21
+  }
+}
