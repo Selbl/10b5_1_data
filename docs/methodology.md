@@ -14,7 +14,7 @@ trading arrangement during the quarter, with the person's name and title, the da
 the plan's duration and the aggregate number of securities covered. Some companies
 made similar disclosures voluntarily before then.
 
-The dataset has six tables:
+The dataset has seven tables:
 
 | Table | One row per |
 |---|---|
@@ -24,6 +24,7 @@ The dataset has six tables:
 | `plan_trade_links` | inferred link between a plan and a trade executed under it |
 | `insiders` | insider appearing in plans or trades |
 | `insider_companies` | insider and company, with title and first and last dates seen there |
+| `footnote_plans` | insider, company and plan adoption date given in a Form 4 footnote, with what was traded so far |
 
 Coverage starts in 2020, as in the dissertation the dataset builds on. Releases
 before Item 408 took effect contain only voluntary disclosures and are read by the
@@ -46,7 +47,7 @@ Only public SEC EDGAR data are used:
   A quarter's bulk rows replace its XML rows once the file is out.
 - **Form 8-Ks** and their press releases that mention "10b5-1", found through EDGAR full-text
   search ([eightk.md](eightk.md)). A release includes their plans when it is built with `--eightk`;
-  plans someone only intends to adopt are left out.
+  plans someone only intends to adopt are marked `intended_only`.
 - **SEC company tickers**, to attach a ticker for convenience. Tickers change; merge
   on `issuer_cik`.
 
@@ -133,10 +134,26 @@ Other reconciliation rules:
   them, Claude (not a person) read 75 randomly drawn 8-K plans with a note, 73 of them right, and all
   28 announcements dated more than 12 days before the filing, where about 6 were wrong; the
   mistakes found are now ruled out.
+  When the model gave the announcement date as the plan's date, and no sentence says the plan was
+  adopted that day, `action_date` is emptied and the date stays in `announced_date`. Among the 8-K
+  answers this applies to 127 dates. Claude, not a person, read 25 of them (24 right, one unclear) and
+  the 15 kept (14 right; one is the first day of sales).
+- **Plans only intended.** An 8-K may say that an insider "intends to adopt" a plan. The sentence the
+  model quoted decides (`release/eightk_source.py`). These rows have `intended_only` set, a note that says
+  so, and the outcome `intended`. No trade or termination is matched to them. If another filing reports
+  the same plan as adopted, the row counts as adopted.
+- **Plans dated only by a Form 4.** Form 4 footnotes often give the adoption date of a plan that no
+  10-K, 10-Q or 8-K disclosed. `plans` leaves those out, because a footnote says nothing of the plan's size
+  or end. `footnote_plans` has one row for each insider, company and date, with the insider's
+  title, the trades so far, and the `plan_id` when `plans` has a plan of that exact date. Shares are
+  added up for one security only (titles that differ just in par value or capitals are one), sales and
+  purchases apart. Rows replaced by a 4/A and joint filers' copies are not counted. A date one filing
+  mistypes gives a row of its own.
 - **Insider identity.** Names are compared only within one issuer, first with its Form 4
   reporting owners, then with the other names in its filings. Word order, titles, middle
   names, initials, common nicknames (Bob and Robert) and one misspelled word are allowed
-  for; a bare surname ("Mr. Houston") counts if only one insider has it. A name that fits
+  for; a bare surname ("Mr. Houston") counts if only one insider has it, and is then replaced by the
+  full name (`notes` keeps the short one). A name that fits
   two people is assigned to neither, and trusts and funds are not matched to people. A
   match to a Form 4 owner gives `insider_cik` and an `insider_id` of `cik:<CIK>`; otherwise
   the ID is `name:<issuer CIK>:<normalised name>`, using the fullest name. As a check, none

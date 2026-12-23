@@ -193,11 +193,51 @@ def surname_only(name: str) -> str | None:
     return toks[0] if len(toks) == 1 and len(toks[0]) > 1 else None
 
 
-def best_unique(name: str, people: dict[object, set[str]]) -> tuple[object | None, bool]:
-    """The one person in ``people`` (key -> known names) that ``name`` fits, and whether it was ambiguous."""
+_PARTICLES = set("van von de del della der den di da la le los las mc mac st san el al bin".split())
+
+
+def _has_surname(name: str, surname: str, surname_first: bool) -> bool:
+    words = normalize_name(name).split()
+    if not surname_first:
+        return bool(words) and words[-1] == surname
+    for w in words:  # "VAN HORN RICHARD"
+        if w == surname:
+            return True
+        if w not in _PARTICLES:
+            return False
+    return False
+
+
+def full_name(surname: str, owner_name: str) -> str | None:
+    """'Roger H. Kimmel' for the bare surname "Mr. Kimmel" and the Form 4 owner "KIMMEL ROGER H"."""
+    word = surname_only(surname)
+    shown = re.sub(r"^\s*(?:mr|mrs|ms|dr)\b\.?\s*", "", surname, flags=re.I).strip()
+    words = re.sub(r"[^\w\s'’-]", " ", owner_name).split()
+    at = next((i for i, w in enumerate(words) if normalize_name(w) == word), None)
+    if at is None:
+        return None
+    given = words[at + 1 :]
+    suffix = [w for w in given if _SUFFIX.fullmatch(w)]
+    given = [w for w in given if w not in suffix]
+    if not given or len(normalize_name(given[0])) < 2:
+        return None
+    parts = [f"{w.upper()}." if len(w) == 1 else w.title() if w.isupper() else w for w in given]
+    parts += [w.lower() if w.isupper() else w for w in words[:at]] + [shown]
+    return " ".join(
+        parts + [w.upper() if w.upper() in ("II", "III", "IV") else f"{w.title()}." for w in suffix]
+    )
+
+
+def best_unique(
+    name: str, people: dict[object, set[str]], *, surname_first: bool = False
+) -> tuple[object | None, bool]:
+    """The one person in ``people`` (key -> known names) that ``name`` fits, and whether it was ambiguous.
+
+    ``surname_first``: the known names are written as in Form 4s ("DOE JANE Q").
+    """
     alone = surname_only(name)
     if alone:
-        hits = [k for k, names in people.items() if any(alone in normalize_name(n).split() for n in names)]
+        hits = [k for k, names in people.items() if any(_has_surname(n, alone, surname_first) for n in names)]
         return (hits[0], False) if len(hits) == 1 else (None, len(hits) > 1)
     scored = {k: max((name_score(name, n) for n in names), default=0.0) for k, names in people.items()}
     top = max(scored.values(), default=0.0)

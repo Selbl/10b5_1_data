@@ -54,4 +54,4 @@ Limits:
   errors in five or eight passages carries most of that figure, so do not quote it alone.
 - The weak spot is 10-K/10-Q text from before July 2023: both extra plans come from there.
 - Passages 7 and 43 report plans the insider only intends to adopt. They were accepted as plans in
-  the check. The release leaves out 7 and keeps 43 (see `src/tenb51/release/eightk_source.py`).
+  the check. The release has both, marked `intended_only` (see `src/tenb51/release/eightk_source.py`).

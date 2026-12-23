@@ -7,7 +7,7 @@ re-extraction: every release re-applies them to freshly built tables.
 
     correction_id  unique ID, for example C0001
     status         accepted | pending | rejected (only accepted rows are applied)
-    table          plans | trades | filings | plan_trade_links | insiders | insider_companies
+    table          plans | trades | filings | plan_trade_links | insiders | insider_companies | footnote_plans
     key            primary-key value; composite keys joined with "|"
     field          column to change, or __delete__ to drop the row
     old_value      value the reporter saw (optional; used to detect stale corrections)
@@ -247,6 +247,9 @@ def _load_additions(con: duckdb.DuckDBPyConnection, table_name: str, csv_path: P
                 extraction_method="manual",
                 is_llm_extracted="false",
                 needs_review=values.get("needs_review") or "false",
+                **(
+                    {"intended_only": values.get("intended_only") or "false"} if table_name == "plans" else {}
+                ),
                 corrected="true",
                 confidence=values.get("confidence") or "1.0",
             )

@@ -158,6 +158,13 @@ def test_two_dated_plans_of_one_8k_stay_apart(tmp_path):
         ("James Boldt", None, "We repurchased shares under our 10b5-1 plan.", "buyback"),
         ("An Bao", None, "Mr. Bao adopted a share repurchase plan under Rule 10b5-1.", None),
         ("Paul Ricci", None, "The shares repurchased include those its Chief Executive Officer sold.", None),
+        (
+            "Al Bo",
+            None,
+            "Mr. Bo expects to exercise the Option and sell the shares via a Rule 10b5-1 plan.",
+            "planned",
+        ),
+        ("Al Bo", None, "Mr. Bo plans to sell shares under a previously established trading plan.", None),
         ("Ann Ray", None, "Ann Ray adopted a plan. Sales will begin in May.", None),
         ("Bob Lee", None, "WHEREAS, the Seller desires to establish this Sales Plan to sell shares", None),
     ],
@@ -166,27 +173,37 @@ def test_screen_reads_the_quoted_sentence(name, plan_date, quote, verdict):
     assert screen({"action": "adopt", "insider_name": name, "plan_date": plan_date}, quote) == verdict
 
 
-def test_plans_only_intended_stay_out_of_the_tables(tmp_path):
+def test_plans_only_intended_are_marked(tmp_path):
     results = write_eightk(
         tmp_path / "8k",
         [
             (K8, "1", date(2024, 2, 5), dict(insider_name="Ann Ray")),
             (K8_BUYBACK, "2", date(2024, 3, 9), dict(insider_name="Kurt Hall")),
+            (K8_BUYBACK, "7", date(2024, 3, 9), dict(insider_name="Kurt Hall")),
+            (K8_BUYBACK, "6", date(2024, 3, 9), dict(insider_name="Bob Poe")),
             (K8_REPEAT, "3", date(2024, 3, 4), dict(insider_name="Dean Orr", plan_date=date(2024, 3, 4))),
         ],
     )
     quotes = [
         (K8, "1", "Ann Ray adopted a trading plan."),
         (K8_BUYBACK, "2", "Kurt Hall intends to adopt a trading plan."),
+        (K8_BUYBACK, "7", "Under the plan Mr. Hall will sell 84% of the shares."),
+        (K8_BUYBACK, "6", "We repurchased shares under our 10b5-1 plan."),
         (K8_REPEAT, "3", "On March 4, 2024 Dean Orr will enter into a trading plan."),
     ]
     details = [json.dumps({"accession": a, "passage_sha256": x * 64, "evidence": [q]}) for a, x, q in quotes]
     (results / "llm_extraction_details.jsonl.gz").write_bytes(gzip.compress("\n".join(details).encode()))
     res = build(tmp_path, eightk=results)
     got = {p["insider_name"]: p["needs_review"] for p in rows(res, "plans", "filing_form = '8-K'")}
-    assert got == {"Ann Ray": False, "Dean Orr": True}
-    assert len(rows(res, "extraction_records", "insider_name = 'Kurt Hall'")) == 1
-    assert "1 more were left out" in (res.out_dir / "RELEASE_NOTES.md").read_text()
+    assert got == {"Ann Ray": False, "Kurt Hall": False, "Dean Orr": True}
+    (kurt,) = rows(res, "plans", "intended_only")
+    assert (kurt["insider_name"], kurt["plan_outcome"]) == ("Kurt Hall", "intended")
+    assert kurt["notes"].startswith("The filing says the insider intends to adopt")
+    assert len(rows(res, "extraction_records", "insider_name = 'Bob Poe'")) == 1
+    assert (
+        "1 more were left out as the company's own buyback. 1 event(s) are plans"
+        in (res.out_dir / "RELEASE_NOTES.md").read_text()
+    )
 
 
 def test_missing_eightk_answers_block_the_release(tmp_path):
@@ -288,3 +305,58 @@ def test_a_month_without_form4s_is_not_no_trades(tmp_path):
     rec = adoption("Cy Quiet", date(2024, 2, 1), date(2024, 4, 30))
     res = build(tmp_path, extra_records=[rec], extra_trades=[known])  # nothing filed February to April
     assert rows(res, "plans", "insider_name = 'Cy Quiet'")[0]["plan_outcome"] == "unknown"
+
+
+# ------------------------------------------------------------------ footnote_plans
+
+
+def test_footnote_plans_add_up_one_security_and_direction(tmp_path):
+    d = date(2022, 1, 5)
+
+    def fn(n, day, **kw):
+        kw = {"footnote_mentions_plan": True, "footnote_plan_date": d, "officer_title": "CEO", **kw}
+        return trade(f"0001800009-24-{n:06d}", 1800009, "POE SAM", day, **kw)
+
+    trades = [
+        fn(1, date(2024, 5, 5), shares=100, security_title="Common Stock, par value $0.01 per share"),
+        fn(2, date(2024, 6, 5), shares=50, security_title="COMMON STOCK"),
+        fn(3, date(2024, 7, 5), shares=30, security_title="Class B Common Stock"),
+        fn(4, date(2024, 8, 5), shares=7, transaction_code="P", officer_title="Chairman"),
+        fn(5, date(2024, 4, 5), shares=999, transaction_code="M", table="deriv", security_title="Option"),
+        fn(6, date(2024, 9, 5), shares=11, row_key="nd1:o1"),  # a joint filer's copy
+        fn(7, date(2021, 9, 5), shares=11, footnote_plan_date=date(2022, 2, 2)),  # traded before adoption
+    ]
+    res = build(tmp_path, extra_trades=trades)
+    first, odd = sorted(
+        rows(res, "footnote_plans", "insider_cik = 1800009"), key=lambda r: r["adoption_date"]
+    )
+    assert (first["shares_sold"], first["n_sales"]) == (150, 2)
+    assert (first["shares_purchased"], first["n_purchases"]) == (7, 1)
+    assert first["other_securities"] == "Class B Common Stock" and first["n_trades"] == 5
+    assert (first["first_trade_date"], first["last_trade_date"]) == (date(2024, 4, 5), date(2024, 8, 5))
+    assert first["insider_title"] == "Chairman" and first["plan_id"] is None and not first["needs_review"]
+    assert odd["needs_review"]
+    assert not rows(res, "plans", "insider_cik = 1800009")
+    # Jane's footnote gives the date of a plan the 10-Q disclosed
+    (jane,) = rows(res, "footnote_plans", f"insider_cik = {W.JANE_CIK}")
+    (plan,) = rows(res, "plans", f"insider_cik = {W.JANE_CIK} AND action = 'adopt'")
+    assert jane["plan_id"] == plan["plan_id"] and jane["date_from_llm"]
+
+
+def test_a_bare_surname_gets_the_full_name(tmp_path):
+    results = write_eightk(
+        tmp_path / "8k",
+        [
+            (K8, x, date(2024, 2, 5), dict(insider_name=n))
+            for x, n in (("1", "Mr. Poe"), ("2", "Mr. Lee"), ("3", "Mr. Sam"))
+        ],
+    )
+    owners = [
+        trade(f"0001800009-24-{i:06d}", 1800009 + i, n, date(2024, 5, 5))
+        for i, n in enumerate(["POE SAM R", "LEE ANN", "LEE BO"])
+    ]
+    res = build(tmp_path, eightk=results, extra_trades=owners)
+    got = {p["insider_name"]: p for p in rows(res, "plans", "filing_form = '8-K'")}
+    assert set(got) == {"Sam R. Poe", "Mr. Lee", "Mr. Sam"}  # two Lees; Sam is a first name
+    assert got["Sam R. Poe"]["insider_cik"] == 1800009
+    assert got["Sam R. Poe"]["notes"] == 'The filing names only "Mr. Poe".'

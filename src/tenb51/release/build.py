@@ -108,7 +108,9 @@ def stage_tables(
         con, after_links=lambda: corr.apply_corrections(con, corrections_dir, {"plan_trade_links"}, report)
     )
     _derive(con, TABLES["filings"])
-    corr.apply_corrections(con, corrections_dir, {"filings", "insiders", "insider_companies"}, report)
+    corr.apply_corrections(
+        con, corrections_dir, {"filings", "insiders", "insider_companies", "footnote_plans"}, report
+    )
     count_filing_events(con)
     return stats, report
 
@@ -351,6 +353,9 @@ def release_stats(con: duckdb.DuckDBPyConnection) -> dict:
     s["plan_outcomes"] = con.execute(
         "SELECT plan_outcome, count(DISTINCT plan_id) FROM plans GROUP BY 1 ORDER BY 2 DESC, 1"
     ).fetchall()
+    s["footnote_plans"] = con.execute(
+        "SELECT count(*), count(*) FILTER (WHERE plan_id IS NULL) FROM footnote_plans"
+    ).fetchone()
     s["filings_by_form"] = con.execute(
         "SELECT split_part(form, '/', 1) f, count(*) FROM filings GROUP BY f ORDER BY f"
     ).fetchall()
@@ -415,6 +420,13 @@ def render_release_notes(
         "adoption shares that plan's `plan_id` and outcome.",
         "",
     ]
+    if stats["footnote_plans"][0]:
+        n, unmatched = stats["footnote_plans"]
+        lines += [
+            f"`footnote_plans` has {n:,} plan adoption dates read from Form 4 footnotes; {unmatched:,} match no "
+            "plan in `plans` on the exact date.",
+            "",
+        ]
     if stats["llm_models"]:
         lines += [
             "### Models used for LLM-extracted rows",
@@ -437,7 +449,11 @@ def render_release_notes(
             f"{rstats.insiders_matched_to_cik:,} plan event(s) matched to a Form 4 reporting-owner CIK. "
             f"{rstats.trades_superseded:,} Form 4 row(s) superseded by a 4/A. "
             f"{rstats.eightk_plan_events:,} plan reading(s) came from Form 8-Ks; "
-            f"{rstats.eightk_set_aside:,} more were left out as only intended or the company's own buyback. "
+            f"{rstats.eightk_set_aside:,} more were left out as the company's own buyback. "
+            f"{rstats.intended_only:,} event(s) are plans an insider only intended to adopt (`intended_only`). "
+            f"{rstats.announcement_dates_cleared:,} plan date(s) were emptied because the text gives that date only "
+            "for the announcement. "
+            f"{rstats.surnames_completed:,} plan reading(s) with a bare surname got the insider's full name. "
             f"{rstats.group_names_flagged:,} event(s) name a group or an unnamed role rather than one insider "
             '(such as "certain of our executive officers"); they are kept and flagged for review. '
             f"{rstats.announced_dates:,} event(s) have an `announced_date` and "

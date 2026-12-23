@@ -44,7 +44,8 @@ A second look, outside the labelled sample:
 - 45 random passages that mention a person near "10b5-1" but got no answer: none names an insider
   with a new plan in the text read around the mention.
 
-What the release does about it, from the sentence Haiku quoted for each reading: 131 undated plans
-only intended and 19 company buybacks are left out of `plans`; 27 more unclear ones are marked
-`needs_review`. By that rule all 4 of the sample's intended plans are left out. Share counts were
+What the release does about it, from the sentence Haiku quoted for each reading: undated plans
+only intended (144 readings) are marked `intended_only`, 19 company buybacks are left out of `plans`, and 27
+more unclear ones are marked `needs_review`. By that rule all 4 of the sample's intended plans are
+marked. Share counts were
 not checked one by one; a few are a monthly amount or one tranche rather than the plan's total.

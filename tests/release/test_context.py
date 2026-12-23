@@ -8,7 +8,7 @@ from datetime import date
 import pytest
 
 from tenb51 import schema as S
-from tenb51.release.context import notes, read_context
+from tenb51.release.context import notes, read_context, says_when
 
 from . import sample_warehouse as W
 from .test_forms_and_outcomes import REPO, build, rows
@@ -135,3 +135,58 @@ def test_release_has_the_columns_and_repeats_share_them(tmp_path):
     assert ann["announced_date"] == date(2024, 4, 9) and ann["action_date"] is None
     assert ann["notes"] == "Announced by the company on 2024-04-09."
     assert all(p["notes"] is None for p in rows(res, "plans", "insider_name <> 'Ann Ray'"))
+
+
+def sample(i):
+    lines = (REPO / "validation/manual_check/sample.jsonl").read_text().splitlines()
+    return next(r for r in map(json.loads, lines) if r["id"] == i)
+
+
+def test_the_announcement_may_come_a_sentence_before_the_plan():
+    row = sample(43)
+    c = read_context(
+        row["passage_text"], "Peter Gassner", "adopt", filed=date.fromisoformat(row["filed_date"])
+    )
+    assert notes({"action": "adopt", "plan_end_date": date(2023, 3, 8), **vars(c)}) == (
+        "Announced by the company on 2022-09-26. "
+        "Trading under the plan starts on or after 2022-12-05 and ends by 2023-03-08."
+    )
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("On May 1, 2008, Acme Inc. announced that Jane Doe has adopted a trading plan.", False),
+        ("DENVER, May 1, 2008 -- Acme Inc. today announced that Jane Doe adopted a trading plan.", False),
+        ("CONTACT: May 1, 2008 | Bo Lee | Jane Doe Adopts Trading Plan. Exhibit 99.1", False),
+        ("A press release dated May 1, 2008 on the adoption of a trading plan is attached.", False),
+        ("On May 1, 2008, Jane Doe adopted a trading plan.", True),
+        ("Acme announced the trading plan entered into by Ms. Doe on May 1, 2008.", True),
+        ("Acme announced a new trading plan. The plan was entered into on May 1, 2008.", True),
+        ("Ms. Doe's Sales Plan dated May 1, 2008.", True),
+    ],
+)
+def test_whether_a_date_is_that_of_the_adoption(text, expected):
+    assert says_when(text, "adopt", date(2008, 5, 1)) is expected
+
+
+def test_an_announcement_date_is_not_kept_as_the_adoption_date(tmp_path):
+    row = sample(22)
+    day = date(2015, 2, 26)
+    q = S.QueueItem(
+        accession=W.A_10K, cik=W.ALPHA, form="10-K", filed_date=date(2025, 2, 10), section="item408",
+        passage_text=row["passage_text"], passage_sha256="8" * 64,
+    )  # fmt: skip
+    r = S.PlanRecord(
+        accession=W.A_10K, cik=W.ALPHA, insider_name="Todd J. Teske", action="adopt", plan_date=day,
+        extraction_method="llm", passage_sha256="8" * 64, **W.LLM,
+    )  # fmt: skip
+    res = build(tmp_path, extra_records=[r], queue=[q])
+    (p,) = rows(res, "plans", "insider_name = 'Todd J. Teske'")
+    assert p["action_date"] is None and p["adoption_date"] is None and p["announced_date"] == day
+
+
+def test_a_plan_announced_today_that_takes_effect_later():
+    row = sample(7)
+    c = read_context(row["passage_text"], "Kurt Hall", "adopt", filed=date.fromisoformat(row["filed_date"]))
+    assert (c.announced_date, c.start_date) == (date(2012, 8, 23), date(2012, 12, 3))

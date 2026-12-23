@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-RELEASE_SCHEMA_VERSION = "1.3.0"
+RELEASE_SCHEMA_VERSION = "1.4.0"
 
 EDGAR_ARCHIVE = "https://www.sec.gov/Archives/edgar/data"
 
@@ -197,7 +197,13 @@ PLANS = Table(
             required=True,
         ),
         Column("insider_cik", "integer", "Reporting-owner CIK when the name was matched to Form 4 filings."),
-        Column("insider_name", "string", "Insider name as disclosed.", required=True),
+        Column(
+            "insider_name",
+            "string",
+            'Insider name as disclosed. A bare surname ("Mr. Kimmel") is replaced by the full name when only '
+            "one insider of the company has it; notes then gives the name as disclosed.",
+            required=True,
+        ),
         Column(
             "insider_title",
             "string",
@@ -205,13 +211,25 @@ PLANS = Table(
         ),
         Column("action", "string", "Disclosed action.", required=True, enum=("adopt", "terminate", "modify")),
         Column(
+            "intended_only",
+            "boolean",
+            "True when an 8-K says only that the insider intends to adopt the plan. action is then adopt, but no "
+            "filing confirms that it was adopted. Leave these rows out to count adopted plans.",
+            required=True,
+        ),
+        Column(
             "arrangement_type",
             "string",
             "rule10b5_1 for a Rule 10b5-1(c) plan, non_rule10b5_1 for a non-Rule 10b5-1 trading arrangement.",
             required=True,
             enum=("rule10b5_1", "non_rule10b5_1", "unknown"),
         ),
-        Column("action_date", "date", "Date of adoption, modification or termination as disclosed."),
+        Column(
+            "action_date",
+            "date",
+            "Date of adoption, modification or termination as disclosed. Empty when the text gives only another "
+            "date, such as that of the announcement (see announced_date and notes).",
+        ),
         Column(
             "adoption_date",
             "date",
@@ -252,7 +270,7 @@ PLANS = Table(
             "string",
             "What the text says about the plan that no other column holds, in fixed wording: when it was "
             "announced, when the company was told of it, the month or quarter of adoption when no day is given, "
-            "and when trading under it starts. Read by rules, not by a model. Empty when none was found.",
+            "when trading under it starts and by when it ends, and a name given only as a surname. Read by rules, not by a model. Empty when none was found.",
         ),
         Column("n_filings_disclosing", "integer", "Number of filings that disclosed this event."),
         Column("first_disclosed_date", "date", "Filing date of the first filing that disclosed this event."),
@@ -281,14 +299,22 @@ PLANS = Table(
             "plan_outcome",
             "string",
             "What the filings show happened to the plan; the same on every row of a plan_id. The first that "
-            "applies: terminated (a termination was disclosed; n_trades_linked on the adoption row says whether "
+            "applies: intended (intended_only is true), terminated (a termination was disclosed; n_trades_linked on the adoption row says whether "
             "it traded before), traded (at least one linked trade), unknown (no adoption date or end date, the "
             "insider was not matched to Form 4s, or Form 4s are not loaded for the whole period), still_open "
             "(the end date is later than the Form 4s loaded can show), possible_trades (the insider "
             "traded in the plan's direction between adoption and end date, but nothing ties the trades to the plan), "
             "no_trades_seen (the plan ended with no such trade). no_trades_seen is not proof of a "
             "cancellation: many plans trade only above a set price.",
-            enum=("terminated", "traded", "possible_trades", "no_trades_seen", "still_open", "unknown"),
+            enum=(
+                "intended",
+                "terminated",
+                "traded",
+                "possible_trades",
+                "no_trades_seen",
+                "still_open",
+                "unknown",
+            ),
         ),
         *_provenance("the 10-K, 10-Q or 8-K that disclosed the event"),
     ),
@@ -434,8 +460,86 @@ INSIDER_COMPANIES = Table(
     ),
 )
 
+FOOTNOTE_PLANS = Table(
+    name="footnote_plans",
+    description=(
+        "One row per insider, company and plan adoption date given in a Form 4 footnote, with what was traded "
+        "under it so far. Most of these plans were never disclosed in a 10-K, 10-Q or 8-K, so plans does not "
+        "have them (plan_id is then empty). A footnote says when a plan was adopted, not its size or end. "
+        "Form 4 rows replaced by a 4/A and copies for joint filers are not counted."
+    ),
+    primary_key=("insider_id", "issuer_cik", "adoption_date"),
+    foreign_keys=(("insider_id", "insiders", "insider_id"),),
+    columns=(
+        Column("insider_id", "string", "Insider ID (see insiders).", required=True),
+        Column("issuer_cik", "integer", "Issuer CIK.", required=True),
+        Column("adoption_date", "date", "Plan adoption date given in the footnote.", required=True),
+        Column("insider_cik", "integer", "Reporting-owner CIK."),
+        Column("insider_name", "string", "Reporting-owner name on the latest of these Form 4s."),
+        Column(
+            "insider_title",
+            "string",
+            "Title on the latest of these Form 4s. Officer, Director or 10% owner when it gives only the relationship.",
+        ),
+        Column("issuer_name", "string", "Issuer name as most recently filed, where known."),
+        Column("ticker", "string", "Ticker on the latest of these Form 4s. For merging only."),
+        Column(
+            "plan_id",
+            "string",
+            "The plan in plans that this insider adopted at this company on this date. Empty when there is none; "
+            "the first when there are several.",
+        ),
+        Column(
+            "n_matching_plans",
+            "integer",
+            "Plans in plans adopted by this insider on this date.",
+            required=True,
+        ),
+        Column(
+            "first_trade_date",
+            "date",
+            "Date of the first transaction whose footnote gives this adoption date.",
+        ),
+        Column("last_trade_date", "date", "Date of the last such transaction."),
+        Column(
+            "n_trades",
+            "integer",
+            "Form 4 transactions whose footnote gives this adoption date, of every kind, including option exercises.",
+            required=True,
+        ),
+        Column(
+            "security_title",
+            "string",
+            "The non-derivative security with the most shares sold or bought under the plan. The next four columns "
+            "are about this security only. Empty when there was no open-market sale or purchase.",
+        ),
+        Column("n_sales", "integer", "Sales (transaction code S) of security_title.", required=True),
+        Column("shares_sold", "number", "Shares of security_title sold. Empty when none."),
+        Column("n_purchases", "integer", "Purchases (transaction code P) of security_title.", required=True),
+        Column("shares_purchased", "number", "Shares of security_title bought. Empty when none."),
+        Column(
+            "other_securities",
+            "string",
+            "Other non-derivative securities sold or bought under the plan, not added in (see trades).",
+        ),
+        Column("n_form4s", "integer", "Form 4 filings with these transactions.", required=True),
+        Column(
+            "date_from_llm",
+            "boolean",
+            "True when a language model read the date in at least one footnote; False when a regular expression read them all.",
+            required=True,
+        ),
+        Column(
+            "needs_review",
+            "boolean",
+            "True when one of the transactions needs review, or the adoption date is after the first transaction.",
+            required=True,
+        ),
+    ),
+)
+
 TABLES: dict[str, Table] = {
-    t.name: t for t in (FILINGS, PLANS, TRADES, PLAN_TRADE_LINKS, INSIDERS, INSIDER_COMPANIES)
+    t.name: t for t in (FILINGS, PLANS, TRADES, PLAN_TRADE_LINKS, INSIDERS, INSIDER_COMPANIES, FOOTNOTE_PLANS)
 }
 
 # Types used when casting into DuckDB.

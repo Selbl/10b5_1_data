@@ -1,10 +1,10 @@
 # Data dictionary
 
-Schema version 1.3.0. Generated from `src/tenb51/release/public_schema.py`; do not edit by hand.
+Schema version 1.4.0. Generated from `src/tenb51/release/public_schema.py`; do not edit by hand.
 
 Every table ships as Parquet (typed, recommended) and gzipped CSV (UTF-8, comma-separated, ISO dates, empty field for missing). `datapackage.json` holds the same schema in Frictionless form.
 
-Join keys: `issuer_cik` (all tables) to your own Compustat, CRSP or other data through a CIK link; `ticker` is provided for convenience but changes over time. `plans.plan_id` joins to `plan_trade_links.plan_id`, and `trade_id` joins links to `trades`. `insider_id` joins plans, trades, insiders and insider_companies.
+Join keys: `issuer_cik` (all tables) to your own Compustat, CRSP or other data through a CIK link; `ticker` is provided for convenience but changes over time. `plans.plan_id` joins to `plan_trade_links.plan_id`, and `trade_id` joins links to `trades`. `insider_id` joins plans, trades, insiders, insider_companies and footnote_plans.
 
 ## Tables
 
@@ -14,6 +14,7 @@ Join keys: `issuer_cik` (all tables) to your own Compustat, CRSP or other data t
 - [`plan_trade_links`](#plan_trade_links): Links between plans and the Form 4 trades executed under them. Links are inferred; see link_method.
 - [`insiders`](#insiders): One row per insider appearing in plans or trades.
 - [`insider_companies`](#insider_companies): One row per insider and company, to follow people who change companies. The dates are those of the filings in this release that name the person there, not hiring or departure dates.
+- [`footnote_plans`](#footnote_plans): One row per insider, company and plan adoption date given in a Form 4 footnote, with what was traded under it so far. Most of these plans were never disclosed in a 10-K, 10-Q or 8-K, so plans does not have them (plan_id is then empty). A footnote says when a plan was adopted, not its size or end. Form 4 rows replaced by a 4/A and copies for joint filers are not counted.
 
 ## filings
 
@@ -54,11 +55,12 @@ References: `filing_accession` to `filings.accession`; `insider_id` to `insiders
 | `ticker` | string |  | Ticker where known. For merging only. |
 | `insider_id` | string | yes | Insider ID (see insiders): cik:<owner CIK> when matched to Form 4 filings, otherwise name:<issuer CIK>:<normalised name>. |
 | `insider_cik` | integer |  | Reporting-owner CIK when the name was matched to Form 4 filings. |
-| `insider_name` | string | yes | Insider name as disclosed. |
+| `insider_name` | string | yes | Insider name as disclosed. A bare surname ("Mr. Kimmel") is replaced by the full name when only one insider of the company has it; notes then gives the name as disclosed. |
 | `insider_title` | string |  | Title or role as disclosed (for example Chief Financial Officer, Director). |
 | `action` | string | yes | Disclosed action. Values: `adopt`, `terminate`, `modify`. |
+| `intended_only` | boolean | yes | True when an 8-K says only that the insider intends to adopt the plan. action is then adopt, but no filing confirms that it was adopted. Leave these rows out to count adopted plans. |
 | `arrangement_type` | string | yes | rule10b5_1 for a Rule 10b5-1(c) plan, non_rule10b5_1 for a non-Rule 10b5-1 trading arrangement. Values: `rule10b5_1`, `non_rule10b5_1`, `unknown`. |
-| `action_date` | date |  | Date of adoption, modification or termination as disclosed. |
+| `action_date` | date |  | Date of adoption, modification or termination as disclosed. Empty when the text gives only another date, such as that of the announcement (see announced_date and notes). |
 | `adoption_date` | date |  | Adoption date of the plan: equal to action_date for adoptions, taken from the matched adoption for terminations. |
 | `announced_date` | date |  | Date on which the company announced the plan (on termination rows, the termination), when the filing states it ('On May 13, 2002, the Company announced...'). Not the adoption date, which is usually earlier or not given. Empty when the filing gives no such date; first_disclosed_date is then the first date the plan is known to be public. |
 | `plan_end_date` | date |  | Scheduled expiry of the plan, if disclosed. |
@@ -69,7 +71,7 @@ References: `filing_accession` to `filings.accession`; `insider_id` to `insiders
 | `filing_form` | string |  | Form type of the disclosing filing. |
 | `filing_date` | date | yes | Filing date of the disclosing filing. |
 | `period_of_report` | date |  | Fiscal period end of the disclosing filing. |
-| `notes` | string |  | What the text says about the plan that no other column holds, in fixed wording: when it was announced, when the company was told of it, the month or quarter of adoption when no day is given, and when trading under it starts. Read by rules, not by a model. Empty when none was found. |
+| `notes` | string |  | What the text says about the plan that no other column holds, in fixed wording: when it was announced, when the company was told of it, the month or quarter of adoption when no day is given, when trading under it starts and by when it ends, and a name given only as a surname. Read by rules, not by a model. Empty when none was found. |
 | `n_filings_disclosing` | integer |  | Number of filings that disclosed this event. |
 | `first_disclosed_date` | date |  | Filing date of the first filing that disclosed this event. |
 | `last_disclosed_date` | date |  | Filing date of the last filing that disclosed this event. |
@@ -77,7 +79,7 @@ References: `filing_accession` to `filings.accession`; `insider_id` to `insiders
 | `possible_repeat_of` | string |  | plan_event_id of an earlier event that may be the same one, when the filings do not say enough to be sure (usually no exact date). Keep only rows where this is empty for a conservative count of plans. |
 | `xbrl_llm_agree` | boolean |  | For events read from both XBRL tags and text: True when they match on dates and share counts. Empty when only one source exists. |
 | `n_trades_linked` | integer |  | Trades linked to this plan in plan_trade_links (on adoption rows). |
-| `plan_outcome` | string |  | What the filings show happened to the plan; the same on every row of a plan_id. The first that applies: terminated (a termination was disclosed; n_trades_linked on the adoption row says whether it traded before), traded (at least one linked trade), unknown (no adoption date or end date, the insider was not matched to Form 4s, or Form 4s are not loaded for the whole period), still_open (the end date is later than the Form 4s loaded can show), possible_trades (the insider traded in the plan's direction between adoption and end date, but nothing ties the trades to the plan), no_trades_seen (the plan ended with no such trade). no_trades_seen is not proof of a cancellation: many plans trade only above a set price. Values: `terminated`, `traded`, `possible_trades`, `no_trades_seen`, `still_open`, `unknown`. |
+| `plan_outcome` | string |  | What the filings show happened to the plan; the same on every row of a plan_id. The first that applies: intended (intended_only is true), terminated (a termination was disclosed; n_trades_linked on the adoption row says whether it traded before), traded (at least one linked trade), unknown (no adoption date or end date, the insider was not matched to Form 4s, or Form 4s are not loaded for the whole period), still_open (the end date is later than the Form 4s loaded can show), possible_trades (the insider traded in the plan's direction between adoption and end date, but nothing ties the trades to the plan), no_trades_seen (the plan ended with no such trade). no_trades_seen is not proof of a cancellation: many plans trade only above a set price. Values: `intended`, `terminated`, `traded`, `possible_trades`, `no_trades_seen`, `still_open`, `unknown`. |
 | `source_url` | string | yes | Link to the source filing on EDGAR (the 10-K, 10-Q or 8-K that disclosed the event). Every row has one. |
 | `extraction_method` | string | yes | How the row was produced: xbrl (Item 408 Inline XBRL tags), form4_xml (Form 4 XML or the SEC Insider Transactions data sets), llm (read from filing text by a language model), manual (added or fixed by a reviewed correction). Values: `xbrl`, `form4_xml`, `llm`, `manual`. |
 | `is_llm_extracted` | boolean | yes | True when the row itself was found by a language model (extraction_method = llm). Filter it out to keep only rows backed by structured SEC data. |
@@ -193,3 +195,35 @@ References: `insider_id` to `insiders.insider_id`.
 | `last_seen_date` | date |  | Filing date of the last filing that names them at this company. |
 | `n_plan_events` | integer |  | Plan events for this insider at this company. |
 | `n_trades` | integer |  | Form 4 trades for this insider at this company. |
+
+## footnote_plans
+
+One row per insider, company and plan adoption date given in a Form 4 footnote, with what was traded under it so far. Most of these plans were never disclosed in a 10-K, 10-Q or 8-K, so plans does not have them (plan_id is then empty). A footnote says when a plan was adopted, not its size or end. Form 4 rows replaced by a 4/A and copies for joint filers are not counted.
+
+Primary key: `insider_id`, `issuer_cik`, `adoption_date`.
+References: `insider_id` to `insiders.insider_id`.
+
+| Column | Type | Required | Description |
+|---|---|---|---|
+| `insider_id` | string | yes | Insider ID (see insiders). |
+| `issuer_cik` | integer | yes | Issuer CIK. |
+| `adoption_date` | date | yes | Plan adoption date given in the footnote. |
+| `insider_cik` | integer |  | Reporting-owner CIK. |
+| `insider_name` | string |  | Reporting-owner name on the latest of these Form 4s. |
+| `insider_title` | string |  | Title on the latest of these Form 4s. Officer, Director or 10% owner when it gives only the relationship. |
+| `issuer_name` | string |  | Issuer name as most recently filed, where known. |
+| `ticker` | string |  | Ticker on the latest of these Form 4s. For merging only. |
+| `plan_id` | string |  | The plan in plans that this insider adopted at this company on this date. Empty when there is none; the first when there are several. |
+| `n_matching_plans` | integer | yes | Plans in plans adopted by this insider on this date. |
+| `first_trade_date` | date |  | Date of the first transaction whose footnote gives this adoption date. |
+| `last_trade_date` | date |  | Date of the last such transaction. |
+| `n_trades` | integer | yes | Form 4 transactions whose footnote gives this adoption date, of every kind, including option exercises. |
+| `security_title` | string |  | The non-derivative security with the most shares sold or bought under the plan. The next four columns are about this security only. Empty when there was no open-market sale or purchase. |
+| `n_sales` | integer | yes | Sales (transaction code S) of security_title. |
+| `shares_sold` | number |  | Shares of security_title sold. Empty when none. |
+| `n_purchases` | integer | yes | Purchases (transaction code P) of security_title. |
+| `shares_purchased` | number |  | Shares of security_title bought. Empty when none. |
+| `other_securities` | string |  | Other non-derivative securities sold or bought under the plan, not added in (see trades). |
+| `n_form4s` | integer | yes | Form 4 filings with these transactions. |
+| `date_from_llm` | boolean | yes | True when a language model read the date in at least one footnote; False when a regular expression read them all. |
+| `needs_review` | boolean | yes | True when one of the transactions needs review, or the adoption date is after the first transaction. |

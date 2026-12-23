@@ -4,9 +4,10 @@ The 8-K routine keeps its passages and the model's answers in files, not in the 
 (docs/eightk.md). A release that includes them loads one model's answers from
 ``pipeline/8k/results/<provider>__<model>/`` and the passages next to them.
 
-Two kinds of answer are not an insider's plan, and the sentence the model quoted shows it: a plan
-someone only intends to adopt, and the company's own buyback credited to an officer who mentions
-it. ``screen`` finds them. They stay in ``extraction_records`` but do not reach ``plans``.
+The sentence the model quoted shows two kinds of answer that are not an adopted insider's plan;
+``screen`` finds them. A plan someone only intends to adopt reaches ``plans`` with ``intended_only``
+set. The company's own buyback credited to an officer who mentions it stays in
+``extraction_records`` only.
 """
 
 from __future__ import annotations
@@ -38,6 +39,13 @@ _PLANNED = re.compile(
     r"set(?:ting)? up|put(?:ting)? in place)\b",
     re.I,
 )
+# "expects to exercise the option and sell the shares via a Rule 10b5-1 plan"
+_PLANNED_SALE = re.compile(
+    r"\b(?:intends?|intention|expects?|expected|plans? to|anticipates?|proposes?)\b[^.;]{0,250}?"
+    r"\b(?:sell|sales?|purchase|buy|exercise|dispose)\b[^.;]{0,200}?"
+    r"\b(?:via|through|under|pursuant to|using|by means of)\s+an?\s+(?:[^\s.;]+\s+){0,5}?(?:10b5-1|trading plan)",
+    re.I,
+)
 _DONE = re.compile(
     r"\b(?:entered|adopted|established|implemented|instituted|executed|initiated|dated|created|set up|in place|"
     r"terminated|has filed|ha(?:s|ve) an?)\b",
@@ -62,6 +70,12 @@ def screen(record: dict, evidence: str) -> str | None:
     text = re.sub(r"\s+", " ", evidence)
     if record["action"] == "adopt" and _PLANNED.search(text):
         return "check" if record.get("plan_date") or _DONE.search(text) else "planned"
+    if (
+        record["action"] == "adopt"
+        and _PLANNED_SALE.search(text)
+        and not (record.get("plan_date") or _DONE.search(text))
+    ):
+        return "planned"
     if _BUYBACK.search(text) and not _PERSON.search(text) and not _names(record["insider_name"], text):
         return "buyback"
     return None
@@ -82,12 +96,22 @@ def screen_answers(results: Path) -> list[tuple[int, str]]:
     for i, r in enumerate(_read(results / "plan_records.jsonl.gz")):
         by_passage[(r["accession"], r["passage_sha256"])].append((i, r))
     verdicts = []
+    planned = set()
+    silent = []  # undated adoptions whose own quote says neither that they happened nor that they are intended
     for key, rows in by_passage.items():
         quotes = evidence.get(key, [])
         if len(quotes) != len(rows):  # a quote cannot be tied to its answer
             continue
-        verdicts += [(i, v) for (i, r), quote in zip(rows, quotes, strict=True) if (v := screen(r, quote))]
-    return verdicts
+        for (i, r), quote in zip(rows, quotes, strict=True):
+            who = (r["accession"], r["insider_name"])
+            if v := screen(r, quote):
+                verdicts.append((i, v))
+                if v == "planned":
+                    planned.add(who)
+            elif r["action"] == "adopt" and not r.get("plan_date") and not _DONE.search(quote):
+                silent.append((i, who))
+    # The form says "intends to adopt" and its press release only describes the plan.
+    return verdicts + [(i, "planned") for i, who in silent if who in planned]
 
 
 def load_eightk(con: duckdb.DuckDBPyConnection, results: Path) -> int:
@@ -121,9 +145,10 @@ def load_eightk(con: duckdb.DuckDBPyConnection, results: Path) -> int:
         con.executemany("INSERT INTO eightk_verdicts VALUES (?, ?)", verdicts)
     con.execute("""
         CREATE TABLE eightk_plan_records AS
-        SELECT r.* REPLACE (coalesce(r.needs_review, FALSE) OR v.verdict IS NOT NULL AS needs_review)
+        SELECT r.* REPLACE (coalesce(r.needs_review, FALSE) OR v.verdict IS NOT DISTINCT FROM 'check' AS needs_review),
+               v.verdict IS NOT DISTINCT FROM 'planned' AS intended_only
         FROM eightk_records r LEFT JOIN eightk_verdicts v ON v.pos = r.rowid
-        WHERE v.verdict IS NULL OR v.verdict = 'check'
+        WHERE v.verdict IS DISTINCT FROM 'buyback'
         ORDER BY r.rowid""")
     return con.execute("""
         SELECT count(DISTINCT passage_sha256) FROM eightk_queue

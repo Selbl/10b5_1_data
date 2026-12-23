@@ -49,13 +49,22 @@ _ACTED = {
     "modify": re.compile(r"\b(?:(?<!as )amend(?:ed|ment)?|modif(?:ied|ication)|extended|revised)\b", re.I),
     "terminate": re.compile(r"\b(?:terminat(?:ed|ion)|cancell?ed|cancellation|discontinued)\b", re.I),
 }
+_DATED_ACT = {
+    k: re.compile(
+        p.pattern
+        + r"|\b(?:signed|executed|created)\b|\bplans?,?\s+(?:(?:which|that)\s+)?(?:is\s+|are\s+|becomes?\s+)?(?=dated\b|effective\b)",
+        re.I,
+    )
+    for k, p in _ACTED.items()
+}
 _ANY_ACT = re.compile("|".join(p.pattern for p in _ACTED.values()), re.I)
 _START = re.compile(
     r"\b(?:commenc(?:e|es|ed|ing)|begin(?:s|ning)?|start(?:s|ed|ing)?|into\s+effect)\s+"
-    r"(?:(?:no|not)\s+(?:earlier|sooner)\s+than\s+|on\s+or\s+(?:about|after)\s+|on\s+|after\s+|as\s+of\s+)?"
+    r"(?:(?:no|not)\s+(?:earlier|sooner)\s+than\s+(?:[^\s.;]+\s+){0,8}?(?:on\s+)?|on\s+or\s+(?:about|after)\s+|on\s+|after\s+|as\s+of\s+)?"
     rf"(?:{_DAY})",
     re.I,
 )
+_DEAL = re.compile(r"\b(?:sell|sale|exercise|purchase|buy|diversif\w+)\b", re.I)
 # Another date sits between a verb and the plan's own: "established a plan for options expiring in March".
 _OTHER_DATE = re.compile(
     r"\b(?:expir|end(?:s|ing)?\b|begin|commenc|start|grant|until|through|vest|terminat|sales?\s+(?:will|may)|acquir|complet)",
@@ -80,6 +89,9 @@ _BACK_REFERENCE = re.compile(
     r"\b(?:as|previously|(?:which|that)\s+(?:was|were))\s+(?:previously\s+)?(?:announced|disclosed|reported)\b",
     re.I,
 )
+_EFFECTIVE = re.compile(rf"\bplans?\b[^.;]{{0,30}}?\beffective\s+(?:on\s+|as\s+of\s+)?(?:{_DAY})", re.I)
+_TODAY = re.compile(r"\bannounc(?:ed|es|ing)\s+today\b|\btoday\s+(?:announc|issued)", re.I)
+_EVENT_DATE = re.compile(rf"\bevent\s+reported\s*\)?\s*:?\s*\|?\s*(?:{_DAY})", re.I)
 _TRADE_FORM = re.compile(r"\bforms?\s+(?:4|144)\b", re.I)
 _HEADER = re.compile(r"^.*(?:earliest\s+event\s+reported|\bitem\s+\d\.\d\d\.?)", re.I)
 _ABBREVIATION = re.compile(
@@ -197,9 +209,17 @@ def read_context(
     alone = not rest
     act = _ACTED[action]
     announced, notified, periods, starts = [], [], [], []
-    for s in sentences(passage):
+    lead_in: list[
+        tuple[int, dt.date | None]
+    ] = []  # announced deals of this insider, before the plan is named
+    lead_dates = []
+    for i, s in enumerate(sentences(passage)):
         s = _HEADER.sub("", s)
         if not _PLAN.search(_NOT_A_TRADING_PLAN.sub("", s)):
+            # "On May 1 the Company announced that Ms. Doe intends to exercise her options. She expects
+            # to sell the shares via a 10b5-1 plan."
+            if action == "adopt" and surname in normalize_name(s).split() and _DEAL.search(s):
+                lead_in += [(i, d) for d in _dates_near(_ANNOUNCE, s) if not _TRADE_FORM.search(s)]
             continue
         words = set(normalize_name(s).split())
         named = surname in words
@@ -207,11 +227,18 @@ def read_context(
             continue
         if _EARLIER_PLAN.search(s) or (action != "terminate" and _ENDED.search(s)):
             continue
+        if named:
+            lead_dates += [d for j, d in lead_in if i - j <= 2]
         if action == "adopt" or act.search(s):
             # A plan's end or change has its own announcement, not that of the plan it ends.
             of_plan = action != "adopt" and (_BACK_REFERENCE.search(s) or _ACTED["adopt"].search(s))
             if not of_plan and not _TRADE_FORM.search(s):  # "filed a Form 4 which disclosed sales"
-                announced += [(named, d) for d in _dates_near(_ANNOUNCE, s)]
+                found = list(_dates_near(_ANNOUNCE, s))
+                if not found and _TODAY.search(s) and (event := _EVENT_DATE.search(passage)):
+                    # "announced today", in an 8-K filed on the day of its event. An earlier event may be
+                    # the adoption itself.
+                    found = [d for d in [_as_date(event)] if d == filed]
+                announced += [(named, d) for d in found]
             if act.search(s):  # not "was informed that she sold shares under the plan"
                 notified += [(named, d) for d in _dates_near(_NOTIFIED, s)]
             if not action_date:
@@ -219,6 +246,9 @@ def read_context(
         if action != "terminate" and (named or alone):
             # not "during the period beginning February 1 and ending February 3, each adopted a plan"
             starts += [(named, _as_date(m)) for m in _START.finditer(s) if not act.search(s, m.end())]
+            # "adopted a plan effective December 3": when trading starts, if that is still to come
+            later = [_as_date(m) for m in _EFFECTIVE.finditer(s)]
+            starts += [(named, d) for d in later if d and filed and d > filed]
 
     def pick(found: list[tuple[bool, object]]):
         own = [v for named, v in found if named]
@@ -234,11 +264,45 @@ def read_context(
         period = None
     told, start = past(pick(notified)), pick(starts)
     return Context(
-        past(pick(announced)),
+        past(pick(announced) if announced else _only(lead_dates)),
         told if told != action_date else None,
         period,
         start if start and (not action_date or start > action_date) else None,
     )
+
+
+_LINKS_DATE = re.compile(r"\b(?:on|of|dated|effective|as\s+of)\s*(?:or\s+about\s+)?$", re.I)
+_NAMES_RELEASE = re.compile(r"\b(?:release|report|8-k|regarding|announc\w+|reported|disclosed)\b", re.I)
+
+
+def says_when(passage: str, action: str, day: dt.date) -> bool:
+    """Whether ``passage`` ties ``day`` to the adoption (or other ``action``) itself.
+
+    False for "On May 1 the Company announced that she has adopted a plan": May 1 is then the date
+    of the announcement only. Used where a model gave the announcement date as the plan's date.
+    """
+    act = _DATED_ACT[action]
+    for s in sentences(passage):
+        s = _HEADER.sub("", s)
+        if not _PLAN.search(_NOT_A_TRADING_PLAN.sub("", s)) or "duly authorized" in s:
+            continue
+        for d in _DATE.finditer(s):
+            # "announced on May 1 that she adopted", "a press release dated May 1", "On May 1 the Company announced"
+            if _as_date(d) != day or _NAMES_RELEASE.search(s[max(0, d.start() - 40) : d.start()]):
+                continue
+            for a in act.finditer(s):
+                before = d.end() <= a.start()
+                between = s[d.end() : a.start()] if before else s[a.end() : d.start()]
+                if len(between) > 250 or _NAMES_RELEASE.search(between) or _DATE.search(between):
+                    continue
+                if before:
+                    # not "CONTACT: May 1, 2008 | Jane Doe Adopts Trading Plan", a press release's own date
+                    if d.start() < 3 or re.search(r"\b(?:on|effective|as\s+of)\s*$", s[: d.start()], re.I):
+                        return True
+                    continue
+                if _LINKS_DATE.search(s[: d.start()]) and not _ANNOUNCE.search(s[d.end() :][:200]):
+                    return True
+    return False
 
 
 CONTEXT_FIELDS = tuple(f.name for f in fields(Context))
@@ -253,6 +317,8 @@ def share_context(kept: dict, repeats: list[dict]) -> None:
         if f != "action_period" and value and kept["action_date"] and value < kept["action_date"]:
             value = None
         kept[f] = value
+    # Intended in one filing and adopted in another: adopted.
+    kept["intended_only"] = all(e.get("intended_only") for e in [kept, *repeats])
 
 
 _ACTION_WORD = {"adopt": "Adopted", "modify": "Modified", "terminate": "Terminated"}
@@ -261,12 +327,18 @@ _ACTION_WORD = {"adopt": "Adopted", "modify": "Modified", "terminate": "Terminat
 def notes(e: dict) -> str | None:
     """The ``notes`` text of a plan event, from the context fields set on it."""
     parts = []
+    if e.get("intended_only"):
+        parts.append("The filing says the insider intends to adopt the plan, not that it was adopted.")
     if e.get("announced_date"):
         parts.append(f"Announced by the company on {e['announced_date']}.")
     if e.get("notified_date"):
         parts.append(f"The company was told of it on {e['notified_date']}.")
-    if e.get("action_period") and not e.get("action_date"):
+    if e.get("action_period") and not e.get("action_date") and not e.get("intended_only"):
         parts.append(f"{_ACTION_WORD[e['action']]} in {e['action_period']}, exact day not given.")
-    if e.get("start_date"):
-        parts.append(f"Trading under the plan starts on or after {e['start_date']}.")
+    start, end = e.get("start_date"), e.get("plan_end_date")
+    if start:
+        until = f" and ends by {end}" if end and end > start else ""
+        parts.append(f"Trading under the plan starts on or after {start}{until}.")
+    if e.get("named_only_as"):
+        parts.append(f'The filing names only "{e["named_only_as"]}".')
     return " ".join(parts) or None

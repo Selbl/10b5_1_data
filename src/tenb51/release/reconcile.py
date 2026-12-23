@@ -25,6 +25,7 @@ tables in the connection's ``main`` schema, with the columns of
   checkbox and the plan's date window.
 * ``filings`` holds every screened 10-K/10-Q, and the 8-Ks and Form 4s that report a plan or a
   trade under one.
+* ``footnote_plans`` lists the plans that Form 4 footnotes date, with the trades reported under each.
 * ``plan_outcome`` sums up what happened to each plan, from its termination and trades.
 """
 
@@ -39,9 +40,9 @@ import duckdb
 
 from tenb51.schema import make_insider_id, make_plan_id, normalize_name
 
-from .context import notes, read_context
+from .context import notes, read_context, says_when
 from .eightk_source import has_eightk
-from .matching import best_unique, collapse_repeats, is_entity, is_group, name_score, surname_only
+from .matching import best_unique, collapse_repeats, full_name, is_entity, is_group, name_score, surname_only
 from .public_schema import DUCKDB_TYPES, TABLES
 
 TEN_K_Q = "(form LIKE '10-K%' OR form LIKE '10-Q%')"
@@ -80,6 +81,9 @@ class ReconcileStats:
     eightk_plan_events: int = 0
     group_names_flagged: int = 0
     eightk_set_aside: int = 0
+    intended_only: int = 0
+    surnames_completed: int = 0
+    announcement_dates_cleared: int = 0
     announced_dates: int = 0
     events_with_notes: int = 0
     notes: list[str] = field(default_factory=list)
@@ -261,7 +265,7 @@ def _assign_insiders(
         people: dict[object, set[str]] = defaultdict(set)  # insider_id -> names seen
         rest: list[tuple[str, bool]] = []
         for name in sorted(by_name):
-            owner, ambiguous = best_unique(name, entities if is_entity(name) else filers)
+            owner, ambiguous = best_unique(name, entities if is_entity(name) else filers, surname_first=True)
             if owner:
                 iid = make_insider_id(name, cik, owner)
                 ids[name] = (owner, iid)
@@ -279,9 +283,26 @@ def _assign_insiders(
             ids[name] = (owner, iid)
             people[iid].add(name)
         for name, evs in by_name.items():
+            full = _full_name(name, ids[name], people, filers)
             for e in evs:
                 e["insider_cik"], e["insider_id"] = ids[name]
+                if full:
+                    e["insider_name"], e["named_only_as"] = full, name
+                    stats.surnames_completed += 1
                 stats.insiders_matched_to_cik += ids[name][0] is not None
+
+
+def _full_name(name: str, found: tuple, people: dict, filers: dict) -> str | None:
+    """The full name of an insider a filing calls only "Mr. Kimmel": from another filing, else from Form 4."""
+    if not surname_only(name):
+        return None
+    owner, iid = found
+    known = [n for n in people[iid] if len(normalize_name(n).split()) > 1]
+    if known:
+        return max(sorted(known), key=len)
+    return next(
+        filter(None, (full_name(name, n) for n in sorted(filers.get(owner, ()), key=len, reverse=True))), None
+    )
 
 
 def _supersessions(
@@ -400,6 +421,7 @@ def build_plans(con, tables: set[str], stats: ReconcileStats) -> tuple[list[dict
                 "insider_name": r["insider_name"],
                 "insider_title": r.get("insider_title"),
                 "action": r["action"],
+                "intended_only": bool(r.get("intended_only")),
                 "arrangement_type": r.get("arrangement_type") or "unknown",
                 "action_date": r.get("plan_date"),
                 "plan_end_date": r.get("plan_end_date"),
@@ -435,11 +457,12 @@ def build_plans(con, tables: set[str], stats: ReconcileStats) -> tuple[list[dict
                 stats.notes.append(f"{acc}: plan records with no matching filing row")
             events.append(e)
 
-    _read_contexts(con, tables, events)
+    _read_contexts(con, tables, events, stats)
     _assign_insiders(events, owners, stats)
     events, stats.duplicate_events_dropped = collapse_repeats(events)
     for e in events:
         e["notes"] = notes(e)
+    stats.intended_only = sum(e["intended_only"] for e in events)
     stats.announced_dates = sum(e["announced_date"] is not None for e in events)
     stats.events_with_notes = sum(e["notes"] is not None for e in events)
     stats.possible_repeats = sum(e["possible_repeat_of"] is not None for e in events)
@@ -447,8 +470,12 @@ def build_plans(con, tables: set[str], stats: ReconcileStats) -> tuple[list[dict
     return events, filings
 
 
-def _read_contexts(con, tables: set[str], events: list[dict]) -> None:
-    """Set the context fields (announcement date and the like) from the passage each event was read from."""
+def _read_contexts(con, tables: set[str], events: list[dict], stats: ReconcileStats) -> None:
+    """Set the context fields (announcement date and the like) from the passage each event was read from.
+
+    Where a model gave the announcement date as the plan's date and the passage does not say the
+    plan was adopted that day, ``action_date`` is emptied.
+    """
     by_passage: dict[tuple, list[dict]] = defaultdict(list)
     for e in events:
         if e.get("passage_sha256"):
@@ -469,11 +496,20 @@ def _read_contexts(con, tables: set[str], events: list[dict]) -> None:
             FROM {queue} SEMI JOIN context_keys USING (accession, passage_sha256)""")
         for acc, sha, text in cur.fetchall():
             here = by_passage[(acc, sha)]
+            names = [e["insider_name"] for e in here]
             for e in here:
-                context = read_context(
-                    text, e["insider_name"], e["action"], filed=e["filing_date"], action_date=e["action_date"],
-                    others=[o["insider_name"] for o in here],
-                )  # fmt: skip
+                args = dict(filed=e["filing_date"], others=names)
+                day = e["action_date"]
+                context = read_context(text, e["insider_name"], e["action"], action_date=day, **args)
+                if (
+                    day
+                    and context.announced_date == day
+                    and e["extraction_method"] == "llm"
+                    and not says_when(text, e["action"], day)
+                ):
+                    e["action_date"] = None
+                    stats.announcement_dates_cleared += 1
+                    context = read_context(text, e["insider_name"], e["action"], **args)
                 e.update(vars(context))
     con.execute("DROP TABLE context_keys")
 
@@ -498,7 +534,8 @@ def _assign_plan_ids(events: list[dict], stats: ReconcileStats) -> None:
         if e["action"] in ("adopt", "modify"):
             e["adoption_date"] = e["action_date"]
             e["plan_id"] = plan_id(e, e["arrangement_type"])
-            adoptions[(e["issuer_cik"], e["insider_id"])].append(e)
+            if not e["intended_only"]:
+                adoptions[(e["issuer_cik"], e["insider_id"])].append(e)
     ended: set[str] = set()
     for e in ordered:
         if e["action"] != "terminate":
@@ -697,7 +734,7 @@ def _create_links(con) -> None:
                coalesce(min(t.action_date), max(a.plan_end_date)) AS end_date
         FROM plans a
         LEFT JOIN plans t ON t.plan_id = a.plan_id AND t.action = 'terminate'
-        WHERE a.action IN ('adopt', 'modify') AND a.action_date IS NOT NULL
+        WHERE a.action IN ('adopt', 'modify') AND a.action_date IS NOT NULL AND NOT a.intended_only
         GROUP BY ALL""")
     con.execute(f"""
         CREATE TABLE plan_trade_links AS
@@ -724,7 +761,7 @@ def _create_links(con) -> None:
 def _set_outcomes(con) -> None:
     """Fill ``plans.plan_outcome``: one value per plan, on all its rows.
 
-    The first that applies: terminated, traded, unknown, still_open, possible_trades,
+    The first that applies: intended, terminated, traded, unknown, still_open, possible_trades,
     no_trades_seen. "No trades" is only said when Form 4s are loaded for the whole window: every
     month from adoption to the end date, and far enough past it for the last trade to be reported.
     """
@@ -733,6 +770,7 @@ def _set_outcomes(con) -> None:
         WITH pl AS (
             SELECT plan_id, min(issuer_cik) AS issuer_cik, min(insider_id) AS insider_id,
                    min(insider_cik) AS insider_cik, bool_or(action = 'terminate') AS ended,
+                   bool_and(intended_only) AS intended,
                    min(action_date) FILTER (WHERE action <> 'terminate') AS s,
                    max(plan_end_date) FILTER (WHERE action <> 'terminate') AS e,
                    bool_or(direction = 'purchase') AS buys, bool_or(direction = 'sale') AS sells
@@ -754,6 +792,7 @@ def _set_outcomes(con) -> None:
                    OR (t.transaction_code = 'P' AND NOT (sells AND NOT buys)))
         )
         SELECT plan_id, CASE
+            WHEN intended THEN 'intended'
             WHEN ended THEN 'terminated'
             WHEN plan_id IN (SELECT plan_id FROM plan_trade_links) THEN 'traded'
             WHEN s IS NULL OR e IS NULL OR insider_cik IS NULL OR d IS NULL THEN 'unknown'
@@ -764,6 +803,62 @@ def _set_outcomes(con) -> None:
         FROM pl CROSS JOIN cutoff""")
     con.execute("UPDATE plans SET plan_outcome = o.outcome FROM outcomes o WHERE o.plan_id = plans.plan_id")
     con.execute("DROP TABLE outcomes")
+
+
+def _create_footnote_plans(con) -> None:
+    """One row per insider, company and plan adoption date that a Form 4 footnote gives.
+
+    Rows a later 4/A replaced and the copies for joint filers are left out. Shares are added up
+    only within one security, the one with the most shares sold or bought, and sales and purchases apart.
+    """
+    con.execute("""
+        CREATE TABLE footnote_plans AS
+        WITH t AS (
+            SELECT *, footnote_plan_adoption_date AS d,
+                   NOT is_derivative AND transaction_code IN ('S', 'P') AND shares IS NOT NULL AS counted,
+                   -- "Common Stock, par value $0.01" and "COMMON STOCK" are one security
+                   coalesce(trim(regexp_replace(regexp_replace(regexp_replace(lower(security_title),
+                       '[,( ]*(\\$ ?[0-9.]+ )?(no )?par value.*$', ''), '[^a-z0-9]+', ' ', 'g'), '\\bshares\\b', 'share')), '') AS sec
+            FROM trades
+            WHERE footnote_plan_adoption_date IS NOT NULL AND superseded_by IS NULL AND NOT is_joint_filer_copy
+        ), per_sec AS (
+            SELECT insider_id, issuer_cik, d, sec, min(security_title) AS title
+            FROM t WHERE counted GROUP BY insider_id, issuer_cik, d, sec
+            QUALIFY row_number() OVER (PARTITION BY insider_id, issuer_cik, d ORDER BY sum(shares) DESC, sec) = 1
+        ), g AS (
+            SELECT t.insider_id, t.issuer_cik, t.d, max(t.insider_cik) AS insider_cik,
+                   max_by(t.insider_name, (t.filing_date, t.trade_id)) AS insider_name,
+                   max_by(coalesce(nullif(trim(t.officer_title), ''),
+                          CASE WHEN t.is_officer THEN 'Officer' WHEN t.is_director THEN 'Director'
+                               WHEN t.is_ten_percent_owner THEN '10% owner' END), (t.filing_date, t.trade_id)) AS title,
+                   max_by(t.ticker, (t.filing_date, t.trade_id)) AS ticker,
+                   any_value(m.title) AS security_title,
+                   sum(t.shares) FILTER (WHERE t.counted AND t.sec = m.sec AND t.transaction_code = 'S') AS shares_sold,
+                   sum(t.shares) FILTER (WHERE t.counted AND t.sec = m.sec AND t.transaction_code = 'P') AS shares_purchased,
+                   count(*) FILTER (WHERE t.counted AND t.sec = m.sec AND t.transaction_code = 'S') AS n_sales,
+                   count(*) FILTER (WHERE t.counted AND t.sec = m.sec AND t.transaction_code = 'P') AS n_purchases,
+                   count(*) AS n_trades,
+                   string_agg(DISTINCT t.security_title, '; ' ORDER BY t.security_title)
+                       FILTER (WHERE t.counted AND t.sec <> m.sec) AS other_securities,
+                   min(t.transaction_date) AS first_trade_date, max(t.transaction_date) AS last_trade_date,
+                   count(DISTINCT t.accession) AS n_form4s,
+                   bool_or(coalesce(t.llm_filled_fields, '') = 'footnote_plan_adoption_date') AS is_llm_extracted,
+                   bool_or(t.needs_review) OR coalesce(t.d > min(t.transaction_date), FALSE) AS needs_review
+            FROM t LEFT JOIN per_sec m USING (insider_id, issuer_cik, d)
+            GROUP BY t.insider_id, t.issuer_cik, t.d
+        ), p AS (
+            SELECT insider_id, issuer_cik, action_date AS d, min_by(plan_id, plan_event_id) AS plan_id,
+                   count(DISTINCT plan_id) AS n
+            FROM plans WHERE action IN ('adopt', 'modify') AND action_date IS NOT NULL AND NOT intended_only
+            GROUP BY ALL
+        ), names AS (
+            SELECT issuer_cik, max_by(issuer_name, (filing_date, accession)) AS issuer_name FROM filings GROUP BY 1
+        )
+        SELECT g.insider_id, g.issuer_cik, g.d AS adoption_date, insider_cik, insider_name, title AS insider_title,
+               issuer_name, ticker, p.plan_id, coalesce(p.n, 0) AS n_matching_plans, first_trade_date, last_trade_date,
+               n_trades, security_title, n_sales, shares_sold, n_purchases, shares_purchased, other_securities,
+               n_form4s, is_llm_extracted AS date_from_llm, needs_review
+        FROM g LEFT JOIN p USING (insider_id, issuer_cik, d) LEFT JOIN names USING (issuer_cik)""")
 
 
 def _add_plan_filings(con) -> None:
@@ -903,13 +998,13 @@ def reconcile(con: duckdb.DuckDBPyConnection) -> ReconcileStats:
 def build_dependents(con: duckdb.DuckDBPyConnection, after_links=None) -> None:
     """Create the tables and columns that follow from the (corrected) plans and trades.
 
-    These are plan_trade_links, insiders, insider_companies, the 8-K and Form 4 rows of filings,
+    These are plan_trade_links, insiders, insider_companies, footnote_plans, the 8-K and Form 4 rows of filings,
     the trade counts and the plan outcomes.
 
     ``after_links`` is called between the two, so link corrections can apply before
     the insider counts are taken.
     """
-    for t in ("plan_trade_links", "insiders", "insider_companies"):
+    for t in ("plan_trade_links", "insiders", "insider_companies", "footnote_plans"):
         con.execute(f'DROP TABLE IF EXISTS "{t}"')
     con.execute("DROP TABLE IF EXISTS plan_windows")
     _create_links(con)
@@ -920,5 +1015,6 @@ def build_dependents(con: duckdb.DuckDBPyConnection, after_links=None) -> None:
             (SELECT count(*) FROM plan_trade_links l WHERE l.plan_id = plans.plan_id), 0) END""")
     _set_outcomes(con)
     _add_plan_filings(con)
+    _create_footnote_plans(con)
     _create_insiders(con)
     _create_insider_companies(con)

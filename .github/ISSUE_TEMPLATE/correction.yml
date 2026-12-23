@@ -32,7 +32,7 @@ body:
     id: table
     attributes:
       label: Table
-      options: [plans, trades, plan_trade_links, filings, insiders, insider_companies]
+      options: [plans, trades, plan_trade_links, filings, insiders, insider_companies, footnote_plans]
     validations:
       required: true
   - type: input

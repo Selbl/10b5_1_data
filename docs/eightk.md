@@ -48,9 +48,10 @@ given a folder of checked answers:
 Claude Haiku 5.5 read all of them on 2026-12-23 for $1.85, and its answers passed the check in
 [validation/8k](../validation/8k/README.md), so releases use this folder.
 
-Two kinds of answer are kept out of `plans`, judged by the sentence the model quoted
-(`src/tenb51/release/eightk_source.py`): an undated plan someone only intends to adopt, and the
-company's own buyback credited to an officer. They stay in `extraction_records`. A plan announced
+Two kinds of answer are treated apart, judged by the sentence the model quoted
+(`src/tenb51/release/eightk_source.py`). An undated plan someone only intends to adopt is in `plans`
+with `intended_only` set. The company's own buyback credited to an officer is left out of `plans` and
+stays in `extraction_records`. A plan announced
 for a stated day, or a sentence that says both, is kept and marked `needs_review`.
 
 The rest go through the same name matching and repeat rules as 10-K and 10-Q plans

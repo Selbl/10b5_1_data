@@ -6,7 +6,7 @@
 import * as duckdb from "https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.30.0/+esm";
 
 const PAGE = 50;
-const TABLES = ["plans", "trades", "plan_trade_links", "filings", "insiders", "insider_companies"];
+const TABLES = ["plans", "trades", "plan_trade_links", "filings", "insiders", "insider_companies", "footnote_plans"];
 const ACTION_LABEL = { adopt: "Adopted", terminate: "Terminated", modify: "Modified" };
 const TYPE_LABEL = { rule10b5_1: "Rule 10b5-1", non_rule10b5_1: "Non-Rule", unknown: "Type unknown" };
 const METHOD_LABEL = { xbrl: "XBRL", form4_xml: "Form 4", llm: "LLM", manual: "Corrected" };

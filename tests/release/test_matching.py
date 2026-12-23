@@ -131,8 +131,11 @@ def test_a_name_that_fits_two_people_fits_none():
     people = {1: {"SMITH JOHN A"}, 2: {"SMITH JOHN B"}, 3: {"HOUSTON ANDREW"}}
     assert best_unique("John Smith", people) == (None, True)
     assert best_unique("John A. Smith", people) == (1, False)
-    assert best_unique("Mr. Houston", people) == (3, False)
-    assert best_unique("Mr. Smith", people) == (None, True)
+    assert best_unique("Mr. Houston", people, surname_first=True) == (3, False)
+    assert best_unique("Mr. Smith", people, surname_first=True) == (None, True)
+    assert best_unique("Mr. Andrew", people, surname_first=True) == (None, False)  # a first name
+    assert best_unique("Mr. Horn", {4: {"VAN HORN RICHARD"}}, surname_first=True) == (4, False)
+    assert best_unique("Mr. Houston", {5: {"Andrew Houston"}}) == (5, False)
 
 
 def test_a_trust_is_not_the_person():
