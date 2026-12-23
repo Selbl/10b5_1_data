@@ -36,3 +36,19 @@ The rules were written after reading the filings' text for all 89 dates, the cha
 error rate from that reading is independent.
 
 New totals are the most the plan allows, before shares withheld for tax, as in the rest of the column.
+
+## Decision
+
+The maintainer accepted the second reading's share counts and asked for the dates
+to be corrected by hand. Every date was read again in the filing. The result is in
+`data/corrections/corrections.csv`, against v2026.12.5:
+
+- `accepted`: 387 plan rows. The adoption dates of 14 ended plans, which had been
+  matched to the wrong plan or left empty, are included.
+- `pending`: 24 rows that wait for the maintainer. 22 were found by looking for
+  the same date mistakes in the other plan rows from 2023 on; two are from this
+  reading. They are rows that are not plans or repeat another row, years that look
+  like typing errors, and start or end dates stored as adoption dates. A build
+  ignores them.
+- Kim Rivers's termination (`0001754195-26-000069:01`) keeps its date. The later
+  date is only a plan to terminate, and it falls after the filing.
