@@ -46,14 +46,23 @@ def test_quarters_split_at_quarter_ends():
 
 
 class FakeFts:
-    def __init__(self, hits):
-        self.hits = hits
+    offline = True  # no sleeping between retries
 
-    def get_json(self, url):
+    def __init__(self, hits, errors=0):
+        self.hits = hits
+        self.errors = errors  # this many error answers first, as EDGAR sometimes gives
+        self.calls = []
+
+    def get_bytes(self, url, refresh=False):
+        import json
+
+        self.calls.append(refresh)
+        if self.errors:
+            self.errors -= 1
+            return json.dumps({"errorType": "ConnectionError", "errorMessage": "getaddrinfo EBUSY"}).encode()
         off = int(url.split("from=")[1]) if "from=" in url else 0
-        return {
-            "hits": {"total": {"value": len(self.hits), "relation": "eq"}, "hits": self.hits[off : off + 100]}
-        }
+        body = {"total": {"value": len(self.hits), "relation": "eq"}, "hits": self.hits[off : off + 100]}
+        return json.dumps({"hits": body}).encode()
 
 
 def test_fts_keeps_main_documents_once():
@@ -131,3 +140,28 @@ def test_form4_pass_fills_gaps_left_by_a_later_from(monkeypatch, tmp_path):
     )
     assert res.exit_code == 0, res.output
     assert called == [(2025, 1), (2025, 2), (2025, 3), (2025, 4), (2026, 2)]
+
+
+def test_fts_error_answer_is_retried_not_read_as_no_hits():
+    import pytest
+
+    hit = {"_id": "a:x.htm", "_source": {"adsh": "0000000042-03-000001", "file_type": "10-Q",
+           "ciks": ["0000000042"], "display_names": ["Acme"], "form": "10-Q", "file_date": "2003-11-14"}}  # fmt: skip
+    client = FakeFts([hit], errors=2)
+    es = list(fts.primary_entries(client, '"10b5-1"', date(2003, 10, 1), date(2003, 12, 31)))
+    assert len(es) == 1 and client.calls == [False, True, True]  # the cached error is fetched again
+    with pytest.raises(fts.FtsError):
+        list(fts.primary_entries(FakeFts([hit], errors=10**6), '"10b5-1"', date(2003, 10, 1), date(2003, 12, 31)))
+
+
+def test_fts_range_that_always_fails_is_split():
+    class Picky(FakeFts):
+        def get_bytes(self, url, refresh=False):
+            if "startdt=2003-10-01&enddt=2003-12-31" in url:
+                return b'{"errorType": "ConnectionError"}'
+            return super().get_bytes(url, refresh)
+
+    hit = {"_id": "a:x.htm", "_source": {"adsh": "0000000042-03-000001", "file_type": "10-Q",
+           "ciks": ["0000000042"], "display_names": ["Acme"], "form": "10-Q", "file_date": "2003-11-14"}}  # fmt: skip
+    hs = fts.hits(Picky([hit]), '"10b5-1"', date(2003, 10, 1), date(2003, 12, 31))
+    assert len(hs) == 2  # one per half (the fake answers every range with the same hit)
