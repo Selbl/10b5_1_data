@@ -12,6 +12,7 @@ Output, under ``<out>/<version>/``::
     datapackage.json              Frictionless descriptor with the schema
     DATA_DICTIONARY.md            human-readable column reference
     RELEASE_NOTES.md              counts, LLM share, review flags, corrections
+    extraction_*.parquet          the passages the language model read and what it answered
     manifest.json                 version, schema version, sha256 and row counts
     corrections_applied.csv       the accepted corrections used in this build
     LICENSE-DATA.md, CITATION.cff copied from the repository
@@ -34,7 +35,7 @@ import duckdb
 from . import corrections as corr
 from .dictionary import render_data_dictionary
 from .public_schema import EDGAR_ARCHIVE, RELEASE_SCHEMA_VERSION, TABLES, Table
-from .reconcile import ReconcileStats, build_dependents, reconcile
+from .reconcile import ReconcileStats, _wh_tables, build_dependents, reconcile
 
 VERSION_RE = re.compile(r"^v(\d{4})\.(0[1-9]|1[0-2])(?:\.(\d+))?$")
 DATASET_NAME = "10b5-1-plans"
@@ -236,6 +237,35 @@ def write_tables(con: duckdb.DuckDBPyConnection, out: Path) -> dict[str, dict]:
     return files
 
 
+# What the language model was given and what it answered, straight from the warehouse, so a
+# reader can check any extracted row without running a model. File name -> warehouse table.
+EXTRACTION_FILES = {
+    "extraction_passages": "llm_queue",
+    "extraction_runs": "llm_runs",
+    "extraction_records": "plan_records",
+}
+
+
+def write_extraction(con: duckdb.DuckDBPyConnection, out: Path) -> dict[str, dict]:
+    """The passages, the model's runs over them, and every record read, before reconciliation."""
+    files: dict[str, dict] = {}
+    for name, table in EXTRACTION_FILES.items():
+        if table not in _wh_tables(con):
+            continue
+        path = out / f"{name}.parquet"
+        con.execute(
+            f"COPY (SELECT * FROM wh.{table} ORDER BY ALL) "
+            f"TO '{path.as_posix()}' (FORMAT PARQUET, COMPRESSION ZSTD, ROW_GROUP_SIZE 100000)"
+        )
+        files[name] = {
+            "rows": con.execute(f'SELECT count(*) FROM wh."{table}"').fetchone()[0],
+            "path": path.name,
+            "bytes": path.stat().st_size,
+            "sha256": _sha256(path),
+        }
+    return files
+
+
 def datapackage(version: str, files: dict[str, dict], released: str) -> dict:
     resources = []
     for name, table in TABLES.items():
@@ -329,6 +359,9 @@ def render_release_notes(
         "|---|---:|---:|---:|---:|",
         f"| plans | {p['rows']:,} | {p['llm_rows']:,} | {p['needs_review']:,} | {p['corrected']:,} |",
         f"| trades | {t['rows']:,} | {t['llm_rows']:,} | {t['needs_review']:,} | {t['corrected']:,} |",
+        "",
+        "`extraction_passages`, `extraction_runs` and `extraction_records` hold the passages the language "
+        "model read and what it answered, before reconciliation (docs/reproduce.md).",
         "",
         f"Filings screened from {lo or 'n/a'} to {hi or 'n/a'}.",
         "",
@@ -437,6 +470,7 @@ def build_release(
             raise ReleaseError("release blocked by validation errors:\n  " + "\n  ".join(errors))
         problems += errors
         files = write_tables(con, out)
+        extraction = write_extraction(con, out)
         stats = release_stats(con)
     finally:
         con.close()
@@ -458,6 +492,7 @@ def build_release(
         "released": released,
         "license": LICENSE["name"],
         "tables": files,
+        "extraction": extraction,
         "stats": {"plans": stats["plans"], "trades": stats["trades"]},
         "corrections": report.as_dict(),
         "reconciliation": {k: v for k, v in vars(rstats).items() if k != "notes"},

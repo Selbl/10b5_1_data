@@ -370,3 +370,23 @@ def test_data_dictionary_in_docs_is_current():
     assert (REPO / "docs" / "DATA_DICTIONARY.md").read_text() == render_data_dictionary(), (
         "run `10b5 release dictionary` to regenerate docs/DATA_DICTIONARY.md"
     )
+
+
+def test_release_ships_what_the_model_read_and_answered(warehouse, tmp_path, no_corrections):
+    from tenb51.release.build import EXTRACTION_FILES
+    from tenb51.release.zenodo import release_files
+
+    out = build(warehouse, tmp_path, no_corrections).out_dir
+    manifest = json.loads((out / "manifest.json").read_text())
+    wh = duckdb.connect(str(warehouse), read_only=True)
+    have = {r[0] for r in wh.execute("SELECT table_name FROM information_schema.tables").fetchall()}
+    shipped = {n: t for n, t in EXTRACTION_FILES.items() if t in have}
+    assert "extraction_records" in shipped and set(manifest["extraction"]) == set(shipped)
+    for name, table in shipped.items():
+        rows = q(out / f"{name}.parquet", "SELECT count(*) FROM {p}")[0][0]
+        assert rows == wh.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
+        assert out / f"{name}.parquet" in release_files(out)
+    # every model reading in the release can be traced to its passage by hash
+    if "extraction_runs" in shipped:
+        cols = [r[0] for r in q(out / "extraction_runs.parquet", "DESCRIBE SELECT * FROM {p}")]
+        assert "passage_sha256" in cols and "llm_model" in cols

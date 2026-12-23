@@ -21,6 +21,7 @@ from pathlib import Path
 
 import requests
 
+from .build import EXTRACTION_FILES
 from .public_schema import TABLES
 
 UPLOAD = [
@@ -49,6 +50,7 @@ class ZenodoDraft:
 
 def release_files(release_dir: Path) -> list[Path]:
     files = [release_dir / f"{n}{s}" for n in TABLES for s in (".parquet", ".csv.gz")]
+    files += [release_dir / f"{n}.parquet" for n in EXTRACTION_FILES]
     files += [release_dir / f for f in UPLOAD]
     return [f for f in files if f.exists()]
 

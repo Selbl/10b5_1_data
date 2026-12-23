@@ -155,3 +155,28 @@ def test_missing_files_and_pdf_copies_do_not_keep_a_quarter_open(monkeypatch, tm
     assert CliRunner().invoke(eightk.eightk, args).exit_code == 0
     m = json.loads((tmp_path / "2014q4/manifest.json").read_text())
     assert m["complete"] and m["documents"] == 1 and len(m["not_on_edgar"]) == 1
+
+
+def test_run_saves_answers_next_to_the_passages(monkeypatch, tmp_path):
+    import gzip
+
+    from tenb51.extract import cli as extract_cli
+    from tenb51.extract.providers import Completion, Provider
+
+    class Fake(Provider):
+        name, default_model = "fake", "m:1"
+
+        def complete(self, system, user, schema):
+            return Completion(text='{"plans": [], "states_no_plans": false}', input_tokens=1, output_tokens=1)
+
+    monkeypatch.setenv("TENB51_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setattr(extract_cli, "get_provider", lambda name, model=None, **kw: Fake(model))
+    monkeypatch.setattr(eightk, "_client", lambda rps: FakeClient([_hit(1, "8-K")]))
+    root = tmp_path / "8k"
+    args = ["fetch", "--from", "2014-10-01", "--to", "2014-12-31", "--root", str(root)]
+    assert CliRunner().invoke(eightk.eightk, args).exit_code == 0
+    res = CliRunner().invoke(eightk.eightk, ["run", "--provider", "ollama", "--yes", "--root", str(root)])
+    assert res.exit_code == 0, res.output
+    runs = gzip.decompress((root / "results/fake__m-1/llm_runs.jsonl.gz").read_bytes()).decode().splitlines()
+    assert json.loads(runs[0])["accession"] == "0000000042-14-000001"
+    assert len(eightk.load_queue(root)) == 1  # results are not taken for a quarter

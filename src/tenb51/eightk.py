@@ -18,6 +18,7 @@ the default here is 2: together with the main backfill's 8 it stays within the l
 
 from __future__ import annotations
 
+import gzip
 import json
 import random
 import re
@@ -331,7 +332,7 @@ def price_cmd(models, main_only, root) -> None:
 @_root
 @click.pass_context
 def run_cmd(ctx, provider, model, max_usd, yes, main_only, root) -> None:
-    """Run the LLM on every passage it has not answered yet. Results go to data/8k/extract/."""
+    """Run the LLM on every passage it has not answered yet. Its answers go to pipeline/8k/results/."""
     from tenb51.config import load_settings
     from tenb51.extract.cli import extract
     from tenb51.extract.io import write_jsonl
@@ -351,6 +352,16 @@ def run_cmd(ctx, provider, model, max_usd, yes, main_only, root) -> None:
         out_dir=str(home / "extract"), cache_path=str(home / "llm_cache.sqlite"),
         ledger_path=str(home / "llm_spend.sqlite"), batch=provider == "anthropic", max_usd=max_usd,
     )  # fmt: skip
+    click.echo(f"answers saved to {save_answers(home / 'extract', root / 'results')}: commit them to publish")
+
+
+def save_answers(extract_dir: Path, results: Path) -> Path:
+    """Copy each model's answers next to the passages, so the repository holds both."""
+    for src in sorted(extract_dir.glob("*/*.jsonl")):
+        dst = results / src.parent.name / f"{src.name}.gz"
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_bytes(gzip.compress(src.read_bytes(), mtime=0))
+    return results
 
 
 # ------------------------------------------------------------------------- scope

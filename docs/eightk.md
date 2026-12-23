@@ -24,6 +24,7 @@ most; run it again to go on.
 | Data | `data/warehouse.duckdb` | `pipeline/8k/<YYYYqN>/` |
 | Resume state | in the warehouse | `manifest.json` of each quarter |
 | Answer cache, spending ledger | `data/cache/` | `data/8k/` |
+| Model answers | in the warehouse | `pipeline/8k/results/` |
 | EDGAR requests a second | 8 | 2 |
 
 The SEC allows 10 requests a second per user, over all their machines, so the two together stay
@@ -36,8 +37,9 @@ releases (Exhibit 99) are read; other exhibits (contracts, trading policies) are
 within 1,500 characters of each mention becomes one passage in the LLM queue, with the same
 prompt as 10-K/10-Q passages.
 
-8-K plans are not in the released `plans` table yet. The results stay in `data/8k/extract/` until
-the extraction has been checked on 8-Ks.
+8-K plans are not in the released `plans` table yet. The model's answers are copied to
+`pipeline/8k/results/<provider>__<model>/`, next to the passages, so they can be committed and
+checked first.
 
 ## Size and price
 
