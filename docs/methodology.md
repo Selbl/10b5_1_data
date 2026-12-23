@@ -246,3 +246,34 @@ and are listed in the release notes.
   `unknown` in such cases, because the text reports neither a sale nor a purchase, but a
   model may read the transfer as a `sale`, as the local model did here. Check
   `source_url` before treating these rows as open-market sales.
+
+### Check of the December 2026 backfill (Claude Haiku 5.5)
+
+Claude checked a random sample of Haiku's answers against their passages,
+across 2004 to 2026: 20 Form 4 footnotes, 12 10-K/10-Q passages with a plan,
+and 16 no-plan passages picked as the most likely misses. It also counted the
+patterns below in the release built from the warehouse. All 20 footnotes had
+the right name and adoption date, and none of the 16 no-plan passages was a
+missed plan. 8 of the 12 10-K/10-Q passages were fully right; the others show
+the patterns below. This check is not a substitute for the hand-labelled
+check in `validation/manual_check/`.
+
+- Groups and unnamed roles. About 180 events name a group or a role, such as
+  "certain of our executive officers" or "one director", rather than one
+  insider. They are kept and flagged `needs_review`; drop them for a count of
+  insiders.
+- Plans of people outside the company. A filing can mention someone else's
+  plan, and the event is then filed under the filer. For example, 7 events
+  belong to Canadian Solar's CEO, from boilerplate about a Deutsche Bank
+  lawsuit in the 10-Ks and 10-Qs of PowerShares DB funds.
+- Entities read as insiders. A holder without a word like LLC, LP or Trust in
+  its name, such as "Time Poly", a 10% holder, can pass as a person.
+- Expiries read as terminations. 33 terminations fall on the plan's own end
+  date; most are plans that ran out, not ones that were ended early.
+- Trades read as plans. A trade under a plan mentioned in passing, such as in
+  a late Section 16 report, can appear as an adoption with no date.
+- Transfers read as sales. Among distinct passages that mention a gift,
+  donation or transfer and no sale or purchase, Haiku said `sale` for about 53
+  and `unknown` for about 131. Serota's SandRidge plan above is one of the
+  `sale` answers. All but about 5 of them are Form 4 footnotes, which do not
+  create plan events.

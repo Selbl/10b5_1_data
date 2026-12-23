@@ -8,7 +8,7 @@ import duckdb
 import pytest
 
 from tenb51 import schema as S
-from tenb51.release.matching import best_unique, is_entity, name_score
+from tenb51.release.matching import best_unique, is_entity, is_group, name_score
 from tenb51.release.reconcile import ReconcileStats, build_plans, reconcile
 
 RULE, NON_RULE = "rule10b5_1", "non_rule10b5_1"
@@ -263,3 +263,23 @@ def test_joint_filer_rows_are_marked():
         form4("o", 7, "DOE JANE", "nonderiv:0:o0"), form4("o", 8, "Doe Family Trust", "nonderiv:0:o1")
     )
     assert rows["o:nonderiv:0:o0"][1] is False and rows["o:nonderiv:0:o1"][1] is True
+
+
+def test_group_names_and_unnamed_roles_are_told_apart_from_people():
+    for name in (
+        "certain of our executive officers",
+        "one director",
+        "Board of Directors",
+        "Unnamed board member",
+        "Two of our officers",
+        "The Chief Executive Officer",
+    ):
+        assert is_group(name), name
+    for name in (
+        "A. Clay Holder",
+        "Jane Doe",
+        "The Rt. Hon. the Lord Hague of Richmond",
+        "OFFICER JOHN",
+        "Mark Director",
+    ):
+        assert not is_group(name), name

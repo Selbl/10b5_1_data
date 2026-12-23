@@ -40,7 +40,7 @@ import duckdb
 from tenb51.schema import make_insider_id, make_plan_id, normalize_name
 
 from .eightk_source import has_eightk
-from .matching import best_unique, collapse_repeats, is_entity, name_score, surname_only
+from .matching import best_unique, collapse_repeats, is_entity, is_group, name_score, surname_only
 from .public_schema import DUCKDB_TYPES, TABLES
 
 TEN_K_Q = "(form LIKE '10-K%' OR form LIKE '10-Q%')"
@@ -77,6 +77,7 @@ class ReconcileStats:
     footnote_dates_disagree: int = 0
     trades_superseded: int = 0
     eightk_plan_events: int = 0
+    group_names_flagged: int = 0
     eightk_set_aside: int = 0
     notes: list[str] = field(default_factory=list)
 
@@ -423,6 +424,10 @@ def build_plans(con, tables: set[str], stats: ReconcileStats) -> tuple[list[dict
                     )
                 },
             }
+            if is_group(e["insider_name"]):
+                # a group or an unnamed role, not one insider: kept, but flagged
+                e["needs_review"] = True
+                stats.group_names_flagged += 1
             if e["filing_date"] is None:
                 stats.notes.append(f"{acc}: plan records with no matching filing row")
             events.append(e)

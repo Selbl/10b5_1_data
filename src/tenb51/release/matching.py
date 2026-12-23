@@ -104,6 +104,20 @@ _ENTITY = re.compile(
 _SUFFIX = re.compile(r"\b(jr|sr|ii|iii|iv)\b\.?", re.I)
 
 
+_GROUP = re.compile(
+    r"^(?:certain|several|some|various|multiple|two|three|four|five|ten|each|all|other|unnamed|unknown|both|any)\b"
+    r"|\b(?:officers|directors|executives|members|individuals|employees|persons|people|insiders|affiliates|holders|"
+    r"stockholders|shareholders|trustees)\b"
+    r"|^(?:a|an|one|the|our|its|their)\s+(?:\w+\s+){0,3}(?:director|officer|executive|employee|member|insider|"
+    r"individual|person|founder|stockholder|shareholder)\b"
+)
+
+
+def is_group(name: str) -> bool:
+    """True for a group or an unnamed role ("certain of our executive officers", "one director")."""
+    return bool(_GROUP.search(normalize_name(name or "")))
+
+
 def is_entity(name: str) -> bool:
     """True for a trust, fund or company rather than a person."""
     return bool(_ENTITY.search(normalize_name(name or "")))
