@@ -1,10 +1,9 @@
 {
-  "complete": false,
-  "documents": 207,
-  "errors": [
-    "https://www.sec.gov/Archives/edgar/data/1010247/000101024706000057/fpic8-k.htm: giving up on https://www.sec.gov/Archives/edgar/data/1010247/000101024706000057/fpic8-k.htm after 5 attempts"
-  ],
-  "passages": 216,
+  "complete": true,
+  "documents": 206,
+  "errors": [],
+  "not_on_edgar": [],
+  "passages": 217,
   "quarter": "2006q4",
   "through": "2006-12-31"
 }

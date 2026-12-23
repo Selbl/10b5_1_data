@@ -1,10 +1,9 @@
 {
-  "complete": false,
-  "documents": 171,
-  "errors": [
-    "https://www.sec.gov/Archives/edgar/data/1045309/000095013604004371/file001.htm: giving up on https://www.sec.gov/Archives/edgar/data/1045309/000095013604004371/file001.htm after 5 attempts"
-  ],
-  "passages": 173,
+  "complete": true,
+  "documents": 168,
+  "errors": [],
+  "not_on_edgar": [],
+  "passages": 174,
   "quarter": "2004q4",
   "through": "2004-12-31"
 }
