@@ -129,9 +129,10 @@ Other reconciliation rules:
   sentence by sentence and fill `announced_date` and `notes`: when the company announced the plan
   or was told of it, the month or quarter of adoption, and when trading starts. A sentence counts
   only if it is about this insider's plan, and two different dates for one plan count as none.
-  These dates never go into `action_date` or `adoption_date`. Of 75
-  8-K plans with a note, drawn at random and read by Claude, not by a person, 73 notes were right; the two
-  mistakes (another date taken for the month of adoption) are now ruled out.
+  These dates never go into `action_date` or `adoption_date`. To check
+  them, Claude (not a person) read 75 randomly drawn 8-K plans with a note, 73 of them right, and all
+  28 announcements dated more than 12 days before the filing, where about 6 were wrong; the
+  mistakes found are now ruled out.
 - **Insider identity.** Names are compared only within one issuer, first with its Form 4
   reporting owners, then with the other names in its filings. Word order, titles, middle
   names, initials, common nicknames (Bob and Robert) and one misspelled word are allowed

@@ -79,7 +79,12 @@ def test_what_is_read(text, expected):
         "Ms. Doe's plan complies with Rule 10b5-1 adopted by the SEC in October 2000.",
         "Ms. Doe adopted a trading plan to exercise options expiring in March 2009.",
         "The new plan replaces Ms. Doe's trading plan established in December 2006.",
+        "Acme announced that the Doe Trust dated April 19, 2002 (Jane Doe, trustee) has a 10b5-1 plan.",
+        "Ms. Doe bought shares under a previously announced trading plan as of May 8, 2008.",
+        "As previously disclosed, on May 1, 2008, Jane Doe adopted a stock trading plan.",
+        "On May 1, 2008, we announced an Agreement and Plan of Merger, under which Ms. Doe's options vest.",
         # two dates: no telling which
+        "Ms. Doe's 10b5-1 plans were disclosed in reports on Form 8-K filed on March 3, 2008 and May 6, 2008.",
         "In December 2007 and January 2008, Jane Doe and John Roe adopted trading plans.",
         # after the filing
         "In March 2009, Jane Doe adopted a trading plan.",
@@ -87,6 +92,13 @@ def test_what_is_read(text, expected):
 )
 def test_what_is_left_out(text):
     assert note(text) is None
+
+
+def test_a_termination_does_not_take_the_plans_own_announcement():
+    old = "Ms. Doe's plan, as announced in a Form 8-K dated May 1, 2008, has been terminated."
+    assert note(old, action="terminate") is None
+    new = "On May 1, 2008, Acme Inc. announced that Jane Doe has cancelled her trading plan."
+    assert note(new, action="terminate") == "Announced by the company on 2008-05-01."
 
 
 def test_another_insiders_date_is_not_used():

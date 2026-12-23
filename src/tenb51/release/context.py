@@ -46,7 +46,7 @@ _NOTIFIED = re.compile(r"\b(?:notified|informed|advised)\b", re.I)
 _ADOPT = r"adopt(?:ed|s|ion)?|enter(?:ed|s|ing)?\s+into|establish(?:ed|es)?|implement(?:ed)?|set\s+up|initiated|put\s+in\s+place"
 _ACTED = {
     "adopt": re.compile(rf"\b(?:{_ADOPT})\b(?!\s+by\s+the\s+(?:SEC|Securities|Commission|U\.?S)\b)", re.I),
-    "modify": re.compile(r"\b(?:amend(?:ed|ment)?|modif(?:ied|ication)|extended|revised)\b", re.I),
+    "modify": re.compile(r"\b(?:(?<!as )amend(?:ed|ment)?|modif(?:ied|ication)|extended|revised)\b", re.I),
     "terminate": re.compile(r"\b(?:terminat(?:ed|ion)|cancell?ed|cancellation|discontinued)\b", re.I),
 }
 _ANY_ACT = re.compile("|".join(p.pattern for p in _ACTED.values()), re.I)
@@ -70,6 +70,16 @@ _ENDED = re.compile(
     r"\b(?:has|have|had|was|were)\s+(?:been\s+)?(?:\w+\s+)?(?:terminated|expired|completed|cancell?ed|concluded)\b",
     re.I,
 )
+_NOT_A_TRADING_PLAN = re.compile(
+    r"\bplans?\s+of\s+(?:merger|reorgani[sz]ation|arrangement)\b|"
+    r"\b(?:options?|incentive|compensation|bonus|benefits?|retirement|401\(k\)|repurchase|buyback)"
+    r"\s+(?:plans?|programs?)\b",
+    re.I,
+)
+_BACK_REFERENCE = re.compile(
+    r"\b(?:as|previously|(?:which|that)\s+(?:was|were))\s+(?:previously\s+)?(?:announced|disclosed|reported)\b",
+    re.I,
+)
 _TRADE_FORM = re.compile(r"\bforms?\s+(?:4|144)\b", re.I)
 _HEADER = re.compile(r"^.*(?:earliest\s+event\s+reported|\bitem\s+\d\.\d\d\.?)", re.I)
 _ABBREVIATION = re.compile(
@@ -91,7 +101,7 @@ def sentences(text: str) -> tuple[str, ...]:
     text = re.sub(r"\s+", " ", text)
     start = 0
     out = []
-    for m in re.finditer(r"[.;]\s+(?=[A-Z\"“(])", text):
+    for m in re.finditer(r"[.;][\"”)]?\s+(?=[A-Z\"“(])", text):
         if not _ABBREVIATION.search(text[start : m.start() + 1]):
             out.append(text[start : m.end()].strip())
             start = m.end()
@@ -132,11 +142,24 @@ def _dates_near(verb: re.Pattern, s: str) -> Iterator[dt.date]:
             between = s[d.end() : v.start()] if before else s[v.end() : d.start()]
             if len(between) > (150 if before else 60) or _ANY_ACT.search(between) or _DATE.search(between):
                 continue
-            if not before and re.search(r"\bthat\s+on\s*$", between, re.I):
+            if not before and re.search(r"\bthat,?\s+on\s*$|^\s*,\s*on\s*$", between, re.I):
                 continue  # "announced that on May 13 she adopted a plan" dates the plan
+            if (follows := _DATE.search(s, d.end())) and re.fullmatch(
+                r",?\s*(?:and\s*)?", s[d.end() : follows.start()]
+            ):
+                continue  # "in reports filed on March 13, 2009 and June 18, 2008": no telling which
             lead = s[max(0, d.start() - 12) : d.start()].lower()
             today = before and re.search(r"\btoday\s*$", between, re.I)  # a press release's own date
-            if today or re.search(r"\b(?:on|dated|dated as of|of)\s*$", lead) or (before and d.start() < 3):
+            if (
+                today
+                or re.search(r"\bon\s*$", lead)
+                or (before and d.start() < 3)
+                or (
+                    # "a press release dated May 13", but not "announced that the trust dated May 13"
+                    re.search(r"\bdated(?:\s+as\s+of)?\s*$", lead)
+                    and (before or re.search(r"release|report\b|8-k", v[0], re.I))
+                )
+            ):
                 yield _as_date(d)
                 break
 
@@ -176,7 +199,7 @@ def read_context(
     announced, notified, periods, starts = [], [], [], []
     for s in sentences(passage):
         s = _HEADER.sub("", s)
-        if not _PLAN.search(s):
+        if not _PLAN.search(_NOT_A_TRADING_PLAN.sub("", s)):
             continue
         words = set(normalize_name(s).split())
         named = surname in words
@@ -185,7 +208,9 @@ def read_context(
         if _EARLIER_PLAN.search(s) or (action != "terminate" and _ENDED.search(s)):
             continue
         if action == "adopt" or act.search(s):
-            if not _TRADE_FORM.search(s):  # "filed a Form 4 which disclosed sales under the plan"
+            # A plan's end or change has its own announcement, not that of the plan it ends.
+            of_plan = action != "adopt" and (_BACK_REFERENCE.search(s) or _ACTED["adopt"].search(s))
+            if not of_plan and not _TRADE_FORM.search(s):  # "filed a Form 4 which disclosed sales"
                 announced += [(named, d) for d in _dates_near(_ANNOUNCE, s)]
             if act.search(s):  # not "was informed that she sold shares under the plan"
                 notified += [(named, d) for d in _dates_near(_NOTIFIED, s)]

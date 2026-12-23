@@ -60,7 +60,7 @@ References: `filing_accession` to `filings.accession`; `insider_id` to `insiders
 | `arrangement_type` | string | yes | rule10b5_1 for a Rule 10b5-1(c) plan, non_rule10b5_1 for a non-Rule 10b5-1 trading arrangement. Values: `rule10b5_1`, `non_rule10b5_1`, `unknown`. |
 | `action_date` | date |  | Date of adoption, modification or termination as disclosed. |
 | `adoption_date` | date |  | Adoption date of the plan: equal to action_date for adoptions, taken from the matched adoption for terminations. |
-| `announced_date` | date |  | Date on which the company announced the plan, when the filing states it ('On May 13, 2002, the Company announced...'). Not the adoption date, which is usually earlier or not given. Empty when the filing gives no such date; first_disclosed_date is then the first date the plan is known to be public. |
+| `announced_date` | date |  | Date on which the company announced the plan (on termination rows, the termination), when the filing states it ('On May 13, 2002, the Company announced...'). Not the adoption date, which is usually earlier or not given. Empty when the filing gives no such date; first_disclosed_date is then the first date the plan is known to be public. |
 | `plan_end_date` | date |  | Scheduled expiry of the plan, if disclosed. |
 | `duration_text` | string |  | Duration as written (for example 'until all shares are sold'). |
 | `direction` | string |  | Whether the plan covers sales, purchases or both. Values: `sale`, `purchase`, `both`, `unknown`. |

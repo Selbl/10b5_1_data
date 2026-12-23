@@ -220,7 +220,7 @@ PLANS = Table(
         Column(
             "announced_date",
             "date",
-            "Date on which the company announced the plan, when the filing states it ('On May 13, 2002, the Company "
+            "Date on which the company announced the plan (on termination rows, the termination), when the filing states it ('On May 13, 2002, the Company "
             "announced...'). Not the adoption date, which is usually earlier or not given. Empty when the filing "
             "gives no such date; first_disclosed_date is then the first date the plan is known to be public.",
         ),
