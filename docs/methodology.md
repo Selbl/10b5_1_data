@@ -206,3 +206,10 @@ and are listed in the release notes.
   belongs to when an insider has several.
 - Name matching between 10-K/10-Q text and Form 4 can fail for nicknames or name
   changes; those insiders keep a name-based `insider_id`.
+- Not every plan is a purchase or a sale. Some move shares by transfer. In
+  [SandRidge Energy's 10-K/A for 2011](https://www.sec.gov/Archives/edgar/data/1349436/000119312512123715/d318812d10ka.htm),
+  a director, Mr. Serota, uses a Rule 10b5-1 plan to hand vested restricted stock to his
+  employer, Ares Management, for which he holds it as a nominee. `direction` should be
+  `unknown` in such cases, because the text reports neither a sale nor a purchase, but a
+  model may read the transfer as a `sale`, as the local model did here. Check
+  `source_url` before treating these rows as open-market sales.
