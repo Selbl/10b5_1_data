@@ -34,8 +34,9 @@ import duckdb
 
 from . import corrections as corr
 from .dictionary import render_data_dictionary
+from .eightk_source import has_eightk, load_eightk
 from .public_schema import EDGAR_ARCHIVE, RELEASE_SCHEMA_VERSION, TABLES, Table
-from .reconcile import ReconcileStats, _wh_tables, build_dependents, reconcile
+from .reconcile import ReconcileStats, _wh_tables, build_dependents, count_filing_events, reconcile
 
 VERSION_RE = re.compile(r"^v(\d{4})\.(0[1-9]|1[0-2])(?:\.(\d+))?$")
 DATASET_NAME = "10b5-1-plans"
@@ -87,7 +88,7 @@ _URL_SOURCES = {
 }
 
 
-CORE = {"filings", "plans", "trades"}
+CORE = {"plans", "trades"}
 
 
 def stage_tables(
@@ -96,7 +97,8 @@ def stage_tables(
     """Create the release tables in ``main`` from the warehouse attached as ``wh``.
 
     Order matters: corrections to plans and trades apply before links and
-    insiders are derived, so a deleted or added plan is reflected everywhere.
+    insiders are derived, so a deleted or added plan is reflected everywhere. Corrections to
+    filings come last, once the 8-Ks and Form 4s behind the plans are in.
     """
     stats = reconcile(con)
     for name in CORE:
@@ -105,7 +107,9 @@ def stage_tables(
     build_dependents(
         con, after_links=lambda: corr.apply_corrections(con, corrections_dir, {"plan_trade_links"}, report)
     )
-    corr.apply_corrections(con, corrections_dir, {"insiders"}, report)
+    _derive(con, TABLES["filings"])
+    corr.apply_corrections(con, corrections_dir, {"filings", "insiders", "insider_companies"}, report)
+    count_filing_events(con)
     return stats, report
 
 
@@ -116,7 +120,8 @@ def _derive(con: duckdb.DuckDBPyConnection, table: Table) -> None:
         acc, cik = _URL_SOURCES[name]
         con.execute(
             f'UPDATE "{name}" SET source_url = {_edgar_url_sql(acc, cik)} '
-            f"WHERE (source_url IS NULL OR source_url = '') AND {acc} IS NOT NULL AND {cik} IS NOT NULL"
+            # the bulk Form 4 rows carry the link of the SEC's quarterly zip, not of the filing
+            f"WHERE (source_url IS NULL OR source_url = '' OR source_url LIKE '%.zip') AND {acc} IS NOT NULL AND {cik} IS NOT NULL"
         )
     if "is_llm_extracted" in cols:
         con.execute(f'''UPDATE "{name}" SET is_llm_extracted = (coalesce(extraction_method, '') = 'llm')''')
@@ -244,21 +249,31 @@ EXTRACTION_FILES = {
     "extraction_runs": "llm_runs",
     "extraction_records": "plan_records",
 }
+# The 8-K routine's rows of the same three kinds, when the release includes them.
+EIGHTK_EXTRACTION = {
+    "extraction_passages": "eightk_queue",
+    "extraction_runs": "eightk_runs",
+    "extraction_records": "eightk_records",
+}
 
 
 def write_extraction(con: duckdb.DuckDBPyConnection, out: Path) -> dict[str, dict]:
     """The passages, the model's runs over them, and every record read, before reconciliation."""
     files: dict[str, dict] = {}
     for name, table in EXTRACTION_FILES.items():
-        if table not in _wh_tables(con):
+        sources = [f"SELECT * FROM wh.{table}"] if table in _wh_tables(con) else []
+        if has_eightk(con):
+            sources.append(f"SELECT * FROM {EIGHTK_EXTRACTION[name]}")
+        if not sources:
             continue
+        rows = " UNION ALL BY NAME ".join(sources)
         path = out / f"{name}.parquet"
         con.execute(
-            f"COPY (SELECT * FROM wh.{table} ORDER BY ALL) "
+            f"COPY (SELECT * FROM ({rows}) ORDER BY ALL) "
             f"TO '{path.as_posix()}' (FORMAT PARQUET, COMPRESSION ZSTD, ROW_GROUP_SIZE 100000)"
         )
         files[name] = {
-            "rows": con.execute(f'SELECT count(*) FROM wh."{table}"').fetchone()[0],
+            "rows": con.execute(f"SELECT count(*) FROM ({rows})").fetchone()[0],
             "path": path.name,
             "bytes": path.stat().st_size,
             "sha256": _sha256(path),
@@ -333,7 +348,15 @@ def release_stats(con: duckdb.DuckDBPyConnection) -> dict:
         "SELECT llm_provider, llm_model, llm_prompt_version, count(*) FROM plans "
         "WHERE is_llm_extracted GROUP BY ALL ORDER BY 4 DESC"
     ).fetchall()
-    s["filing_date_range"] = con.execute("SELECT min(filing_date), max(filing_date) FROM filings").fetchone()
+    s["plan_outcomes"] = con.execute(
+        "SELECT plan_outcome, count(DISTINCT plan_id) FROM plans GROUP BY 1 ORDER BY 2 DESC, 1"
+    ).fetchall()
+    s["filings_by_form"] = con.execute(
+        "SELECT split_part(form, '/', 1) f, count(*) FROM filings GROUP BY f ORDER BY f"
+    ).fetchall()
+    s["filing_date_range"] = con.execute(
+        "SELECT min(filing_date), max(filing_date) FROM filings WHERE form LIKE '10-%'"
+    ).fetchone()
     return s
 
 
@@ -363,7 +386,9 @@ def render_release_notes(
         "`extraction_passages`, `extraction_runs` and `extraction_records` hold the passages the language "
         "model read and what it answered, before reconciliation (docs/reproduce.md).",
         "",
-        f"Filings screened from {lo or 'n/a'} to {hi or 'n/a'}.",
+        f"10-K and 10-Q filings screened from {lo or 'n/a'} to {hi or 'n/a'}. Rows in `filings`: "
+        + (", ".join(f"{n:,} {f}" for f, n in stats["filings_by_form"]) or "none")
+        + ". 8-Ks and Form 4s are listed only where they report a plan or a trade under one.",
         "",
         "### Plan events by filing year",
         "",
@@ -376,6 +401,14 @@ def render_release_notes(
         "| Method | Events |",
         "|---|---:|",
         *[f"| {m} | {n:,} |" for m, n in stats["plans_by_method"]],
+        "",
+    ]
+    lines += [
+        "### Plans by outcome",
+        "",
+        "| Outcome (`plan_outcome`) | Plans |",
+        "|---|---:|",
+        *[f"| {o} | {n:,} |" for o, n in stats["plan_outcomes"]],
         "",
     ]
     if stats["llm_models"]:
@@ -398,7 +431,8 @@ def render_release_notes(
             f"{rstats.possible_repeats:,} kept but marked as a possible repeat, "
             f"{rstats.terminations_matched:,} termination(s) matched to their adoption, "
             f"{rstats.insiders_matched_to_cik:,} plan event(s) matched to a Form 4 reporting-owner CIK. "
-            f"{rstats.trades_superseded:,} Form 4 row(s) superseded by a 4/A.",
+            f"{rstats.trades_superseded:,} Form 4 row(s) superseded by a 4/A. "
+            f"{rstats.eightk_plan_events:,} plan reading(s) came from Form 8-Ks.",
             "",
         ]
     if scoreboard:
@@ -445,8 +479,13 @@ def build_release(
     scoreboard: Path | None = None,
     released: str | None = None,
     allow_errors: bool = False,
+    eightk: Path | None = None,
 ) -> ReleaseResult:
-    """Build release ``version`` from ``database`` into ``out_root/version``."""
+    """Build release ``version`` from ``database`` into ``out_root/version``.
+
+    ``eightk`` is a folder of 8-K answers (``pipeline/8k/results/<model>``); without it the
+    release has no 8-K plans.
+    """
     check_version(version)
     database = Path(database)
     if not database.exists():
@@ -462,6 +501,14 @@ def build_release(
     con = duckdb.connect()
     try:
         con.execute(f"ATTACH '{database.as_posix()}' AS wh (READ_ONLY)")
+        if eightk:
+            try:
+                unread = load_eightk(con, eightk)
+            except FileNotFoundError as e:
+                shutil.rmtree(out)
+                raise ReleaseError(str(e)) from e
+            if unread:
+                problems.append(f"{unread:,} Form 8-K passage(s) have no model answer yet")
         rstats, report = stage_tables(con, corrections_dir)
         problems += rstats.notes
         errors = validate(con)

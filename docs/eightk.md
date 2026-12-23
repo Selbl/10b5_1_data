@@ -37,9 +37,16 @@ releases (Exhibit 99) are read; other exhibits (contracts, trading policies) are
 within 1,500 characters of each mention becomes one passage in the LLM queue, with the same
 prompt as 10-K/10-Q passages.
 
-8-K plans are not in the released `plans` table yet. The model's answers are copied to
-`pipeline/8k/results/<provider>__<model>/`, next to the passages, so they can be committed and
-checked first.
+The model's answers are copied to `pipeline/8k/results/<provider>__<model>/`, next to the
+passages, so they can be committed and checked first. A release leaves 8-K plans out unless it is
+given a folder of checked answers:
+
+```bash
+10b5 release build --version v2026.12 --eightk pipeline/8k/results/anthropic__claude-haiku-5-5
+```
+
+They then go through the same name matching and repeat rules as 10-K and 10-Q plans
+([methodology.md](methodology.md), section 4).
 
 ## Size and price
 

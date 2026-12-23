@@ -1,22 +1,23 @@
 # Data dictionary
 
-Schema version 1.1.0. Generated from `src/tenb51/release/public_schema.py`; do not edit by hand.
+Schema version 1.2.0. Generated from `src/tenb51/release/public_schema.py`; do not edit by hand.
 
 Every table ships as Parquet (typed, recommended) and gzipped CSV (UTF-8, comma-separated, ISO dates, empty field for missing). `datapackage.json` holds the same schema in Frictionless form.
 
-Join keys: `issuer_cik` (all tables) to your own Compustat, CRSP or other data through a CIK link; `ticker` is provided for convenience but changes over time. `plans.plan_id` joins to `plan_trade_links.plan_id`, and `trade_id` joins links to `trades`. `insider_id` joins plans, trades and insiders.
+Join keys: `issuer_cik` (all tables) to your own Compustat, CRSP or other data through a CIK link; `ticker` is provided for convenience but changes over time. `plans.plan_id` joins to `plan_trade_links.plan_id`, and `trade_id` joins links to `trades`. `insider_id` joins plans, trades, insiders and insider_companies.
 
 ## Tables
 
-- [`filings`](#filings): One row per 10-K, 10-Q or amendment screened for Item 408 trading-arrangement disclosures.
-- [`plans`](#plans): One row per disclosed adoption, modification or termination of a Rule 10b5-1 plan or non-Rule 10b5-1 trading arrangement, from Item 408(a) of Regulation S-K (10-K Item 9B, 10-Q Part II Item 5). A plan disclosed again in later filings is one row.
+- [`filings`](#filings): One row per 10-K, 10-Q or amendment screened for trading-arrangement disclosures, plus the 8-Ks that report a plan in this release and the Form 4s that reflect one: linked to a plan, or with a footnote that gives a plan's adoption date. Other 8-Ks and Form 4s are not listed, so do not use this table to count them.
+- [`plans`](#plans): One row per disclosed adoption, modification or termination of a Rule 10b5-1 plan or non-Rule 10b5-1 trading arrangement, from 10-Ks and 10-Qs (since 2023 under Item 408(a) of Regulation S-K) and, where the release includes them, 8-Ks and their press releases. A plan disclosed again in later filings is one row.
 - [`trades`](#trades): Form 4 transactions by insiders of issuers that appear in the plans table.
 - [`plan_trade_links`](#plan_trade_links): Links between plans and the Form 4 trades executed under them. Links are inferred; see link_method.
 - [`insiders`](#insiders): One row per insider appearing in plans or trades.
+- [`insider_companies`](#insider_companies): One row per insider and company, to follow people who change companies. The dates are those of the filings in this release that name the person there, not hiring or departure dates.
 
 ## filings
 
-One row per 10-K, 10-Q or amendment screened for Item 408 trading-arrangement disclosures.
+One row per 10-K, 10-Q or amendment screened for trading-arrangement disclosures, plus the 8-Ks that report a plan in this release and the Form 4s that reflect one: linked to a plan, or with a footnote that gives a plan's adoption date. Other 8-Ks and Form 4s are not listed, so do not use this table to count them.
 
 Primary key: `accession`.
 
@@ -26,20 +27,20 @@ Primary key: `accession`.
 | `issuer_cik` | integer | yes | Issuer CIK. |
 | `issuer_name` | string |  | Issuer name as filed. |
 | `ticker` | string |  | Ticker where known, from SEC company tickers. For merging only; may be stale. |
-| `form` | string | yes | Form type (10-K, 10-Q, 10-K/A, 10-Q/A). |
+| `form` | string | yes | Form type: 10-K, 10-Q, 8-K or 4, with /A for an amendment. |
 | `filing_date` | date | yes | Date filed with the SEC. |
-| `period_of_report` | date |  | Fiscal period end the filing covers. |
-| `is_amendment` | boolean |  | True for 10-K/A and 10-Q/A. |
+| `period_of_report` | date |  | Fiscal period end the filing covers. 10-K and 10-Q only. |
+| `is_amendment` | boolean |  | True for amendments (forms ending in /A). |
 | `is_inline_xbrl` | boolean |  | True when the filing is Inline XBRL. |
 | `has_ecd_xbrl` | boolean |  | True when the filing carries ECD Item 408 trading-arrangement tags. |
 | `has_item408_passage` | boolean |  | True when an Item 408 passage was found in the text. |
-| `n_plan_events` | integer |  | Plan events released from this filing (0 when it reports none). |
+| `n_plan_events` | integer |  | Rows of plans whose filing_accession is this filing. 0 when it reports none, when it only repeats a plan (see plans.repeat_accessions), and for every Form 4. |
 | `superseded_by` | string |  | Accession of a later amendment whose Item 408 disclosure replaces this one. |
 | `source_url` | string | yes | Link to the filing index on EDGAR. |
 
 ## plans
 
-One row per disclosed adoption, modification or termination of a Rule 10b5-1 plan or non-Rule 10b5-1 trading arrangement, from Item 408(a) of Regulation S-K (10-K Item 9B, 10-Q Part II Item 5). A plan disclosed again in later filings is one row.
+One row per disclosed adoption, modification or termination of a Rule 10b5-1 plan or non-Rule 10b5-1 trading arrangement, from 10-Ks and 10-Qs (since 2023 under Item 408(a) of Regulation S-K) and, where the release includes them, 8-Ks and their press releases. A plan disclosed again in later filings is one row.
 
 Primary key: `plan_event_id`.
 References: `filing_accession` to `filings.accession`; `insider_id` to `insiders.insider_id`.
@@ -63,7 +64,7 @@ References: `filing_accession` to `filings.accession`; `insider_id` to `insiders
 | `duration_text` | string |  | Duration as written (for example 'until all shares are sold'). |
 | `direction` | string |  | Whether the plan covers sales, purchases or both. Values: `sale`, `purchase`, `both`, `unknown`. |
 | `aggregate_shares` | number |  | Aggregate number of securities the plan covers, if disclosed as a number. |
-| `filing_accession` | string | yes | Accession of the 10-K or 10-Q that disclosed the event. |
+| `filing_accession` | string | yes | Accession of the 10-K, 10-Q or 8-K that disclosed the event. When both an 8-K and a 10-K or 10-Q did, and the latter gives the date, it is the latter. |
 | `filing_form` | string |  | Form type of the disclosing filing. |
 | `filing_date` | date | yes | Filing date of the disclosing filing. |
 | `period_of_report` | date |  | Fiscal period end of the disclosing filing. |
@@ -74,7 +75,8 @@ References: `filing_accession` to `filings.accession`; `insider_id` to `insiders
 | `possible_repeat_of` | string |  | plan_event_id of an earlier event that may be the same one, when the filings do not say enough to be sure (usually no exact date). Keep only rows where this is empty for a conservative count of plans. |
 | `xbrl_llm_agree` | boolean |  | For events read from both XBRL tags and text: True when they match on dates and share counts. Empty when only one source exists. |
 | `n_trades_linked` | integer |  | Trades linked to this plan in plan_trade_links (on adoption rows). |
-| `source_url` | string | yes | Link to the source filing on EDGAR (the 10-K or 10-Q that disclosed the event). Every row has one. |
+| `plan_outcome` | string |  | What the filings show happened to the plan; the same on every row of a plan_id. The first that applies: terminated (a termination was disclosed; n_trades_linked on the adoption row says whether it traded before), traded (at least one linked trade), unknown (no adoption date or end date, the insider was not matched to Form 4s, or Form 4s are not loaded for the whole period), still_open (the end date is later than the Form 4s loaded can show), possible_trades (the insider traded in the plan's direction between adoption and end date, but nothing ties the trades to the plan), no_trades_seen (the plan ended with no such trade). no_trades_seen is not proof of a cancellation: many plans trade only above a set price. Values: `terminated`, `traded`, `possible_trades`, `no_trades_seen`, `still_open`, `unknown`. |
+| `source_url` | string | yes | Link to the source filing on EDGAR (the 10-K, 10-Q or 8-K that disclosed the event). Every row has one. |
 | `extraction_method` | string | yes | How the row was produced: xbrl (Item 408 Inline XBRL tags), form4_xml (Form 4 XML or the SEC Insider Transactions data sets), llm (read from filing text by a language model), manual (added or fixed by a reviewed correction). Values: `xbrl`, `form4_xml`, `llm`, `manual`. |
 | `is_llm_extracted` | boolean | yes | True when the row itself was found by a language model (extraction_method = llm). Filter it out to keep only rows backed by structured SEC data. |
 | `llm_filled_fields` | string |  | Semicolon-separated columns of a structured-data row whose values were filled from the LLM reading because the structured source does not carry them (for example direction). Empty when none. |
@@ -168,3 +170,24 @@ Primary key: `insider_id`.
 | `latest_title` | string |  | Most recent title disclosed in a plan event. |
 | `n_plan_events` | integer |  | Plan events for this insider in the release. |
 | `n_trades` | integer |  | Form 4 trades for this insider in the release. |
+
+## insider_companies
+
+One row per insider and company, to follow people who change companies. The dates are those of the filings in this release that name the person there, not hiring or departure dates.
+
+Primary key: `insider_id`, `issuer_cik`.
+References: `insider_id` to `insiders.insider_id`.
+
+| Column | Type | Required | Description |
+|---|---|---|---|
+| `insider_id` | string | yes | Insider ID (see insiders). cik: IDs follow a person between companies; name: IDs cannot, so someone never matched to a Form 4 has a different ID at each company. |
+| `issuer_cik` | integer | yes | Issuer CIK. |
+| `insider_cik` | integer |  | Reporting-owner CIK, when known. |
+| `insider_name` | string | yes | Name as most recently reported at this company. |
+| `issuer_name` | string |  | Issuer name as most recently filed, where known. |
+| `ticker` | string |  | Ticker as most recently reported. For merging only. |
+| `title` | string |  | Most recent title at this company, from a plan disclosure or a Form 4. Officer, Director or 10% owner when the Form 4 gives only the relationship. |
+| `first_seen_date` | date |  | Filing date of the first filing that names them at this company. |
+| `last_seen_date` | date |  | Filing date of the last filing that names them at this company. |
+| `n_plan_events` | integer |  | Plan events for this insider at this company. |
+| `n_trades` | integer |  | Form 4 trades for this insider at this company. |

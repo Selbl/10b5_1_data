@@ -55,7 +55,7 @@ export ANTHROPIC_API_KEY=...
 
 Form 8-K is a separate routine ([eightk.md](eightk.md)). Its passages are already in the
 repository under `pipeline/8k/`, so its fetch can be skipped. The model's answers go to
-`pipeline/8k/results/`. 8-K plans are not in the released tables yet.
+`pipeline/8k/results/`; `10b5 release build --eightk <that model's folder>` adds the plans to the tables.
 
 ```bash
 10b5 eightk run --provider anthropic --max-usd 5 --yes

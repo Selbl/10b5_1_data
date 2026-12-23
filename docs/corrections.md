@@ -20,8 +20,8 @@ link to the filing that shows it.
    |---|---|
    | `correction_id` | Next free ID, `C0001`, `C0002`, ... Never reuse one. |
    | `status` | `accepted`, `pending` or `rejected`. Only `accepted` is applied. Keep rejected rows as a record. |
-   | `table` | `plans`, `trades`, `filings`, `plan_trade_links` or `insiders` |
-   | `key` | The row's primary key. For `plan_trade_links`, `plan_id|trade_id`. |
+   | `table` | `plans`, `trades`, `filings`, `plan_trade_links`, `insiders` or `insider_companies` |
+   | `key` | The row's primary key. For `plan_trade_links`, `plan_id|trade_id`; for `insider_companies`, `insider_id|issuer_cik`. |
    | `field` | Column to change, or `__delete__` to remove the row |
    | `old_value` | The value in the release. If the data later change and no longer match, the correction is skipped and reported as stale instead of overwriting new data. |
    | `new_value` | The correct value (empty for missing) |
@@ -37,7 +37,7 @@ link to the filing that shows it.
 5. Merge, close the issue with a link to the commit, and the fix ships in the next
    release.
 
-Columns that are derived (`is_llm_extracted`, `corrected`, `correction_ids`) and
+Columns that are derived (`is_llm_extracted`, `corrected`, `correction_ids`, `plan_outcome`) and
 primary keys cannot be corrected directly; delete the row and add a new one
 instead.
 

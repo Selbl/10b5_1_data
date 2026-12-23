@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-RELEASE_SCHEMA_VERSION = "1.1.0"
+RELEASE_SCHEMA_VERSION = "1.2.0"
 
 EDGAR_ARCHIVE = "https://www.sec.gov/Archives/edgar/data"
 
@@ -119,7 +119,12 @@ def _provenance(source_desc: str) -> tuple[Column, ...]:
 
 FILINGS = Table(
     name="filings",
-    description="One row per 10-K, 10-Q or amendment screened for Item 408 trading-arrangement disclosures.",
+    description=(
+        "One row per 10-K, 10-Q or amendment screened for trading-arrangement disclosures, plus the 8-Ks "
+        "that report a plan in this release and the Form 4s that reflect one: linked to a plan, or with a "
+        "footnote that gives a plan's adoption date. Other 8-Ks and Form 4s are not listed, so do not use "
+        "this table to count them."
+    ),
     primary_key=("accession",),
     columns=(
         Column(
@@ -135,16 +140,21 @@ FILINGS = Table(
             "string",
             "Ticker where known, from SEC company tickers. For merging only; may be stale.",
         ),
-        Column("form", "string", "Form type (10-K, 10-Q, 10-K/A, 10-Q/A).", required=True),
+        Column("form", "string", "Form type: 10-K, 10-Q, 8-K or 4, with /A for an amendment.", required=True),
         Column("filing_date", "date", "Date filed with the SEC.", required=True),
-        Column("period_of_report", "date", "Fiscal period end the filing covers."),
-        Column("is_amendment", "boolean", "True for 10-K/A and 10-Q/A."),
+        Column("period_of_report", "date", "Fiscal period end the filing covers. 10-K and 10-Q only."),
+        Column("is_amendment", "boolean", "True for amendments (forms ending in /A)."),
         Column("is_inline_xbrl", "boolean", "True when the filing is Inline XBRL."),
         Column(
             "has_ecd_xbrl", "boolean", "True when the filing carries ECD Item 408 trading-arrangement tags."
         ),
         Column("has_item408_passage", "boolean", "True when an Item 408 passage was found in the text."),
-        Column("n_plan_events", "integer", "Plan events released from this filing (0 when it reports none)."),
+        Column(
+            "n_plan_events",
+            "integer",
+            "Rows of plans whose filing_accession is this filing. 0 when it reports none, when it only repeats a "
+            "plan (see plans.repeat_accessions), and for every Form 4.",
+        ),
         Column(
             "superseded_by",
             "string",
@@ -158,7 +168,8 @@ PLANS = Table(
     name="plans",
     description=(
         "One row per disclosed adoption, modification or termination of a Rule 10b5-1 plan or non-Rule "
-        "10b5-1 trading arrangement, from Item 408(a) of Regulation S-K (10-K Item 9B, 10-Q Part II Item 5). "
+        "10b5-1 trading arrangement, from 10-Ks and 10-Qs (since 2023 under Item 408(a) of Regulation S-K) "
+        "and, where the release includes them, 8-Ks and their press releases. "
         "A plan disclosed again in later filings is one row."
     ),
     primary_key=("plan_event_id",),
@@ -222,7 +233,8 @@ PLANS = Table(
         Column(
             "filing_accession",
             "string",
-            "Accession of the 10-K or 10-Q that disclosed the event.",
+            "Accession of the 10-K, 10-Q or 8-K that disclosed the event. When both an 8-K and a 10-K or 10-Q "
+            "did, and the latter gives the date, it is the latter.",
             required=True,
         ),
         Column("filing_form", "string", "Form type of the disclosing filing."),
@@ -251,7 +263,20 @@ PLANS = Table(
         Column(
             "n_trades_linked", "integer", "Trades linked to this plan in plan_trade_links (on adoption rows)."
         ),
-        *_provenance("the 10-K or 10-Q that disclosed the event"),
+        Column(
+            "plan_outcome",
+            "string",
+            "What the filings show happened to the plan; the same on every row of a plan_id. The first that "
+            "applies: terminated (a termination was disclosed; n_trades_linked on the adoption row says whether "
+            "it traded before), traded (at least one linked trade), unknown (no adoption date or end date, the "
+            "insider was not matched to Form 4s, or Form 4s are not loaded for the whole period), still_open "
+            "(the end date is later than the Form 4s loaded can show), possible_trades (the insider "
+            "traded in the plan's direction between adoption and end date, but nothing ties the trades to the plan), "
+            "no_trades_seen (the plan ended with no such trade). no_trades_seen is not proof of a "
+            "cancellation: many plans trade only above a set price.",
+            enum=("terminated", "traded", "possible_trades", "no_trades_seen", "still_open", "unknown"),
+        ),
+        *_provenance("the 10-K, 10-Q or 8-K that disclosed the event"),
     ),
 )
 
@@ -361,7 +386,43 @@ INSIDERS = Table(
     ),
 )
 
-TABLES: dict[str, Table] = {t.name: t for t in (FILINGS, PLANS, TRADES, PLAN_TRADE_LINKS, INSIDERS)}
+INSIDER_COMPANIES = Table(
+    name="insider_companies",
+    description=(
+        "One row per insider and company, to follow people who change companies. The dates are those of the "
+        "filings in this release that name the person there, not hiring or departure dates."
+    ),
+    primary_key=("insider_id", "issuer_cik"),
+    foreign_keys=(("insider_id", "insiders", "insider_id"),),
+    columns=(
+        Column(
+            "insider_id",
+            "string",
+            "Insider ID (see insiders). cik: IDs follow a person between companies; name: IDs cannot, so "
+            "someone never matched to a Form 4 has a different ID at each company.",
+            required=True,
+        ),
+        Column("issuer_cik", "integer", "Issuer CIK.", required=True),
+        Column("insider_cik", "integer", "Reporting-owner CIK, when known."),
+        Column("insider_name", "string", "Name as most recently reported at this company.", required=True),
+        Column("issuer_name", "string", "Issuer name as most recently filed, where known."),
+        Column("ticker", "string", "Ticker as most recently reported. For merging only."),
+        Column(
+            "title",
+            "string",
+            "Most recent title at this company, from a plan disclosure or a Form 4. Officer, Director or 10% "
+            "owner when the Form 4 gives only the relationship.",
+        ),
+        Column("first_seen_date", "date", "Filing date of the first filing that names them at this company."),
+        Column("last_seen_date", "date", "Filing date of the last filing that names them at this company."),
+        Column("n_plan_events", "integer", "Plan events for this insider at this company."),
+        Column("n_trades", "integer", "Form 4 trades for this insider at this company."),
+    ),
+)
+
+TABLES: dict[str, Table] = {
+    t.name: t for t in (FILINGS, PLANS, TRADES, PLAN_TRADE_LINKS, INSIDERS, INSIDER_COMPANIES)
+}
 
 # Types used when casting into DuckDB.
 DUCKDB_TYPES = {

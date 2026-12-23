@@ -23,7 +23,7 @@ def render_data_dictionary(version: str | None = None) -> str:
         "Join keys: `issuer_cik` (all tables) to your own Compustat, CRSP or other data through a CIK link; "
         "`ticker` is provided for convenience but changes over time. `plans.plan_id` joins to "
         "`plan_trade_links.plan_id`, and `trade_id` joins links to `trades`. `insider_id` joins plans, "
-        "trades and insiders.",
+        "trades, insiders and insider_companies.",
         "",
         "## Tables",
         "",

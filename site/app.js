@@ -6,7 +6,7 @@
 import * as duckdb from "https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.30.0/+esm";
 
 const PAGE = 50;
-const TABLES = ["plans", "trades", "plan_trade_links", "filings", "insiders"];
+const TABLES = ["plans", "trades", "plan_trade_links", "filings", "insiders", "insider_companies"];
 const ACTION_LABEL = { adopt: "Adopted", terminate: "Terminated", modify: "Modified" };
 const TYPE_LABEL = { rule10b5_1: "Rule 10b5-1", non_rule10b5_1: "Non-Rule", unknown: "Type unknown" };
 const METHOD_LABEL = { xbrl: "XBRL", form4_xml: "Form 4", llm: "LLM", manual: "Corrected" };
@@ -200,9 +200,9 @@ async function renderEntity(kind, id) {
   const where = isCompany ? "issuer_cik = CAST(? AS BIGINT)" : "insider_id = ?";
   const plans = await query(`SELECT ${PLAN_COLS} FROM plans WHERE ${where} ORDER BY filing_date DESC, plan_event_id`, [id]);
   if (isCompany) {
-    const [f] = await query("SELECT any_value(issuer_name) n, any_value(ticker) t, count(*) k FROM filings WHERE issuer_cik = CAST(? AS BIGINT)", [id]);
+    const [f] = await query("SELECT any_value(issuer_name) n, any_value(ticker) t, count(*) FILTER (WHERE form LIKE '10-%') k FROM filings WHERE issuer_cik = CAST(? AS BIGINT)", [id]);
     $("entity-title").textContent = (f && f.n) || (plans[0] && plans[0].issuer_name) || `CIK ${id}`;
-    $("entity-sub").innerHTML = `${f && f.t ? `${esc(f.t)} · ` : ""}CIK ${esc(id)} · ${fmtNum(f ? f.k : 0)} filings screened · ` +
+    $("entity-sub").innerHTML = `${f && f.t ? `${esc(f.t)} · ` : ""}CIK ${esc(id)} · ${fmtNum(f ? f.k : 0)} 10-K/10-Q filings screened · ` +
       `<a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${encodeURIComponent(id)}" target="_blank" rel="noopener">EDGAR filings</a>`;
   } else {
     const [i] = await query("SELECT insider_name, insider_cik, latest_title, issuer_ciks FROM insiders WHERE insider_id = ?", [id]);

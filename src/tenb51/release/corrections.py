@@ -7,7 +7,7 @@ re-extraction: every release re-applies them to freshly built tables.
 
     correction_id  unique ID, for example C0001
     status         accepted | pending | rejected (only accepted rows are applied)
-    table          plans | trades | filings | plan_trade_links | insiders
+    table          plans | trades | filings | plan_trade_links | insiders | insider_companies
     key            primary-key value; composite keys joined with "|"
     field          column to change, or __delete__ to drop the row
     old_value      value the reporter saw (optional; used to detect stale corrections)
@@ -47,7 +47,7 @@ CORRECTION_COLUMNS = (
     "issue",
 )
 # Columns a correction may not set directly: they are derived by the builder.
-PROTECTED = {"is_llm_extracted", "corrected", "correction_ids"}
+PROTECTED = {"is_llm_extracted", "corrected", "correction_ids", "plan_outcome"}
 
 
 @dataclass

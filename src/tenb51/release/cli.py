@@ -51,7 +51,13 @@ def release() -> None:
 @click.option(
     "--allow-errors", is_flag=True, help="Write the release even if validation fails (for inspection only)."
 )
-def build_cmd(database, out_root, version, corrections_dir, scoreboard, released, allow_errors):
+@click.option(
+    "--eightk",
+    type=click.Path(exists=True, file_okay=False, path_type=Path),
+    default=None,
+    help="Include Form 8-K plans from this folder of checked answers (pipeline/8k/results/<model>).",
+)
+def build_cmd(database, out_root, version, corrections_dir, scoreboard, released, allow_errors, eightk):
     """Reconcile the warehouse and write a frozen release."""
     version = version or default_version()
     try:
@@ -64,6 +70,7 @@ def build_cmd(database, out_root, version, corrections_dir, scoreboard, released
             scoreboard=scoreboard,
             released=released,
             allow_errors=allow_errors,
+            eightk=eightk,
         )
     except ReleaseError as e:
         raise click.ClickException(str(e)) from e

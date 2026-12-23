@@ -14,15 +14,16 @@ trading arrangement during the quarter, with the person's name and title, the da
 the plan's duration and the aggregate number of securities covered. Some companies
 made similar disclosures voluntarily before then.
 
-The dataset has five tables:
+The dataset has six tables:
 
 | Table | One row per |
 |---|---|
 | `plans` | disclosed adoption, modification or termination |
-| `filings` | 10-K, 10-Q or amendment screened |
+| `filings` | 10-K, 10-Q or amendment screened, and each 8-K or Form 4 that reflects a plan |
 | `trades` | Form 4 transaction collected for insiders of screened issuers |
 | `plan_trade_links` | inferred link between a plan and a trade executed under it |
 | `insiders` | insider appearing in plans or trades |
+| `insider_companies` | insider and company, with title and first and last dates seen there |
 
 Coverage starts in 2020, as in the dissertation the dataset builds on. Releases
 before Item 408 took effect contain only voluntary disclosures and are read by the
@@ -43,6 +44,8 @@ Only public SEC EDGAR data are used:
   files, which include the Rule 10b5-1 checkbox `AFF10B5ONE` and footnotes) and,
   for quarters whose bulk file the SEC has not posted yet, the Form 4 XML itself.
   A quarter's bulk rows replace its XML rows once the file is out.
+- **Form 8-Ks** and their press releases that mention "10b5-1", found through EDGAR full-text
+  search ([eightk.md](eightk.md)). A release includes their plans when it is built with `--eightk`.
 - **SEC company tickers**, to attach a ticker for convenience. Tickers change; merge
   on `issuer_cik`.
 
@@ -103,7 +106,8 @@ Other reconciliation rules:
 - **Repeated disclosures.** A plan adopted in the first quarter is often disclosed again
   in later filings. It is kept once, with `n_filings_disclosing`, `first_disclosed_date`,
   `last_disclosed_date` and the other filings in `repeat_accessions`. The row kept is the
-  earliest one that gives an exact date. For one insider, action and plan type:
+  earliest one that gives an exact date, taking a 10-K or 10-Q before an 8-K because it says
+  more and is often tagged; `first_disclosed_date` still counts the 8-K. For one insider, action and plan type:
 
   | The two disclosures | Result |
   |---|---|
@@ -115,7 +119,9 @@ Other reconciliation rules:
   | Anything else | two plans |
 
   Rows listed side by side in one filing are separate plans unless they are identical, so
-  two plans adopted by one person on one day are both kept. For a conservative count of
+  two plans adopted by one person on one day are both kept. An 8-K often gives a plan twice, in
+  the form and in its press release: its passages are one plan when nothing conflicts and one of
+  them has no exact date. For a conservative count of
   plans, keep only rows where `possible_repeat_of` is empty.
 - **Insider identity.** Names are compared only within one issuer, first with its Form 4
   reporting owners, then with the other names in its filings. Word order, titles, middle
@@ -139,6 +145,14 @@ Other reconciliation rules:
   flagged `needs_review`. A 4/A that corrects the transaction date itself is not detected.
 - **Joint Form 4s.** A Form 4 filed by several owners gives one row per owner. All but the
   first have `is_joint_filer_copy` set; leave them out when adding up shares.
+- **People who change companies.** Someone matched to a Form 4 keeps one `insider_id` (their SEC
+  number) everywhere, and `insider_companies` has a row for each company, with the first and last
+  filing dates that name them there. Those are not hiring or departure dates. Someone never
+  matched to a Form 4 has a separate ID at each company.
+- **Which filings are listed.** Every 10-K and 10-Q screened; an 8-K only if it reports a released
+  plan, as its source or as a repeat; a Form 4 only if a trade in it is linked to a plan or its
+  footnote gives a plan's adoption date. A Form 4 with the 10b5-1 box ticked but no plan to link it
+  to is in `trades` only.
 
 ## 5. Linking trades to plans
 
@@ -153,6 +167,24 @@ A trade is linked to a plan when either:
 
 Superseded Form 4 rows are not linked. Links are only made when the insider's plan disclosure was matched to a Form 4 CIK.
 The checkbox exists only on Forms 4 filed from April 2023.
+
+### What happened to each plan
+
+`plans.plan_outcome` has one value per plan, the first in this list that applies:
+
+| Value | Meaning |
+|---|---|
+| `terminated` | A termination was disclosed. The plan may have traded before: see `n_trades_linked` on its adoption row. |
+| `traded` | At least one linked trade. |
+| `unknown` | No exact adoption date or no end date; the insider was not matched to Form 4s; or Form 4s are not loaded for every month of the plan (the SEC's data sets start in 2006). |
+| `still_open` | The end date is later than the Form 4s loaded can show: past the last filing date less four days, the time a Form 4 may take. |
+| `possible_trades` | Between adoption and end date the insider sold (or bought, for a purchase plan) at that company, but nothing ties the trades to the plan. |
+| `no_trades_seen` | The plan ended with no such trade. |
+
+`terminated` is the strict measure of a cancelled plan; `no_trades_seen` adds plans that may have
+been dropped silently. It is not proof: many plans trade only above a set price, and a trade
+reported by a trust or fund under its own SEC number is not seen. Before the checkbox (April 2023)
+a Form 4 did not have to say that a trade was under a plan, so `possible_trades` is common then.
 
 ## 6. Validation
 
@@ -196,7 +228,7 @@ and are listed in the release notes.
 
 - Disclosures name officers as defined in Rule 16a-1(f) and directors; other
   employees' plans are not covered by Item 408.
-- Plans adopted before April 2023 appear only if they were voluntarily disclosed,
+- Plans adopted before April 2023 appear only if they were voluntarily disclosed (also in 8-Ks),
   terminated later, or referenced in Form 4 footnotes.
 - Language model readings can be wrong, especially for dates written in prose,
   several insiders in one sentence, and share amounts given as formulas. Use

@@ -1,6 +1,6 @@
 """Reconcile warehouse rows into the public release tables.
 
-Reads the pipeline warehouse (attached as ``wh``) and creates the five public
+Reads the pipeline warehouse (attached as ``wh``) and creates the public
 tables in the connection's ``main`` schema, with the columns of
 ``public_schema``:
 
@@ -13,14 +13,19 @@ tables in the connection's ``main`` schema, with the columns of
 * A plan disclosed again in later filings is kept once (``matching.collapse_repeats``).
   Names are matched fuzzily within the company; a repeat that is not certain is kept
   and marked with ``possible_repeat_of``.
+* Plans the 8-K routine read (``eightk_source``) join the others before names and repeats are
+  matched, so a plan announced in an 8-K and disclosed again in a 10-Q is one row.
 * Terminations are matched to the insider's earlier adoption so both events
   share a ``plan_id``.
 * Form 4 rows restated by a later 4/A get ``superseded_by`` and are not linked to plans.
 * Form 4 footnotes read by the LLM are not plan events (``plans`` holds what
-  10-K/10-Q filings disclose); the adoption date the LLM read fills the trade's
+  companies disclose in 10-Ks, 10-Qs and 8-Ks); the adoption date the LLM read fills the trade's
   ``footnote_plan_adoption_date`` where the regular expression found none.
 * Trades are linked to plans by footnote adoption dates or by the Rule 10b5-1
   checkbox and the plan's date window.
+* ``filings`` holds every screened 10-K/10-Q, and the 8-Ks and Form 4s that report a plan or a
+  trade under one.
+* ``plan_outcome`` sums up what happened to each plan, from its termination and trades.
 """
 
 from __future__ import annotations
@@ -34,6 +39,7 @@ import duckdb
 
 from tenb51.schema import make_insider_id, make_plan_id, normalize_name
 
+from .eightk_source import has_eightk
 from .matching import best_unique, collapse_repeats, is_entity, name_score, surname_only
 from .public_schema import DUCKDB_TYPES, TABLES
 
@@ -50,6 +56,8 @@ FILLABLE = (
     "arrangement_type",
 )
 CHECKBOX_LINK_SCORE = 0.8
+# A Form 4 is due two business days after the trade; with a weekend, four days.
+FORM4_LAG_DAYS = 4
 
 
 @dataclass
@@ -68,6 +76,7 @@ class ReconcileStats:
     footnote_dates_filled: int = 0
     footnote_dates_disagree: int = 0
     trades_superseded: int = 0
+    eightk_plan_events: int = 0
     notes: list[str] = field(default_factory=list)
 
 
@@ -305,6 +314,13 @@ def _footnote_passages(con, tables: set[str]) -> set[tuple[str, str]]:
     return {(a, h) for a, h in rows}
 
 
+# One row per 8-K: the form and its press releases are separate documents.
+EIGHTK_FILINGS = """
+    SELECT accession, min(cik) AS cik, min(company_name) AS company_name, min(ticker) AS ticker,
+           min(form) AS form, min(filed_date) AS filed_date
+    FROM eightk_documents GROUP BY accession"""
+
+
 def build_plans(con, tables: set[str], stats: ReconcileStats) -> tuple[list[dict], list[dict]]:
     """Return (plan events, filings) as dicts in public-schema shape."""
     fcols = _wh_columns(con, "filings") if "filings" in tables else set()
@@ -334,6 +350,12 @@ def build_plans(con, tables: set[str], stats: ReconcileStats) -> tuple[list[dict
         n = len(records)
         records = [r for r in records if (r["accession"], r.get("passage_sha256")) not in footnotes]
         stats.footnote_records = n - len(records)
+    if has_eightk(con):
+        eightk = _rows(con, "SELECT * FROM eightk_records")
+        records += eightk
+        stats.eightk_plan_events = len(eightk)
+        for f in _rows(con, EIGHTK_FILINGS):
+            fby[f["accession"]] = f
     ran, has_runs = _llm_ran(con, tables)
     if not has_runs:
         stats.notes.append("no llm_runs table; treated any LLM record in a filing as 'LLM ran'")
@@ -400,7 +422,7 @@ def build_plans(con, tables: set[str], stats: ReconcileStats) -> tuple[list[dict
                 },
             }
             if e["filing_date"] is None:
-                stats.notes.append(f"{acc}: plan records with no matching 10-K/10-Q filing row")
+                stats.notes.append(f"{acc}: plan records with no matching filing row")
             events.append(e)
 
     _assign_insiders(events, owners, stats)
@@ -653,6 +675,119 @@ def _create_links(con) -> None:
         SELECT * FROM fn UNION ALL SELECT * FROM cb""")
 
 
+def _set_outcomes(con) -> None:
+    """Fill ``plans.plan_outcome``: one value per plan, on all its rows.
+
+    The first that applies: terminated, traded, unknown, still_open, possible_trades,
+    no_trades_seen. "No trades" is only said when Form 4s are loaded for the whole window: every
+    month from adoption to the end date, and far enough past it for the last trade to be reported.
+    """
+    con.execute(f"""
+        CREATE OR REPLACE TEMP TABLE outcomes AS
+        WITH pl AS (
+            SELECT plan_id, min(issuer_cik) AS issuer_cik, min(insider_id) AS insider_id,
+                   min(insider_cik) AS insider_cik, bool_or(action = 'terminate') AS ended,
+                   min(action_date) FILTER (WHERE action <> 'terminate') AS s,
+                   max(plan_end_date) FILTER (WHERE action <> 'terminate') AS e,
+                   bool_or(direction = 'purchase') AS buys, bool_or(direction = 'sale') AS sells
+            FROM plans GROUP BY plan_id
+        ),
+        months AS (SELECT DISTINCT date_trunc('month', filing_date) AS m FROM trades WHERE filing_date IS NOT NULL),
+        cutoff AS (SELECT max(filing_date) - {FORM4_LAG_DAYS} AS d FROM trades),
+        covered AS (
+            SELECT plan_id FROM pl JOIN months ON m BETWEEN date_trunc('month', s) AND date_trunc('month', e)
+            GROUP BY plan_id, s, e HAVING count(*) = date_diff('month', s, e) + 1
+        ),
+        other_plan AS (SELECT trade_id FROM plan_trade_links WHERE link_method = 'footnote_date'),
+        maybe AS (
+            SELECT DISTINCT pl.plan_id FROM pl JOIN trades t
+              ON t.issuer_cik = pl.issuer_cik AND t.insider_id = pl.insider_id
+             AND t.transaction_date BETWEEN pl.s AND pl.e
+            WHERE t.superseded_by IS NULL AND t.trade_id NOT IN (SELECT trade_id FROM other_plan)
+              AND ((t.transaction_code = 'S' AND NOT (buys AND NOT sells))
+                   OR (t.transaction_code = 'P' AND NOT (sells AND NOT buys)))
+        )
+        SELECT plan_id, CASE
+            WHEN ended THEN 'terminated'
+            WHEN plan_id IN (SELECT plan_id FROM plan_trade_links) THEN 'traded'
+            WHEN s IS NULL OR e IS NULL OR insider_cik IS NULL OR d IS NULL THEN 'unknown'
+            WHEN e > d THEN 'still_open'
+            WHEN plan_id IN (SELECT plan_id FROM maybe) THEN 'possible_trades'
+            WHEN plan_id IN (SELECT plan_id FROM covered) THEN 'no_trades_seen'
+            ELSE 'unknown' END AS outcome
+        FROM pl CROSS JOIN cutoff""")
+    con.execute("UPDATE plans SET plan_outcome = o.outcome FROM outcomes o WHERE o.plan_id = plans.plan_id")
+    con.execute("DROP TABLE outcomes")
+
+
+def _add_plan_filings(con) -> None:
+    """Add to ``filings`` the 8-Ks that report a released plan and the Form 4s that reflect one."""
+    if has_eightk(con):
+        con.execute(f"""
+            INSERT INTO filings BY NAME
+            SELECT accession, cik AS issuer_cik, company_name AS issuer_name, ticker, form,
+                   filed_date AS filing_date, (form LIKE '%/A') AS is_amendment
+            FROM ({EIGHTK_FILINGS})
+            WHERE accession NOT IN (SELECT accession FROM filings) AND accession IN (
+                SELECT filing_accession FROM plans UNION ALL
+                SELECT unnest(string_split(repeat_accessions, ';')) FROM plans WHERE repeat_accessions IS NOT NULL)""")
+    con.execute("""
+        INSERT INTO filings BY NAME
+        WITH names AS (
+            SELECT issuer_cik, max_by(issuer_name, (filing_date, accession)) AS issuer_name FROM filings GROUP BY 1
+        ), f4 AS (
+            SELECT accession, min(issuer_cik) AS issuer_cik, min(ticker) AS ticker,
+                   min(coalesce(form, '4')) AS form, min(filing_date) AS filing_date
+            FROM trades
+            WHERE filing_date IS NOT NULL AND (footnote_plan_adoption_date IS NOT NULL
+                  OR trade_id IN (SELECT trade_id FROM plan_trade_links))
+            GROUP BY accession
+        )
+        SELECT f4.*, issuer_name, (form LIKE '%/A') AS is_amendment
+        FROM f4 LEFT JOIN names USING (issuer_cik)
+        WHERE accession NOT IN (SELECT accession FROM filings)""")
+
+
+def count_filing_events(con) -> None:
+    con.execute("""
+        UPDATE filings SET n_plan_events =
+            (SELECT count(*) FROM plans p WHERE p.filing_accession = filings.accession)""")
+
+
+def _create_insider_companies(con) -> None:
+    """One row per insider and company, with the filing dates that name them there."""
+    con.execute("""
+        CREATE TABLE insider_companies AS
+        WITH a AS (
+            SELECT insider_id, issuer_cik, insider_cik, insider_name, ticker, 'plan' AS src,
+                   plan_event_id AS id, nullif(trim(insider_title), '') AS title,
+                   coalesce(first_disclosed_date, filing_date) AS d1,
+                   coalesce(last_disclosed_date, filing_date) AS d2
+            FROM plans
+            UNION ALL
+            SELECT insider_id, issuer_cik, insider_cik, insider_name, ticker, 'trade', trade_id,
+                   coalesce(nullif(trim(officer_title), ''),
+                            CASE WHEN is_officer THEN 'Officer' WHEN is_director THEN 'Director'
+                                 WHEN is_ten_percent_owner THEN '10% owner' END),
+                   coalesce(filing_date, transaction_date), coalesce(filing_date, transaction_date)
+            FROM trades
+        ), names AS (
+            SELECT issuer_cik, max_by(issuer_name, (filing_date, accession)) AS issuer_name FROM filings GROUP BY 1
+        ), g AS (
+            SELECT insider_id, issuer_cik, max(insider_cik) AS insider_cik,
+                   max_by(insider_name, (coalesce(d2, DATE '1900-01-01'), src, id)) AS insider_name,
+                   max_by(ticker, (coalesce(d2, DATE '1900-01-01'), src, id)) AS ticker,
+                   max_by(title, (coalesce(d2, DATE '1900-01-01'), src, id)) AS title,
+                   min(d1) AS first_seen_date, max(d2) AS last_seen_date,
+                   count(*) FILTER (WHERE src = 'plan') AS n_plan_events,
+                   count(*) FILTER (WHERE src = 'trade') AS n_trades
+            FROM a GROUP BY insider_id, issuer_cik
+        )
+        SELECT insider_id, issuer_cik, insider_cik, insider_name, issuer_name, ticker, title,
+               first_seen_date, last_seen_date, n_plan_events, n_trades
+        FROM g LEFT JOIN names USING (issuer_cik)""")
+
+
 def _create_insiders(con) -> None:
     con.execute("""
         CREATE TABLE insiders AS
@@ -720,12 +855,15 @@ def reconcile(con: duckdb.DuckDBPyConnection) -> ReconcileStats:
 
 
 def build_dependents(con: duckdb.DuckDBPyConnection, after_links=None) -> None:
-    """Create plan_trade_links and insiders, and refresh counts, from the (corrected) core tables.
+    """Create the tables and columns that follow from the (corrected) plans and trades.
+
+    These are plan_trade_links, insiders, insider_companies, the 8-K and Form 4 rows of filings,
+    the trade counts and the plan outcomes.
 
     ``after_links`` is called between the two, so link corrections can apply before
     the insider counts are taken.
     """
-    for t in ("plan_trade_links", "insiders"):
+    for t in ("plan_trade_links", "insiders", "insider_companies"):
         con.execute(f'DROP TABLE IF EXISTS "{t}"')
     con.execute("DROP TABLE IF EXISTS plan_windows")
     _create_links(con)
@@ -734,7 +872,7 @@ def build_dependents(con: duckdb.DuckDBPyConnection, after_links=None) -> None:
     con.execute("""
         UPDATE plans SET n_trades_linked = CASE WHEN action IN ('adopt', 'modify') THEN coalesce(
             (SELECT count(*) FROM plan_trade_links l WHERE l.plan_id = plans.plan_id), 0) END""")
-    con.execute("""
-        UPDATE filings SET n_plan_events =
-            (SELECT count(*) FROM plans p WHERE p.filing_accession = filings.accession)""")
+    _set_outcomes(con)
+    _add_plan_filings(con)
     _create_insiders(con)
+    _create_insider_companies(con)

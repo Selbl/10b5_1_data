@@ -1,0 +1,243 @@
+"""8-K plans, plan-related filings, insider_companies and plan_outcome."""
+
+from __future__ import annotations
+
+import gzip
+from datetime import date
+
+import duckdb
+import pytest
+
+from tenb51 import schema as S
+from tenb51.eightk import EightKDocument
+from tenb51.release import build_release
+from tenb51.release.build import ReleaseError
+
+from . import sample_warehouse as W
+from .test_release import REPO
+
+K8, K8_REPEAT, K8_BUYBACK = "0009000001-24-000003", "0009000001-24-000004", "0009000001-24-000006"
+
+
+def trade(acc, owner_cik, name, day, *, issuer=W.ALPHA, filed=None, **kw):
+    base = W.trades()[0].model_dump() | dict(
+        accession=acc,
+        issuer_cik=issuer,
+        owner_cik=owner_cik,
+        owner_name=name,
+        insider_id=S.make_insider_id(name, issuer, owner_cik),
+        transaction_date=day,
+        filed_date=filed or day,
+        aff10b5one=None,
+        source_url="https://www.sec.gov/files/structureddata/data/insider-transactions-data-sets/2024q1_form345.zip",
+    )
+    return S.Trade(**(base | kw))
+
+
+def write_gz(path, rows):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(gzip.compress("".join(r.model_dump_json() + "\n" for r in rows).encode()))
+
+
+def write_eightk(root, plans):
+    """``plans``: (accession, passage letter, filed, fields). Returns the results folder."""
+    docs, queue, runs, records = [], [], [], []
+    for acc, letter, filed, fields in plans:
+        sha = letter * 64
+        url = f"https://www.sec.gov/Archives/edgar/data/{W.ALPHA}/{acc.replace('-', '')}/{letter}.htm"
+        common = dict(accession=acc, cik=W.ALPHA, source_url=url)
+        docs.append(
+            EightKDocument(**common, company_name="Alpha", form="8-K", filed_date=filed, document_type="8-K")
+        )
+        queue.append(
+            S.QueueItem(
+                **common, form="8-K", filed_date=filed, section="keyword_window", passage_text="x", passage_sha256=sha
+            )
+        )  # fmt: skip
+        if fields is None:
+            continue
+        runs.append(
+            S.ExtractionRun(
+                accession=acc, passage_sha256=sha, status="ok", n_records=1, ran_at="2026-12-23T01:00:00Z", **W.LLM
+            )
+        )  # fmt: skip
+        if fields:
+            records.append(
+                S.PlanRecord(
+                    **common, action="adopt", extraction_method="llm", passage_sha256=sha, **W.LLM, **fields
+                )
+            )
+    write_gz(root / "2024q1" / "documents.jsonl.gz", docs)
+    write_gz(root / "2024q1" / "queue.jsonl.gz", queue)
+    results = root / "results" / "ollama__qwen"
+    write_gz(results / "llm_runs.jsonl.gz", runs)
+    write_gz(results / "plan_records.jsonl.gz", records)
+    return results
+
+
+def build(tmp_path, eightk=None, **wh):
+    (tmp_path / "corr").mkdir(exist_ok=True)
+    db = W.write_warehouse(tmp_path / "wh.duckdb", **wh)
+    return build_release(
+        db, tmp_path / "out", "v2026.12", REPO, corrections_dir=tmp_path / "corr", released="2026-12-01", eightk=eightk
+    )  # fmt: skip
+
+
+def rows(res, table, where="TRUE"):
+    cur = duckdb.connect().execute(f"SELECT * FROM '{res.out_dir / table}.parquet' WHERE {where}")
+    names = [d[0] for d in cur.description]
+    return [dict(zip(names, r, strict=True)) for r in cur.fetchall()]
+
+
+def adoption(name, start, end, **kw):
+    return S.PlanRecord(
+        accession=W.A_10K, cik=W.ALPHA, insider_name=name, action="adopt", plan_date=start, plan_end_date=end,
+        extraction_method="llm", passage_sha256="b" * 64, **W.LLM, **kw,
+    )  # fmt: skip
+
+
+# ------------------------------------------------------------------ 8-K
+
+
+def test_eightk_plans_join_the_other_forms(tmp_path):
+    results = write_eightk(
+        tmp_path / "8k",
+        [
+            # Jane's plan, disclosed again in the tagged 10-Q
+            (K8_REPEAT, "1", date(2024, 3, 4), dict(insider_name="Jane Doe", plan_date=date(2024, 3, 1))),
+            # Ann's plan in the form, without its date, and in the press release with it
+            (K8, "2", date(2024, 2, 5), dict(insider_name="Ann Ray", aggregate_shares=500)),
+            (K8, "3", date(2024, 2, 5), dict(insider_name="Ann Ray", plan_date=date(2024, 2, 1))),
+            (K8_BUYBACK, "4", date(2024, 3, 9), {}),  # read, no insider plan
+            (K8_BUYBACK, "5", date(2024, 3, 9), None),  # not read yet
+        ],
+    )
+    res = build(tmp_path, eightk=results)
+    plans = rows(res, "plans")
+    assert len(plans) == 6  # the 5 of the sample and Ann's
+    ann = next(p for p in plans if p["insider_name"] == "Ann Ray")
+    assert (ann["filing_form"], ann["filing_accession"], ann["action_date"]) == ("8-K", K8, date(2024, 2, 1))
+    assert ann["issuer_name"] == "Alpha" and ann["source_url"].endswith("/3.htm")
+    jane = next(p for p in plans if p["insider_cik"] == W.JANE_CIK and p["action"] == "adopt")
+    assert jane["filing_accession"] == W.A_10Q and jane["extraction_method"] == "xbrl"
+    assert jane["repeat_accessions"] == K8_REPEAT and jane["first_disclosed_date"] == date(2024, 3, 4)
+
+    filings = {f["accession"]: f for f in rows(res, "filings", "form = '8-K'")}
+    assert set(filings) == {K8, K8_REPEAT}  # not the buyback
+    assert filings[K8]["n_plan_events"] == 1 and filings[K8_REPEAT]["n_plan_events"] == 0
+    assert "1 Form 8-K passage(s) have no model answer yet" in res.problems
+    assert len(rows(res, "extraction_passages", "form = '8-K'")) == 5
+
+
+def test_two_dated_plans_of_one_8k_stay_apart(tmp_path):
+    results = write_eightk(
+        tmp_path / "8k",
+        [
+            (K8, "1", date(2024, 2, 5), dict(insider_name="Ann Ray")),
+            (K8, "2", date(2024, 2, 5), dict(insider_name="Ann Ray", plan_date=date(2024, 2, 1))),
+            (K8, "3", date(2024, 2, 5), dict(insider_name="Ann Ray", plan_date=date(2023, 11, 1))),
+        ],
+    )
+    got = rows(build(tmp_path, eightk=results), "plans", "insider_name = 'Ann Ray'")
+    assert {p["action_date"] for p in got} == {date(2024, 2, 1), date(2023, 11, 1)} and len(got) == 2
+
+
+def test_missing_eightk_answers_block_the_release(tmp_path):
+    with pytest.raises(ReleaseError, match="results"):
+        build(tmp_path, eightk=tmp_path)
+    assert not (tmp_path / "out" / "v2026.12").exists()
+
+
+# ------------------------------------------------------------------ Form 4s
+
+
+def test_only_plan_related_form4s_are_listed(tmp_path):
+    footnote = trade(
+        "0001800009-24-000001", 1800009, "POE SAM", date(2024, 5, 5),
+        footnote_mentions_plan=True, footnote_plan_date=date(2022, 1, 5),
+    )  # fmt: skip
+    res = build(tmp_path, extra_trades=[footnote])
+    got = {f["accession"]: f for f in rows(res, "filings", "form = '4'")}
+    assert set(got) == {
+        "0001800001-24-000101", "0001800001-24-000102", "0001800002-24-000201", footnote.accession,
+    }  # fmt: skip
+    f = got[footnote.accession]
+    assert f["issuer_name"] == "Alpha Widgets Inc" and f["issuer_cik"] == W.ALPHA
+    link = (
+        f"https://www.sec.gov/Archives/edgar/data/{W.ALPHA}/000180000924000001/{footnote.accession}-index.htm"
+    )
+    assert f["source_url"] == link
+    # the bulk rows' link is the SEC's zip; the release links the filing
+    assert rows(res, "trades", f"accession = '{footnote.accession}'")[0]["source_url"] == link
+
+
+# ------------------------------------------------------------------ insider_companies
+
+
+def test_insider_companies_follow_a_move(tmp_path):
+    moved = trade(
+        "0001800001-25-000900", W.JANE_CIK, "DOE JANE Q", date(2025, 6, 1), issuer=W.BETA, filed=date(2025, 6, 3),
+        is_officer=True, officer_title="Chief Executive Officer", issuer_ticker="BETA",
+    )  # fmt: skip
+    res = build(tmp_path, extra_trades=[moved])
+    a, b = sorted(
+        rows(res, "insider_companies", f"insider_id = 'cik:{W.JANE_CIK}'"), key=lambda r: r["issuer_cik"]
+    )
+    assert (a["issuer_cik"], a["title"], a["first_seen_date"], a["last_seen_date"]) == (
+        W.ALPHA, "Chief Financial Officer", date(2024, 5, 2), date(2025, 2, 10),
+    )  # fmt: skip
+    assert (a["n_plan_events"], a["n_trades"]) == (2, 3)
+    assert (b["issuer_name"], b["ticker"], b["title"], b["first_seen_date"]) == (
+        "Beta Labs Corp", "BETA", "Chief Executive Officer", date(2025, 6, 3),
+    )  # fmt: skip
+    john = rows(res, "insider_companies", f"insider_id = 'cik:{W.JOHN_CIK}'")
+    assert [r["title"] for r in john] == ["Director"]
+
+
+# ------------------------------------------------------------------ plan_outcome
+
+
+def test_plan_outcomes(tmp_path):
+    start, end = date(2024, 2, 1), date(2024, 4, 30)
+    people = {
+        n: 1800100 + i for i, n in enumerate(["Al Sold", "Bo Bought", "Cy Quiet", "Di Open", "Ed Early"])
+    }
+    records = [
+        adoption("Al Sold", start, end, direction="sale"),
+        adoption("Bo Bought", start, end, direction="sale"),
+        adoption("Cy Quiet", start, end),
+        adoption("Di Open", start, date(2024, 12, 14)),
+        adoption("Ed Early", date(2004, 1, 5), date(2005, 1, 5)),  # no Form 4s loaded then
+        adoption("Flo Nomatch", start, end),
+    ]
+    # everyone is known from a Form 4 outside the plan; one filing a month covers the window
+    trades = [
+        trade(f"0001800100-24-0001{i:02d}", cik, n, date(2024, 1 + i, 15), transaction_code="A")
+        for i, (n, cik) in enumerate(people.items())
+    ]
+    trades += [
+        trade("0001800100-24-000201", people["Al Sold"], "Al Sold", date(2024, 3, 3)),
+        trade(
+            "0001800100-24-000202", people["Bo Bought"], "Bo Bought", date(2024, 3, 3), transaction_code="P"
+        ),
+    ]
+    res = build(tmp_path, extra_records=records, extra_trades=trades)
+    got = {p["insider_name"]: p["plan_outcome"] for p in rows(res, "plans", "action = 'adopt'")}
+    assert got["Al Sold"] == "possible_trades"
+    assert got["Bo Bought"] == "no_trades_seen"  # bought, under a plan to sell
+    assert got["Cy Quiet"] == "no_trades_seen"
+    assert got["Di Open"] == "still_open"  # the last Form 4 is of December 15: too soon to tell
+    assert got["Ed Early"] == "unknown"
+    assert got["Flo Nomatch"] == "unknown"
+    assert got["John Smith"] == "traded"
+    # Jane's plan traded and was then terminated: both of its rows say so
+    jane = rows(res, "plans", f"insider_cik = {W.JANE_CIK}")
+    assert [p["plan_outcome"] for p in jane] == ["terminated", "terminated"]
+    assert max(p["n_trades_linked"] or 0 for p in jane) == 2
+
+
+def test_a_month_without_form4s_is_not_no_trades(tmp_path):
+    known = trade("0001800100-24-000101", 1800100, "Cy Quiet", date(2024, 1, 15), transaction_code="A")
+    rec = adoption("Cy Quiet", date(2024, 2, 1), date(2024, 4, 30))
+    res = build(tmp_path, extra_records=[rec], extra_trades=[known])  # nothing filed February to April
+    assert rows(res, "plans", "insider_name = 'Cy Quiet'")[0]["plan_outcome"] == "unknown"

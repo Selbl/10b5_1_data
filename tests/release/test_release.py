@@ -82,7 +82,7 @@ def test_release_files_and_formats(warehouse, tmp_path, no_corrections):
         assert (out / f).exists(), f
     # 5 Alpha/Beta events, minus the superseded original 10-Q.
     assert res.row_counts["plans"] == 5
-    assert res.row_counts["filings"] == 6
+    assert res.row_counts["filings"] == 9  # 6 screened and the 3 Form 4s linked to a plan
     assert res.row_counts["trades"] == 5
 
 

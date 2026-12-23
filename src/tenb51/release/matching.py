@@ -211,6 +211,26 @@ def same_source(a: dict, b: dict) -> bool:
     return a["extraction_method"] == "xbrl" or a.get("passage_sha256") == b.get("passage_sha256")
 
 
+def _is_8k(e: dict) -> bool:
+    return (e.get("filing_form") or "").startswith("8-K")
+
+
+def _one_plan_in_8k(members: list[dict], e: dict) -> bool:
+    """An 8-K often gives one plan twice, in the form and in its press release, once without the date.
+
+    Passages of one 8-K are one plan when nothing conflicts and a date is missing. Two different
+    dates, or two rows of one passage, stay apart.
+    """
+    if not members or not _is_8k(e):
+        return False
+    for m in members:
+        verdict = compare_events(m, e)[0]
+        undated = not (m["action_date"] and e["action_date"])
+        if not (verdict == "same" or (verdict == "possible" and undated)):
+            return False
+    return True
+
+
 def compare_events(a: dict, b: dict) -> tuple[str, int]:
     """('same' | 'possible' | 'different', strength) for two disclosures by one insider.
 
@@ -260,7 +280,8 @@ def collapse_repeats(events: list[dict]) -> tuple[list[dict], int]:
     """Keep each event once. Returns (kept events, number of repeats folded in).
 
     ``events`` need ``insider_id`` set. The kept row is the earliest disclosure that gives an
-    exact date (else the earliest). It records how often and when the plan was disclosed.
+    exact date (else the earliest), and a 10-K or 10-Q before an 8-K: Item 408 asks for more
+    detail, often in tags. It records how often and when the plan was disclosed.
     An event that may be a repeat is kept, with ``possible_repeat_of`` naming the earlier one.
     """
     groups: dict[tuple, list[list[dict]]] = {}
@@ -277,6 +298,8 @@ def collapse_repeats(events: list[dict]) -> tuple[list[dict], int]:
         for e in batch:
             by_key.setdefault((e["issuer_cik"], e["insider_id"], e["action"]), []).append(e)
         for key, rows in by_key.items():
+            if _is_8k(rows[0]):  # dated rows first, so an undated one can join them
+                rows.sort(key=lambda e: e["action_date"] is None)
             known = groups.setdefault(key, [])
             earlier = list(known)
             pairs = []
@@ -298,7 +321,8 @@ def collapse_repeats(events: list[dict]) -> tuple[list[dict], int]:
                     continue
                 twin = None
                 for c in [*placed.values(), *fresh]:
-                    if any(m["filing_accession"] == acc and compare_events(m, e)[0] == "same" for m in c):
+                    here = [m for m in c if m["filing_accession"] == acc]
+                    if any(compare_events(m, e)[0] == "same" for m in here) or _one_plan_in_8k(here, e):
                         twin = c
                         break
                 if twin is not None:
@@ -314,7 +338,8 @@ def collapse_repeats(events: list[dict]) -> tuple[list[dict], int]:
     keeper: dict[int, dict] = {}
     for clusters in groups.values():
         for c in clusters:
-            k = next((e for e in c if e["action_date"]), c[0])
+            dated = [e for e in c if e["action_date"]]
+            k = next((e for e in dated if not _is_8k(e)), dated[0] if dated else c[0])
             dates = [e["filing_date"] for e in c if e["filing_date"]]
             k["first_disclosed_date"] = min(dates, default=None)
             k["last_disclosed_date"] = max(dates, default=None)
