@@ -45,7 +45,7 @@ QUERIES = {
         select count(*) filter (where rule_10b5_1_checkbox is null) no_checkbox_value,
             count(*) filter (where price_check = 'unusual') unusual_price,
             count(*) filter (where price is null or price <= 0) no_price
-        from trades where {CLEAN} and transaction_code = 'S' and (is_officer or is_director)
+        from all_trades where {CLEAN} and transaction_code = 'S' and (is_officer or is_director)
             and transaction_date >= '2023-04-01' and transaction_date <= filing_date""",
     # Table: the typical plan by role. Plans first reported in a 10-K or 10-Q from July 2023.
     "plans_by_role": """
@@ -86,7 +86,7 @@ SETUP = [
                 and transaction_date is not null group by 1, 2, 3)
         where dir_off and ad <> '{AMENDED}'""",
     f"""create table sales as
-        select insider_id, transaction_date, rule_10b5_1_checkbox box, shares * price as value from trades
+        select insider_id, transaction_date, rule_10b5_1_checkbox box, shares * price as value from all_trades
         where {CLEAN} and transaction_code = 'S' and (is_officer or is_director) and rule_10b5_1_checkbox is not null
             and transaction_date >= '2023-04-01' and transaction_date <= filing_date
             and price > 0 and price_check <> 'unusual'""",
@@ -107,6 +107,11 @@ def main(release: Path, out: Path) -> None:
     c = duckdb.connect()
     for t in ("plans", "trades", "plan_trade_links"):
         c.execute(f"create view {t} as select * from '{release}/{t}.parquet'")
+    # from v2026.12.7 trades holds plan trades only; the share of sales under plans needs both files
+    both = [
+        f"select * from '{f}'" for t in ("trades", "other_trades") if (f := release / f"{t}.parquet").exists()
+    ]
+    c.execute(f"create view all_trades as {' union all by name '.join(both)}")
     for sql in SETUP:
         c.execute(sql)
     out.mkdir(parents=True, exist_ok=True)
