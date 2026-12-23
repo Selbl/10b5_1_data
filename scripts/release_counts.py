@@ -1,6 +1,10 @@
 """Read-only counts of a built release for the companion paper: python scripts/release_counts.py <release dir> <out.json>."""
 
-import duckdb, json, sys, datetime
+import datetime
+import json
+import sys
+
+import duckdb
 
 R = sys.argv[1]
 out = sys.argv[2]
@@ -29,7 +33,7 @@ res = {
 def run(key, sql):
     cur = c.execute(sql)
     names = [d[0] for d in cur.description]
-    rows = [dict(zip(names, r)) for r in cur.fetchall()]
+    rows = [dict(zip(names, r, strict=False)) for r in cur.fetchall()]
     res["queries"][key] = {"sql": " ".join(sql.split()), "rows": rows}
 
 
