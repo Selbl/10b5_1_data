@@ -307,6 +307,19 @@ check in `validation/manual_check/`.
   and `unknown` for about 131. Serota's SandRidge plan above is one of the
   `sale` answers. All but about 5 of them are Form 4 footnotes, which do not
   create plan events.
+- Dates after the filing. In v2026.12.2, 513 plan events have an
+  `action_date` later than their filing date, 450 of them by more than 30
+  days. 416 are terminations read from Item 408 XBRL tags whose tagged date
+  looks like the plan's scheduled end rather than the day it was ended: the
+  company tagged it that way. Treat a termination dated after its filing as
+  the plan's planned end.
+- Typos in Form 4 dates. Filers mistype dates, so the raw ranges are wide:
+  `trades.transaction_date` runs from year 12 to 2047, and `footnote_plans`
+  adoption dates from 1010 to 2901. In v2026.12.2, 3,034 trades are dated
+  before 2001 and 3,058 after their own filing date, and 13 footnote
+  adoption dates fall outside 1999 to 2026. The 0.1% and 99.9% years are
+  2004 and 2026 for trades and 2003 and 2025 for footnote dates. The values
+  are released as filed; filter on a plausible range where it matters.
 - Full names from Form 4. A bare surname completed from a Form 4 owner name
   can keep that filing's order or prefixes, such as "Phillip Md Et Al Frost"
   for Dr. Phillip Frost or "Mr. James C. Fish, Jr". The person is the right
