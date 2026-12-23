@@ -90,3 +90,29 @@ def test_urls():
         "/edgar/data/320193/000032019324000081/aapl.htm"
     )
     assert insider_dataset_url(2024, 2).endswith("/insider-transactions-data-sets/2024q2_form345.zip")
+
+
+def test_find_insider_dataset_follows_a_moved_file(tmp_path, monkeypatch):
+    import pytest
+
+    from tenb51.fetch import edgar
+
+    moved = "/files/elsewhere/2027q1_form345.zip"
+    web = {
+        edgar.INSIDER_DATASETS_PAGE: f'<a href="{moved}">2027 Q1</a>'.encode(),
+        edgar.WWW + moved: b"zip",
+    }
+
+    def download(self, url):
+        if url not in web:
+            raise FileNotFoundError(url)
+        return web[url]
+
+    monkeypatch.setattr(edgar.EdgarClient, "_download", download)
+    client = edgar.EdgarClient("Test test@example.com", tmp_path)
+    assert edgar.find_insider_dataset(client, 2027, 1) == (b"zip", edgar.WWW + moved)
+    with pytest.raises(FileNotFoundError):  # not listed: not out yet
+        edgar.find_insider_dataset(client, 2027, 2)
+    web[edgar.INSIDER_DATASETS_PAGE] = b"<html>We have moved</html>"
+    with pytest.raises(RuntimeError):  # never taken for "not out yet"
+        edgar.find_insider_dataset(client, 2027, 2)

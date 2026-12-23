@@ -218,6 +218,9 @@ class PlanTradeLink(_Model):
 
 
 def normalize_name(name: str) -> str:
+    # O'Brien, O’Brien and the "O BRIEN" of a Form 4 are one spelling
+    name = re.sub(r"(?<=[^\W\d_])['’‘`´](?=[^\W\d_])", "", name)
+    name = re.sub(r"^\s*O (?=[^\W\d_]{3})", "O", name)
     s = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
     s = re.sub(r"\b(mr|mrs|ms|dr|jr|sr|ii|iii|iv)\b\.?", " ", s.lower())
     return re.sub(r"[^a-z]+", " ", s).strip()

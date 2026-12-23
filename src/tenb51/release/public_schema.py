@@ -391,7 +391,8 @@ PLAN_TRADE_LINKS = Table(
             "link_method",
             "string",
             "footnote_date: a Form 4 footnote gives this plan's adoption date. checkbox_window: the Rule 10b5-1 "
-            "checkbox is ticked and the trade falls between adoption and termination or expiry, unless its footnote dates another plan. manual: added "
+            "checkbox is ticked and the trade falls between adoption and termination or expiry, unless its footnote dates another plan or it is "
+            "in the first 90 days of a plan adopted after February 27, 2023. Grants and tax withholding are not linked. manual: added "
             "by a correction.",
             required=True,
             enum=("footnote_date", "checkbox_window", "manual"),

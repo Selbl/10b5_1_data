@@ -286,7 +286,7 @@ def trades() -> list[S.Trade]:
             "nd1",
             JOHN_CIK,
             "SMITH JOHN",
-            date(2024, 5, 1),
+            date(2024, 6, 17),
             is_director=True,
             aff10b5one=True,
         ),
@@ -295,7 +295,7 @@ def trades() -> list[S.Trade]:
             "nd1",
             JOHN_CIK,
             "SMITH JOHN",
-            date(2024, 5, 2),
+            date(2024, 6, 18),
             is_director=True,
             aff10b5one=False,
         ),  # not a plan trade

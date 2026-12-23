@@ -71,6 +71,11 @@ FILLABLE = (
     "arrangement_type",
 )
 CHECKBOX_LINK_SCORE = 0.8
+# Rule 10b5-1 as amended: no trade in the first 90 days of an officer's or director's plan
+AMENDED = "2023-02-27"
+COOLING_OFF_DAYS = 90
+# Grants and shares withheld for tax: the checkbox, and often a footnote, covers the whole Form 4
+NOT_PLAN_TRADES = "('A', 'F')"
 # How far a tagged share count is off when its scale was set wrong.
 SCALES = (1_000, 1_000_000)
 # A Form 4 is due two business days after the trade; with a weekend, four days.
@@ -236,9 +241,7 @@ def _same_person(x: dict, r: dict) -> bool:
 
 def _spelling_of(a: str, b: str) -> bool:
     """One person written two ways: the same surname, and first names that start alike or are missing."""
-    (*first_a, last_a), (*first_b, last_b) = (
-        normalize_name(re.sub(r"['’]", "", n)).split() or [""] for n in (a, b)
-    )
+    (*first_a, last_a), (*first_b, last_b) = (normalize_name(n).split() or [""] for n in (a, b))
     return last_a == last_b != "" and (not first_a or not first_b or first_a[0][:3] == first_b[0][:3])
 
 
@@ -866,7 +869,8 @@ def _assign_plan_ids(events: list[dict], stats: ReconcileStats) -> None:
             for a in adoptions.get((e["issuer_cik"], e["insider_id"]), [])
             if a["arrangement_type"] in (e["arrangement_type"], "unknown")
             or e["arrangement_type"] == "unknown"
-            if a["action_date"] is None or end is None or a["action_date"] <= end
+            # a plan adopted that same day is the one that replaces the plan ended
+            if a["action_date"] is None or end is None or a["action_date"] < end
         ]
         if cands:
             # The latest adoption still running; of two adopted the same day, the one with these shares.
@@ -1100,7 +1104,7 @@ def _create_links(con) -> None:
             FROM trades t JOIN plan_windows w
               ON t.issuer_cik = w.issuer_cik AND t.insider_id = w.insider_id
              AND t.footnote_plan_adoption_date = w.start_date
-            WHERE t.superseded_by IS NULL
+            WHERE t.superseded_by IS NULL AND coalesce(t.transaction_code, '') NOT IN {NOT_PLAN_TRADES}
         ),
         cb AS (
             SELECT w.plan_id, t.trade_id, 'checkbox_window' AS link_method,
@@ -1110,6 +1114,9 @@ def _create_links(con) -> None:
              AND t.transaction_date >= w.start_date
              AND (w.end_date IS NULL OR t.transaction_date <= w.end_date)
             WHERE t.rule_10b5_1_checkbox AND t.superseded_by IS NULL AND t.trade_id NOT IN (SELECT trade_id FROM fn)
+              AND coalesce(t.transaction_code, '') NOT IN {NOT_PLAN_TRADES}
+              -- still in the plan's cooling-off period: the trade is under an older plan
+              AND (w.start_date < DATE '{AMENDED}' OR t.transaction_date - w.start_date >= {COOLING_OFF_DAYS})
               -- the footnote names another plan; a few days apart is one plan with a mistyped date
               AND (t.footnote_plan_adoption_date IS NULL
                    OR abs(t.footnote_plan_adoption_date - w.start_date) <= {NEAR_DAYS})

@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from tenb51.fetch import form4, index, passages, xbrl408
-from tenb51.fetch.edgar import EdgarClient, filing_dir_url, insider_dataset_url
+from tenb51.fetch.edgar import EdgarClient, filing_dir_url, find_insider_dataset
 from tenb51.store import Store
 
 log = logging.getLogger(__name__)
@@ -136,9 +136,8 @@ def pending_insider_quarters(store: Store, today: date) -> list[tuple[int, int]]
 def ingest_insider_datasets(client: EdgarClient, store: Store, quarters: Iterable[tuple[int, int]]) -> Counts:
     c = Counts()
     for y, q in quarters:
-        url = insider_dataset_url(y, q)
         try:
-            data = client.get_bytes(url)
+            data, url = find_insider_dataset(client, y, q)
         except FileNotFoundError:
             log.warning("no insider data set yet for %dq%d", y, q)
             c.skipped += 1

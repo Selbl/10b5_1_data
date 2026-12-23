@@ -155,7 +155,7 @@ References: `trade_id` to `trades.trade_id`.
 |---|---|---|---|
 | `plan_id` | string | yes | Plan (see plans.plan_id). |
 | `trade_id` | string | yes | Linked trade. |
-| `link_method` | string | yes | footnote_date: a Form 4 footnote gives this plan's adoption date. checkbox_window: the Rule 10b5-1 checkbox is ticked and the trade falls between adoption and termination or expiry, unless its footnote dates another plan. manual: added by a correction. Values: `footnote_date`, `checkbox_window`, `manual`. |
+| `link_method` | string | yes | footnote_date: a Form 4 footnote gives this plan's adoption date. checkbox_window: the Rule 10b5-1 checkbox is ticked and the trade falls between adoption and termination or expiry, unless its footnote dates another plan or it is in the first 90 days of a plan adopted after February 27, 2023. Grants and tax withholding are not linked. manual: added by a correction. Values: `footnote_date`, `checkbox_window`, `manual`. |
 | `link_confidence` | number |  | Between 0 and 1. Lower when several plans of the same insider overlap the trade date. |
 
 ## insiders

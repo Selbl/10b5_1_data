@@ -10,10 +10,11 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import re
 import threading
 import time
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 import requests
 
@@ -164,8 +165,36 @@ def daily_master_index_url(day) -> str:
     return f"{WWW}/Archives/edgar/daily-index/{day.year}/QTR{q}/master.{day:%Y%m%d}.idx"
 
 
+INSIDER_DATASETS_PAGE = f"{WWW}/data-research/sec-markets-data/insider-transactions-data-sets"
+
+
 def insider_dataset_url(year: int, quarter: int) -> str:
-    return f"{WWW}/files/structureddata/data/insider-transactions-data-sets/{year}q{quarter}_form345.zip"
+    """The SEC keeps the data sets from 2026q2 on in another folder than the older ones."""
+    folder = "structureddata" if (year, quarter) < (2026, 2) else "datastandardsinnovation"
+    return f"{WWW}/files/{folder}/data/insider-transactions-data-sets/{year}q{quarter}_form345.zip"
+
+
+def find_insider_dataset(client: EdgarClient, year: int, quarter: int) -> tuple[bytes, str]:
+    """The quarter's data set and its address. FileNotFoundError only if the SEC's page does not list it.
+
+    A 404 at the usual address may mean that the SEC moved the file, not that it is not out yet.
+    """
+    url = insider_dataset_url(year, quarter)
+    try:
+        return client.get_bytes(url), url
+    except FileNotFoundError:
+        if client.offline:
+            raise
+    page = client.get_text(INSIDER_DATASETS_PAGE, use_cache=False)
+    if "_form345.zip" not in page:
+        raise RuntimeError(f"no data sets listed on {INSIDER_DATASETS_PAGE}: has the page moved?")
+    link = re.search(rf'href="([^"]*/{year}q{quarter}_form345\.zip)"', page)
+    if not link:
+        raise FileNotFoundError(url)
+    url = urljoin(WWW, link.group(1))
+    if urlparse(url).hostname != urlparse(WWW).hostname:
+        raise RuntimeError(f"unexpected address for {year}q{quarter}: {url}")
+    return client.get_bytes(url), url
 
 
 COMPANY_TICKERS_URL = f"{WWW}/files/company_tickers.json"

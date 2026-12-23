@@ -173,7 +173,7 @@ def test_checkbox_trade_whose_footnote_dates_another_plan_is_not_linked():
     con.execute("""CREATE TABLE plans AS SELECT 'P' plan_id, 1 issuer_cik, 'i' insider_id, 'adopt' AS action,
         DATE '2024-01-10' action_date, DATE '2024-02-01' filing_date, NULL::DATE plan_end_date, FALSE intended_only""")
     con.execute("""CREATE TABLE trades AS SELECT id trade_id, 1 issuer_cik, 'i' insider_id, d::DATE footnote_plan_adoption_date,
-        DATE '2024-05-01' transaction_date, TRUE rule_10b5_1_checkbox, NULL superseded_by
+        DATE '2024-05-01' transaction_date, 'S' transaction_code, TRUE rule_10b5_1_checkbox, NULL superseded_by
         FROM (VALUES ('undated', NULL), ('other', '2023-09-01'), ('typo', '2024-01-11'), ('this', '2024-01-10')) v(id, d)""")
     _create_links(con)
     got = dict(con.execute("SELECT trade_id, link_method FROM plan_trade_links").fetchall())

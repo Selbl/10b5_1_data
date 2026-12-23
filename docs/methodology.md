@@ -187,7 +187,8 @@ Other reconciliation rules:
 - **Plans across filings.** An adoption gets a `plan_id` from the issuer, insider,
   plan type and adoption date. A termination takes the `plan_id` of the same
   insider's latest earlier adoption of the same type that has not already ended (of two
-  adopted the same day, the one with the same share count); when none is in the data
+  adopted the same day, the one with the same share count). A plan adopted on the very day of the
+  termination is taken as the one that replaces the plan ended, never as the plan ended. When none is in the data
   (usually a plan adopted before 2023), it gets its own `plan_id` and an empty
   `adoption_date`.
 - **Amended Form 4s.** A 4/A repeats transactions already reported. Rows are paired by
@@ -216,9 +217,12 @@ A trade is linked to a plan when either:
 2. the trade has the Rule 10b5-1 checkbox ticked and falls between the plan's
    adoption and its termination or scheduled end (`checkbox_window`, confidence
    0.8, divided by the number of the insider's plans that overlap the trade date). A trade whose own
-   footnote gives an adoption date more than 3 days from the plan's is not linked this way.
+   footnote gives an adoption date more than 3 days from the plan's is not linked this way. Nor is a trade in the first 90 days
+   of a plan adopted after February 27, 2023, when the amended rule does not let an officer or
+   director trade.
 
-Superseded Form 4 rows are not linked. Links are only made when the insider's plan disclosure was matched to a Form 4 CIK.
+Superseded Form 4 rows are not linked, nor are grants (code A) and shares withheld for tax (F): the
+checkbox covers the whole Form 4. Links are only made when the insider's plan disclosure was matched to a Form 4 CIK.
 The checkbox exists only on Forms 4 filed from April 2023.
 
 ### What happened to each plan
@@ -287,6 +291,9 @@ and are listed in the release notes.
   several insiders in one sentence, and share amounts given as formulas. Use
   `is_llm_extracted`, `needs_review` and `confidence` to restrict or weight rows,
   and check `source_url` where it matters.
+- Form 4s are loaded by quarter, months after it ends, so plans run later than trades. The release
+  notes give the last Form 4 date. A plan that ends after it is `still_open`, never `no_trades_seen`,
+  and later trades are missing from `n_trades_linked`.
 - Trade-to-plan links are inferences. The checkbox does not say which plan a trade
   belongs to when an insider has several.
 - Name matching between 10-K/10-Q text and Form 4 can fail for nicknames or name

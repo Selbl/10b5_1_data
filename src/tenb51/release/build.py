@@ -360,6 +360,7 @@ def release_stats(con: duckdb.DuckDBPyConnection) -> dict:
     s["filings_by_form"] = con.execute(
         "SELECT split_part(form, '/', 1) f, count(*) FROM filings GROUP BY f ORDER BY f"
     ).fetchall()
+    s["last_form4"] = con.execute("SELECT max(filing_date) FROM trades").fetchone()[0]
     s["filing_date_range"] = con.execute(
         "SELECT min(filing_date), max(filing_date) FROM filings WHERE form LIKE '10-%'"
     ).fetchone()
@@ -395,6 +396,9 @@ def render_release_notes(
         f"10-K and 10-Q filings screened from {lo or 'n/a'} to {hi or 'n/a'}. Rows in `filings`: "
         + (", ".join(f"{n:,} {f}" for f, n in stats["filings_by_form"]) or "none")
         + ". 8-Ks and Form 4s are listed only where they report a plan or a trade under one.",
+        "",
+        f"Form 4 trades run to {stats['last_form4'] or 'n/a'} (filing date). A plan that ends later is `still_open` "
+        "in `plan_outcome`, never `no_trades_seen`.",
         "",
         "### Plan events by filing year",
         "",
