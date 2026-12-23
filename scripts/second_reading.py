@@ -17,12 +17,13 @@ from __future__ import annotations
 import csv
 import json
 import random
+import re
 from pathlib import Path
 
 import click
 
 from tenb51.extract.budget import Budget, Ledger, Usage, usage_cost
-from tenb51.extract.llm_schema import build_user_prompt
+from tenb51.extract.llm_schema import LlmExtraction, build_user_prompt
 from tenb51.extract.pricing import PRICES
 from tenb51.extract.runner import Extractor, ResultCache
 from tenb51.schema import QueueItem
@@ -78,6 +79,19 @@ def rows_of(rel: Path) -> list[dict]:
             f"{base} select {cols} from pairs where {CONTROL} order by plan_event_id"
         ).fetchall()
     ]
+    # Other rows for the same person, action and day in the same filing: a plan the tags split into parts, or tagged twice.
+    twins = {
+        k: v
+        for k, *v in c.execute(
+            f"""select a.plan_event_id, count(*) filter (a.action = b.action), sum(b.aggregate_shares) from '{rel}/plans.parquet' a join '{rel}/plans.parquet' b
+            on split_part(a.plan_event_id, ':', 1) = split_part(b.plan_event_id, ':', 1)
+            and a.plan_event_id <> b.plan_event_id
+            and lower(split_part(a.insider_name, ' ', -1)) = lower(split_part(b.insider_name, ' ', -1))
+            and a.action_date is not distinct from b.action_date group by 1"""
+        ).fetchall()
+    }
+    for r in out + ctrl:
+        r["twins"], r["twin_shares"] = twins.get(r["plan_event_id"], (0, None))
     taken = {r["sha"] for r in out}
     ctrl = [r for r in ctrl if r["sha"] not in taken]
     return out + sorted(
@@ -241,6 +255,37 @@ def judge(row: dict, plans: list) -> dict:
     return {"verdict": f"shares: {s}, date: {d}", "shares": shares, "date": day, "s": s, "d": d}
 
 
+# Words that mean two amounts overlap ("up to 75,000 shares, including 50,100 RSUs"), are not both sales (a gift), or
+# are an instalment and its total. Adding them up is then wrong, and Opus and Haiku both add them.
+OVERLAP = re.compile(
+    r"includ|consist|compris|of which|gift|donat|charit|lesser of|proceeds|purchase of|subsequent sale|"
+    r"for a total|maximum number|every (?:month|three)|monthly|quarterly basis|each director|"
+    r"acquired and held|to fulfill|options to be exercised|obligations arising from the exercise",
+    re.I,
+)
+
+
+def advise_shares(amounts: list[float], tag: float | None, passage: str) -> str:
+    """'apply' when the new share count is plain in the text, 'look' when a person should decide."""
+    text = " ".join(passage.split())
+    at = [text.find(f"{int(a):,}") for a in amounts]
+    if not amounts or min(at) < 0:
+        return "look"
+    if len(amounts) == 1:
+        # a tag under 100 is a percentage of a grant, unless it is the same number in thousands
+        small = tag is not None and 0 < tag < 100
+        return "look" if small and not _same(tag * 1000, amounts[0]) else "apply"
+    if len(amounts) > 2 and _same(2 * max(amounts), sum(amounts)):
+        return "look"  # one amount is the total of the others
+    if len(set(amounts)) < len(amounts) or max(at) - min(at) > 450:
+        return "look"
+    if f"{int(sum(amounts)):,}" in text:
+        return "apply"
+    if re.search(r"\d *\| *[\d(]", text[min(at) : max(at) + 1]):
+        return "look"  # neighbouring table columns, such as options exercised and shares sold
+    return "look" if OVERLAP.search(text[max(0, min(at) - 110) : max(at) + 130]) else "apply"
+
+
 @cli.command()
 @click.option("--model", default=MODEL, show_default=True)
 @click.option("--sample", default=40, show_default=True, help="Rows to put in the hand-check file.")
@@ -256,19 +301,21 @@ def score(folder: Path, model: str, sample: int) -> None:
         ModelInfo("anthropic", model),
         lambda: __import__("datetime").datetime.now().astimezone(),
     )
-    read, text = {}, {}
+    read, text, raw = {}, {}, {}
     for it in items:
         comp = cache.get(ResultCache.key(ex._info, build_user_prompt(it)))
         text[it.passage_sha256] = it.passage_text
         if comp:
             read[it.passage_sha256] = ex._interpret(it, comp, cached=True).plans
+            raw[it.passage_sha256] = LlmExtraction.model_validate_json(comp.text).plans
     counts: dict[str, dict[str, int]] = {"target": {}, "control": {}}
     changes = {"shares": 0, "date": 0}
+    plain = {"shares": 0, "date": 0}
     shown = []
     with open(folder / "result.csv", "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow("kind plan_event_id insider_name action verdict released_shares second_shares tag_shares haiku_shares "
-                   "released_date second_date tag_date haiku_date n_trades_linked would_change source_url".split())  # fmt: skip
+                   "released_date second_date tag_date haiku_date n_trades_linked would_change shares_advice date_advice second_amounts source_url".split())  # fmt: skip
         for r in rows:
             if r["sha"] not in read:
                 j = {"verdict": "no answer yet", "shares": None, "date": None}
@@ -281,14 +328,30 @@ def score(folder: Path, model: str, sample: int) -> None:
                 ch.append("shares")
             if j.get("d") in ("tag", "haiku", "differs") and not _same(j["date"], r["action_date"]):
                 ch.append("date")
+            advice = {"shares": "", "date": ""}
+            am = []
+            if "shares" in ch:
+                last = r["insider_name"].split()[-1].lower()
+                am = [p.share_amounts for p in raw[r["sha"]] if p.insider_name.split()[-1].lower() == last
+                      and str(p.action) == r["action"] and _same(sum(p.share_amounts), j["shares"])]  # fmt: skip
+                advice["shares"] = advise_shares(am[0] if am else [], r["tag_shares"], text[r["sha"]])
+                both = (r["released"] or 0) + (r.get("twin_shares") or 0)
+                if r.get("twins") or (r.get("twin_shares") and _same(both, j["shares"])):
+                    # the new total may cover the other row too
+                    advice["shares"] = "look"
+            if "date" in ch:
+                advice["date"] = "apply" if j["date"] else "look"
             if r["kind"] == "target":
                 for k in ch:
                     changes[k] += 1
-                if "s" in j:
+                    plain[k] += advice[k] == "apply"
+                # A total printed in brackets and read as negative is a sign slip: nothing to check by hand.
+                if "apply" in advice.values() and not (r["released"] or 0) < 0:
                     shown.append((r, j))
             w.writerow([r["kind"], r["plan_event_id"], r["insider_name"], r["action"], j["verdict"], r["released"], j["shares"],
                         r["tag_shares"], r["haiku_shares"], r["action_date"], j["date"], r["tag_date"], r["haiku_date"],
-                        r["n_trades_linked"], "+".join(ch), r["source_url"]])  # fmt: skip
+                        r["n_trades_linked"], "+".join(ch), advice["shares"], advice["date"],
+                        " + ".join(f"{a:,.0f}" for a in am[0]) if am else "", r["source_url"]])  # fmt: skip
     # Hand check without knowing which value came from where: values in random order, key kept apart.
     rng = random.Random(SEED)
     pick = rng.sample(shown, min(sample, len(shown)))
@@ -337,6 +400,9 @@ def score(folder: Path, model: str, sample: int) -> None:
             click.echo(f"  {n:>5}  {v}")
     click.echo(
         f"Would change {changes['shares']} share counts and {changes['date']} dates. Nothing was changed."
+    )
+    click.echo(
+        f"Plain in the text: {plain['shares']} share counts and {plain['date']} dates. A person should look at the rest."
     )
     click.echo(f"Wrote result.csv, hand_check.csv ({len(pick)} rows) and hand_check_key.csv in {folder}")
 

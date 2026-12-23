@@ -144,3 +144,42 @@ def test_judge(shares, day, verdict):
     assert sr.judge(row(1), [plan])["verdict"] == verdict
     assert sr.judge(row(1), [])["verdict"] == "not found"
     assert sr.judge(row(1), [plan, plan])["verdict"] == "several plans fit"
+
+
+def test_a_plan_split_over_two_rows_is_left_for_a_person(folder, monkeypatch):
+    rows = json.loads((folder / "rows.json").read_text())
+    items = [json.loads(x) for x in (folder / "queue.jsonl").read_text().splitlines()]
+    for it in items:
+        it["passage_text"] += " Up to 24,000 shares."
+    rows[0]["twins"] = 1
+    (folder / "rows.json").write_text(json.dumps(rows))
+    (folder / "queue.jsonl").write_text("".join(json.dumps(i) + "\n" for i in items))
+    monkeypatch.setattr(sr, "provider_for", lambda m: Fake())
+    call(folder, "run", "--max-usd", "5", "--yes")
+    assert "Plain in the text: 59 share counts" in call(folder, "score").output
+
+
+@pytest.mark.parametrize(
+    "amounts,tag,text,advice",
+    [
+        ([1000.0, 500.0], 1000.0, "sale of (i) up to 1,000 shares and (ii) up to 500 shares", "apply"),
+        ([1000.0, 500.0], 1000.0, "sale of up to 1,000 shares, including up to 500 RSUs", "look"),
+        ([1000.0, 500.0], 1000.0, "sale of up to 1,000 shares and the gift of 500 shares", "look"),
+        (
+            [700.0, 8400.0],
+            8400.0,
+            "monthly sale of up to 700 shares, for a total of up to 8,400 shares",
+            "look",
+        ),
+        ([200.0, 300.0], 900.0, "up to 500 shares, consisting of 200 shares and 300 shares", "apply"),
+        ([500.0], 700.0, "sale of up to 500 shares", "apply"),
+        ([500.0], 700.0, "sale of some shares", "look"),
+        ([6761.0], 40.0, "40.0% of net shares from the vesting of 6,761 RSUs", "look"),
+        ([49730.0], 49.73, "sale of up to 49,730 shares", "apply"),
+        ([200.0, 300.0, 500.0], 500.0, "covering 200 shares, 300 shares and 500 shares", "look"),
+        ([200.0, 300.0], 300.0, "to be purchased | to be sold Jane Roe | 200 | 300", "look"),
+        ([], 700.0, "a plan", "look"),
+    ],
+)
+def test_advise_shares(amounts, tag, text, advice):
+    assert sr.advise_shares(amounts, tag, text) == advice
