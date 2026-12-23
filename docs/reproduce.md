@@ -50,12 +50,12 @@ export ANTHROPIC_API_KEY=...
 10b5 backfill run --provider anthropic --model claude-haiku-5-5 --max-usd 50 --yes
 
 # 3. Build the tables
-10b5 release build --version v2026.12
+10b5 release build --version v2026.12 --eightk pipeline/8k/results/anthropic__claude-haiku-5-5
 ```
 
 Form 8-K is a separate routine ([eightk.md](eightk.md)). Its passages are already in the
-repository under `pipeline/8k/`, so its fetch can be skipped. The model's answers go to
-`pipeline/8k/results/`; `10b5 release build --eightk <that model's folder>` adds the plans to the tables.
+repository under `pipeline/8k/`, so its fetch can be skipped, and so are the model's answers, in
+`pipeline/8k/results/`; `--eightk` above adds their plans to the tables. To have them read again:
 
 ```bash
 10b5 eightk run --provider anthropic --max-usd 5 --yes

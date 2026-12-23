@@ -27,7 +27,7 @@
 {"n": 26, "accession": "0001613665-19-000040", "passage_sha256": "5919cb3def7f339049b88e6712936a8ebabb2d22f11446b9ccb31dc0c1cb7d91", "kind": "main", "label": "insider_plan"}
 {"n": 27, "accession": "0001437749-22-023810", "passage_sha256": "b39f5e3dc8bad6bf535f0ba430eff92462efdd818093f7f793ebe3099b46942f", "kind": "main", "label": "none"}
 {"n": 28, "accession": "0001193125-18-146670", "passage_sha256": "1bb37ff34925db9086536c508151ab3500559184257c50feea1ea8cac142f4c3", "kind": "main", "label": "none"}
-{"n": 29, "accession": "0001144204-07-032331", "passage_sha256": "1632afe2fcdca5adf6379027e06c7d3411f40202bc9df3fb0892e16f4b368efc", "kind": "main", "label": "none"}
+{"n": 29, "accession": "0001144204-07-032331", "passage_sha256": "1632afe2fcdca5adf6379027e06c7d3411f40202bc9df3fb0892e16f4b368efc", "kind": "main", "label": "insider_plan"}
 {"n": 30, "accession": "0001144204-12-049318", "passage_sha256": "84c87675ce925814ae86ffc661fa2e2e6ff92d11ea75664934c0d98b200eab41", "kind": "main", "label": "insider_plan"}
 {"n": 31, "accession": "0001144204-07-000904", "passage_sha256": "fa6d08e3460d762272736ccc422f1875f7b10a0cf1c7c6346d578fb51ce81664", "kind": "main", "label": "insider_plan"}
 {"n": 32, "accession": "0001193125-05-238111", "passage_sha256": "0c051dce28e31a74069fafe9292a5c24c6716ab0b5246223e2e18910672b629d", "kind": "main", "label": "insider_plan"}
@@ -64,7 +64,7 @@
 {"n": 63, "accession": "0001718227-24-000018", "passage_sha256": "3ecaf6dfba1d56906f8553dbfd0a356582f59d081d7545321df21f2e5a4e4d85", "kind": "main", "label": "none"}
 {"n": 64, "accession": "0001193125-10-136019", "passage_sha256": "78d3ef105e84c8cd13e52f3a59526c9c29015ea30589145aa2a46ae4a286f19b", "kind": "main", "label": "insider_plan"}
 {"n": 65, "accession": "0001299933-14-001733", "passage_sha256": "684a578ab07075f33780ee3541d804378573f4249a8b5e7f03ef03d166e379dd", "kind": "main", "label": "none"}
-{"n": 66, "accession": "0000883569-08-000094", "passage_sha256": "9477af5630cf4e4c5338c2dd414ebf31b75340e128b0bdf9470a42c93244002b", "kind": "main", "label": "none"}
+{"n": 66, "accession": "0000883569-08-000094", "passage_sha256": "9477af5630cf4e4c5338c2dd414ebf31b75340e128b0bdf9470a42c93244002b", "kind": "main", "label": "insider_plan"}
 {"n": 67, "accession": "0001497275-17-000013", "passage_sha256": "aac20baac60c16eb5e1936c00f71501235cf63221b744402bfc9a7687ba954b8", "kind": "main", "label": "none"}
 {"n": 68, "accession": "0000095953-25-000052", "passage_sha256": "8ca309da0f4e7281e6a9afd85a339b9c35ad63255580cc95f295f8a28cf53735", "kind": "main", "label": "none"}
 {"n": 69, "accession": "0001111928-13-000121", "passage_sha256": "6e445fc4ed0490e7521587b536702bdde1193a6436eaf6161c0f706dd111dc6d", "kind": "main", "label": "insider_plan"}

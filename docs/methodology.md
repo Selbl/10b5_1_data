@@ -45,7 +45,8 @@ Only public SEC EDGAR data are used:
   for quarters whose bulk file the SEC has not posted yet, the Form 4 XML itself.
   A quarter's bulk rows replace its XML rows once the file is out.
 - **Form 8-Ks** and their press releases that mention "10b5-1", found through EDGAR full-text
-  search ([eightk.md](eightk.md)). A release includes their plans when it is built with `--eightk`.
+  search ([eightk.md](eightk.md)). A release includes their plans when it is built with `--eightk`;
+  plans someone only intends to adopt are left out.
 - **SEC company tickers**, to attach a ticker for convenience. Tickers change; merge
   on `issuer_cik`.
 

@@ -45,7 +45,15 @@ given a folder of checked answers:
 10b5 release build --version v2026.12 --eightk pipeline/8k/results/anthropic__claude-haiku-5-5
 ```
 
-They then go through the same name matching and repeat rules as 10-K and 10-Q plans
+Claude Haiku 5.5 read all of them on 2026-12-23 for $1.85, and its answers passed the check in
+[validation/8k](../validation/8k/README.md), so releases use this folder.
+
+Two kinds of answer are kept out of `plans`, judged by the sentence the model quoted
+(`src/tenb51/release/eightk_source.py`): an undated plan someone only intends to adopt, and the
+company's own buyback credited to an officer. They stay in `extraction_records`. A plan announced
+for a stated day, or a sentence that says both, is kept and marked `needs_review`.
+
+The rest go through the same name matching and repeat rules as 10-K and 10-Q plans
 ([methodology.md](methodology.md), section 4).
 
 ## Size and price

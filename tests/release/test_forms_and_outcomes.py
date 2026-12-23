@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import gzip
+import json
 from datetime import date
 
 import duckdb
@@ -12,6 +13,7 @@ from tenb51 import schema as S
 from tenb51.eightk import EightKDocument
 from tenb51.release import build_release
 from tenb51.release.build import ReleaseError
+from tenb51.release.eightk_source import screen
 
 from . import sample_warehouse as W
 from .test_release import REPO
@@ -140,6 +142,51 @@ def test_two_dated_plans_of_one_8k_stay_apart(tmp_path):
     )
     got = rows(build(tmp_path, eightk=results), "plans", "insider_name = 'Ann Ray'")
     assert {p["action_date"] for p in got} == {date(2024, 2, 1), date(2023, 11, 1)} and len(got) == 2
+
+
+@pytest.mark.parametrize(
+    "name, plan_date, quote, verdict",
+    [
+        ("Kurt Hall", None, "Kurt Hall intends to adopt a pre-arranged stock trading plan.", "planned"),
+        (
+            "Dean Taylor",
+            "2008-06-09",
+            "On June 9, 2008, Dean Taylor will enter into a trading plan.",
+            "check",
+        ),
+        ("Al Bo", None, "Al Bo and Cy Dee have entered or plan to enter into a 10b5-1 plan.", "check"),
+        ("James Boldt", None, "We repurchased shares under our 10b5-1 plan.", "buyback"),
+        ("An Bao", None, "Mr. Bao adopted a share repurchase plan under Rule 10b5-1.", None),
+        ("Paul Ricci", None, "The shares repurchased include those its Chief Executive Officer sold.", None),
+        ("Ann Ray", None, "Ann Ray adopted a plan. Sales will begin in May.", None),
+        ("Bob Lee", None, "WHEREAS, the Seller desires to establish this Sales Plan to sell shares", None),
+    ],
+)
+def test_screen_reads_the_quoted_sentence(name, plan_date, quote, verdict):
+    assert screen({"action": "adopt", "insider_name": name, "plan_date": plan_date}, quote) == verdict
+
+
+def test_plans_only_intended_stay_out_of_the_tables(tmp_path):
+    results = write_eightk(
+        tmp_path / "8k",
+        [
+            (K8, "1", date(2024, 2, 5), dict(insider_name="Ann Ray")),
+            (K8_BUYBACK, "2", date(2024, 3, 9), dict(insider_name="Kurt Hall")),
+            (K8_REPEAT, "3", date(2024, 3, 4), dict(insider_name="Dean Orr", plan_date=date(2024, 3, 4))),
+        ],
+    )
+    quotes = [
+        (K8, "1", "Ann Ray adopted a trading plan."),
+        (K8_BUYBACK, "2", "Kurt Hall intends to adopt a trading plan."),
+        (K8_REPEAT, "3", "On March 4, 2024 Dean Orr will enter into a trading plan."),
+    ]
+    details = [json.dumps({"accession": a, "passage_sha256": x * 64, "evidence": [q]}) for a, x, q in quotes]
+    (results / "llm_extraction_details.jsonl.gz").write_bytes(gzip.compress("\n".join(details).encode()))
+    res = build(tmp_path, eightk=results)
+    got = {p["insider_name"]: p["needs_review"] for p in rows(res, "plans", "filing_form = '8-K'")}
+    assert got == {"Ann Ray": False, "Dean Orr": True}
+    assert len(rows(res, "extraction_records", "insider_name = 'Kurt Hall'")) == 1
+    assert "1 more were left out" in (res.out_dir / "RELEASE_NOTES.md").read_text()
 
 
 def test_missing_eightk_answers_block_the_release(tmp_path):

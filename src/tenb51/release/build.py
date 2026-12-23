@@ -432,7 +432,8 @@ def render_release_notes(
             f"{rstats.terminations_matched:,} termination(s) matched to their adoption, "
             f"{rstats.insiders_matched_to_cik:,} plan event(s) matched to a Form 4 reporting-owner CIK. "
             f"{rstats.trades_superseded:,} Form 4 row(s) superseded by a 4/A. "
-            f"{rstats.eightk_plan_events:,} plan reading(s) came from Form 8-Ks.",
+            f"{rstats.eightk_plan_events:,} plan reading(s) came from Form 8-Ks; "
+            f"{rstats.eightk_set_aside:,} more were left out as only intended or the company's own buyback.",
             "",
         ]
     if scoreboard:

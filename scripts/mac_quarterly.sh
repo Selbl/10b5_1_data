@@ -33,7 +33,8 @@ if gh release view "$version" >/dev/null 2>&1; then
   echo "$version already exists on GitHub; nothing to do"
   exit 0
 fi
-10b5 release build --version "$version"
+# 8-K plans come from the checked answers in the repository (validation/8k/README.md)
+10b5 release build --version "$version" --eightk pipeline/8k/results/anthropic__claude-haiku-5-5
 gh release create "$version" dist/releases/"$version"/* --draft \
   --title "Release $version" --notes-file dist/releases/"$version"/RELEASE_NOTES.md
 echo "draft release $version created: review it, add the Zenodo DOI line, then publish"

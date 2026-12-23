@@ -77,6 +77,7 @@ class ReconcileStats:
     footnote_dates_disagree: int = 0
     trades_superseded: int = 0
     eightk_plan_events: int = 0
+    eightk_set_aside: int = 0
     notes: list[str] = field(default_factory=list)
 
 
@@ -351,9 +352,10 @@ def build_plans(con, tables: set[str], stats: ReconcileStats) -> tuple[list[dict
         records = [r for r in records if (r["accession"], r.get("passage_sha256")) not in footnotes]
         stats.footnote_records = n - len(records)
     if has_eightk(con):
-        eightk = _rows(con, "SELECT * FROM eightk_records")
+        eightk = _rows(con, "SELECT * FROM eightk_plan_records")
         records += eightk
         stats.eightk_plan_events = len(eightk)
+        stats.eightk_set_aside = _rows(con, "SELECT count(*) n FROM eightk_records")[0]["n"] - len(eightk)
         for f in _rows(con, EIGHTK_FILINGS):
             fby[f["accession"]] = f
     ran, has_runs = _llm_ran(con, tables)
