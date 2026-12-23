@@ -183,13 +183,7 @@ def build_user_prompt(item: QueueItem) -> str:
     # the backfill). The date checks use the item's filed_date, not the prompt.
     filed = "" if item.section == "form4_footnote" else f"Filed: {item.filed_date.isoformat()}\n"
     return (
-        f"Form: {item.form}\n"
-        f"{filed}"
-        f"Section: {item.section}\n"
-        "Passage:\n"
-        "<<<\n"
-        f"{item.passage_text.strip()}\n"
-        ">>>"
+        f"Form: {item.form}\n{filed}Section: {item.section}\nPassage:\n<<<\n{item.passage_text.strip()}\n>>>"
     )
 
 

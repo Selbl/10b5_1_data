@@ -151,7 +151,11 @@ def test_fts_error_answer_is_retried_not_read_as_no_hits():
     es = list(fts.primary_entries(client, '"10b5-1"', date(2003, 10, 1), date(2003, 12, 31)))
     assert len(es) == 1 and client.calls == [False, True, True]  # the cached error is fetched again
     with pytest.raises(fts.FtsError):
-        list(fts.primary_entries(FakeFts([hit], errors=10**6), '"10b5-1"', date(2003, 10, 1), date(2003, 12, 31)))
+        list(
+            fts.primary_entries(
+                FakeFts([hit], errors=10**6), '"10b5-1"', date(2003, 10, 1), date(2003, 12, 31)
+            )
+        )
 
 
 def test_fts_range_that_always_fails_is_split():
