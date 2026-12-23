@@ -21,6 +21,8 @@ def _hit(n, file_type, filed="2014-10-28", name="a.htm"):
 
 
 class FakeClient:
+    error = RuntimeError  # what a broken document raises
+
     def __init__(self, hits, cap=eightk.MAX_HITS, broken=()):
         self.hits, self.cap, self.broken, self.read = hits, cap, set(broken), []
 
@@ -35,7 +37,7 @@ class FakeClient:
     def get_bytes(self, url, **_):
         self.read.append(url)
         if url in self.broken:
-            raise FileNotFoundError(url)
+            raise self.error(url)
         return PLAN.encode()
 
 
@@ -63,8 +65,9 @@ def test_fetch_resumes_and_never_opens_the_warehouse(monkeypatch, tmp_path):
     root = tmp_path / "8k"
     args = ["fetch", "--from", "2014-10-01", "--to", "2014-12-31", "--root", str(root)]
 
-    assert CliRunner().invoke(eightk.eightk, args).exit_code == 0
-    assert len(client.read) == 2  # the contract exhibit is not read
+    res = CliRunner().invoke(eightk.eightk, args)
+    assert res.exit_code != 0 and "re-run to finish: 2014q4" in res.output
+    assert len(client.read) == 3  # both documents, the broken one again; not the contract exhibit
     assert not json.loads((root / "2014q4/manifest.json").read_text())["complete"]
 
     client.broken, client.read = set(), []
@@ -121,3 +124,34 @@ def test_documents_are_read_in_parallel_and_kept_in_order():
     out = list(eightk.read_documents(Client([], broken=[docs[3].source_url]), docs, workers=4))
     assert [d for d, _ in out] == docs
     assert [isinstance(f, Exception) for _, f in out] == [i == 3 for i in range(8)]
+
+
+def test_a_failed_search_does_not_stop_the_other_quarters(monkeypatch, tmp_path):
+    class Flaky(FakeClient):
+        fail = 1
+
+        def get_json(self, url, **_):
+            if "startdt=2014-07-01" in url and self.fail:
+                self.fail -= 1
+                raise RuntimeError("giving up")
+            return super().get_json(url)
+
+    monkeypatch.setattr(eightk, "_client", lambda rps: Flaky([_hit(1, "8-K")]))
+    args = ["fetch", "--from", "2014-07-01", "--to", "2014-12-31", "--root", str(tmp_path)]
+    res = CliRunner().invoke(eightk.eightk, args)
+    assert res.exit_code == 0, res.output
+    for q in ("2014q3", "2014q4"):
+        assert json.loads((tmp_path / q / "manifest.json").read_text())["complete"], q
+
+
+def test_missing_files_and_pdf_copies_do_not_keep_a_quarter_open(monkeypatch, tmp_path):
+    client = FakeClient([_hit(1, "8-K"), _hit(1, "8-K", name="a.pdf")])
+    client.error, client.broken = (
+        FileNotFoundError,
+        {eightk.search(client, date(2014, 10, 1), date(2014, 12, 31))[0].source_url},
+    )
+    monkeypatch.setattr(eightk, "_client", lambda rps: client)
+    args = ["fetch", "--from", "2014-10-01", "--to", "2014-12-31", "--root", str(tmp_path)]
+    assert CliRunner().invoke(eightk.eightk, args).exit_code == 0
+    m = json.loads((tmp_path / "2014q4/manifest.json").read_text())
+    assert m["complete"] and m["documents"] == 1 and len(m["not_on_edgar"]) == 1

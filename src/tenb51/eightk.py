@@ -30,6 +30,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 import click
+import requests
 from pydantic import BaseModel, ConfigDict
 
 from tenb51.schema import QueueItem
@@ -180,7 +181,8 @@ def _client(rps: float):
     from tenb51.fetch.edgar import EdgarClient
 
     s = load_settings()
-    return EdgarClient(s.user_agent, s.data_dir / "8k" / "raw", max_rps=rps)
+    # more retries than the default: full-text search often answers 500 several times in a row
+    return EdgarClient(s.user_agent, s.data_dir / "8k" / "raw", max_rps=rps, retries=8)
 
 
 def load_queue(root: Path = ROOT, *, main_only: bool = False) -> list[QueueItem]:
@@ -221,49 +223,79 @@ _root = click.option("--root", type=click.Path(path_type=Path), default=ROOT, sh
 @_root
 def fetch_cmd(start, end, max_minutes, rps, root) -> None:
     """Fetch the passages, quarter by quarter. Needs TENB51_USER_AGENT. Re-run to resume."""
-    from tenb51.batch import read_gz, read_manifest, write_gz, write_manifest
+    from tenb51.batch import read_manifest
 
     today = date.today()
     start, end = date.fromisoformat(start), min(date.fromisoformat(end) if end else today, today)
     client, t0 = _client(rps), time.monotonic()
-    for name, a, b in quarters(start, end):
-        out = root / name
-        if (out / "manifest.json").exists() and read_manifest(out)["complete"]:
+    todo = list(quarters(start, end))
+    for _ in range(2):  # EDGAR's search fails now and then: what failed is tried once more
+        failed = []
+        for name, a, b in todo:
+            if (root / name / "manifest.json").exists() and read_manifest(root / name)["complete"]:
+                continue
+            if max_minutes and time.monotonic() - t0 > max_minutes * 60:
+                click.echo(f"stopped before {name} after {max_minutes:g} minutes; re-run to go on")
+                return
+            try:
+                m = _fetch_quarter(client, root / name, a, b, today)
+            except (RuntimeError, requests.RequestException) as e:
+                failed.append((name, a, b))
+                click.echo(f"{name}: not fetched: {e}")
+                continue
+            if m["errors"]:
+                failed.append((name, a, b))
+            click.echo(
+                f"{name}: {m['documents']} documents, {m['passages']} passages, {len(m['errors'])} errors, "
+                f"{len(m['not_on_edgar'])} no longer on EDGAR"
+            )
+        todo = failed
+        if not todo:
+            return
+    raise click.ClickException(f"re-run to finish: {', '.join(name for name, _, _ in todo)}")
+
+
+def _fetch_quarter(client, out: Path, a: date, b: date, today: date) -> dict:
+    """Fetch one quarter into its folder, keeping what an earlier run already read."""
+    from tenb51.batch import read_gz, write_gz, write_manifest
+
+    known = {d.source_url: d for d in read_gz(out / "documents.jsonl.gz", EightKDocument)}
+    queue = read_gz(out / "queue.jsonl.gz", QueueItem)
+    docs, errors, gone, todo = [], [], [], []
+    for d in search(client, a, b):
+        # a PDF is a courtesy copy of a document that is also filed as HTML or text
+        if document_kind(d.document_type) == "other" or d.source_url.lower().endswith(".pdf"):
             continue
-        if max_minutes and time.monotonic() - t0 > max_minutes * 60:
-            click.echo(f"stopped before {name} after {max_minutes:g} minutes; re-run to go on")
-            break
-        # a quarter fetched while still open, or with errors, keeps what it has and gets the rest
-        known = {d.source_url: d for d in read_gz(out / "documents.jsonl.gz", EightKDocument)}
-        queue = read_gz(out / "queue.jsonl.gz", QueueItem)
-        docs, errors, todo = [], [], []
-        for d in search(client, a, b):
-            if document_kind(d.document_type) == "other":
-                continue
-            old = known.get(d.source_url)
-            if old and old.n_passages is not None:
-                docs.append(old)
-            else:
-                todo.append(d)
-        for d, found in read_documents(client, todo):
-            if isinstance(found, Exception):
-                errors.append(f"{d.source_url}: {found}")
-                docs.append(d)
-                continue
+        old = known.get(d.source_url)
+        if old and old.n_passages is not None:
+            docs.append(old)
+        else:
+            todo.append(d)
+    for d, found in read_documents(client, todo):
+        if isinstance(found, FileNotFoundError):  # the search lists it but EDGAR has no such file
+            gone.append(d.source_url)
+        elif isinstance(found, Exception):
+            errors.append(f"{d.source_url}: {found}")
+        else:
             queue += found
-            docs.append(d.model_copy(update={"n_passages": len(found)}))
-        docs.sort(key=lambda d: (d.filed_date, d.source_url))
-        write_gz(out / "documents.jsonl.gz", docs)
-        write_gz(out / "queue.jsonl.gz", sorted(queue, key=lambda q: (q.accession, q.passage_sha256)))
-        # full-text search can lag a few days, so a quarter is complete a week after it ends
-        last_day = date(b.year, 3 * int(name[-1]) + 1, 1) if name[-1] != "4" else date(b.year + 1, 1, 1)
-        complete = not errors and today >= last_day + timedelta(days=7)
-        write_manifest(
-            out,
-            {"quarter": name, "through": b, "documents": len(docs), "passages": len(queue),
-             "errors": errors, "complete": complete},
-        )  # fmt: skip
-        click.echo(f"{name}: {len(docs)} documents, {len(queue)} passages, {len(errors)} errors")
+            d = d.model_copy(update={"n_passages": len(found)})
+        docs.append(d)
+    docs.sort(key=lambda d: (d.filed_date, d.source_url))
+    write_gz(out / "documents.jsonl.gz", docs)
+    write_gz(out / "queue.jsonl.gz", sorted(queue, key=lambda q: (q.accession, q.passage_sha256)))
+    # full-text search can lag a few days, so a quarter is complete a week after it ends
+    next_quarter = date(b.year + 1, 1, 1) if b.month > 9 else date(b.year, (b.month - 1) // 3 * 3 + 4, 1)
+    manifest = {
+        "quarter": out.name,
+        "through": b,
+        "documents": len(docs),
+        "passages": len(queue),
+        "errors": errors,
+        "not_on_edgar": gone,
+        "complete": not errors and today >= next_quarter + timedelta(days=7),
+    }
+    write_manifest(out, manifest)
+    return manifest
 
 
 # --------------------------------------------------------------------- price, run
