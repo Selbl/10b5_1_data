@@ -55,7 +55,7 @@ value was in the Form 4 itself, so rereading would not change it. A flag is the 
 
 ## Mostly not fixable
 
-6,059 plan rows from 8-Ks and from 10-K/Q text before July 2023 have no date. In 87% the passage has no
+6,059 plan rows from 8-Ks and from 10-K/Q text before July 2023 have no date. In 86% the passage has no
 exact date near the words for adopting, and in most of the ones read the filing gives only an announcement
 date or a month. Half the 10-K/Q rows before July 2023 repeat an earlier disclosure (Apple's standing
 list of officers, for one) and are marked in `possible_repeat_of`.
