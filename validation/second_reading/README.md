@@ -51,7 +51,7 @@ to be corrected by hand. Every date was read again in the filing. The result is 
   the same date mistakes in the other plan rows from 2023 on; two are from this
   reading. They are rows that are not plans or repeat another row, years that look
   like typing errors, and start or end dates stored as adoption dates.
-  The maintainer accepted them. 23 are applied; C0479 (Dossett) is still `pending`, because the filing shows
+  The maintainer accepted them. 23 are applied; C0479 (Dossett) is `rejected`, because the filing shows
   the row to remove is a plan of its own.
 - Kim Rivers's termination (`0001754195-26-000069:01`) keeps its date. The later
   date is only a plan to terminate, and it falls after the filing.

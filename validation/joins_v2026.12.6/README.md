@@ -24,10 +24,10 @@
   count, or an adoption date followed from its corrected action date). None was stale or pointed at a missing row. They go in before
   plans get their IDs. Of the 400 corrected rows still in the data, 396 needed review before and 85 do now, for other reasons.
 - **Rows gone.** 10 removed by correction, and `0000950170-24-019118:03`, one plan tagged twice with opposite signs.
-- **Held back.** C0479 would remove a real plan: the filing lists Jeff Dossett's plan of October 28, 2022 (45,500 shares, ended
+- **Not applied.** C0479 (now `rejected`) would remove a real plan: the filing lists Jeff Dossett's plan of October 28, 2022 (45,500 shares, ended
   October 27, 2023) beside the one of December 13, 2023 (12,000).
 - **Doubtful.** C0491 dates the end of Robert Blum's plan November 14, 2024, because the filing prints 2025. Form 4s report sales under
-  a plan on November 18 and December 2, 2024, so the real date may be later. Those 6 trade rows are now unlinked.
+  a plan on November 18 and December 2, 2024, so the real date may be later. Those 6 trade rows are now unlinked. C0514 and C0515, added after this build, flag the row for review in the next one.
 - **Share counts from tags** (`fetch/xbrl408.py`). Besides corrected rows, the fix changed 16:
 
   | Row | Insider | Before | After |
