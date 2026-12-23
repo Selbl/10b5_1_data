@@ -374,3 +374,35 @@ def test_a_relatives_plan_does_not_take_the_insiders_full_name(tmp_path):
     )
     (p,) = rows(res, "plans", "filing_form = '8-K'")
     assert p["insider_name"] == "Mr. Poe'"
+
+
+def test_a_second_model_adds_only_what_the_first_has_not_read(tmp_path):
+    first = write_eightk(
+        tmp_path / "8k",
+        [
+            (K8, "1", date(2024, 2, 5), dict(insider_name="Ann Ray")),
+            (K8_REPEAT, "3", date(2024, 3, 4), dict(insider_name="Dean Orr", plan_date=date(2024, 3, 4))),
+        ],
+    )
+
+    def lines(name):
+        return gzip.decompress((first / name).read_bytes()).decode().splitlines()
+
+    second = first.parent / "ollama__m"
+    second.mkdir()
+    for name in ("llm_runs.jsonl.gz", "plan_records.jsonl.gz"):  # the second model read both passages
+        (second / name).write_bytes(
+            gzip.compress(
+                "\n".join(
+                    x.replace("Ann Ray", "Not Ray").replace("Dean Orr", "Dee Orr") for x in lines(name)
+                ).encode()
+            )
+        )  # and the first only one
+        kept = [x for x in lines(name) if K8_REPEAT not in x]
+        (first / name).write_bytes(gzip.compress("\n".join(kept).encode()))
+    quote = {"accession": K8_REPEAT, "passage_sha256": "3" * 64}
+    quote["evidence"] = ["On March 4, 2024 Dee Orr will enter into a trading plan."]
+    (second / "llm_extraction_details.jsonl.gz").write_bytes(gzip.compress(json.dumps(quote).encode()))
+    res = build(tmp_path, eightk=[first, second])
+    got = {p["insider_name"]: p["needs_review"] for p in rows(res, "plans", "filing_form = '8-K'")}
+    assert got == {"Ann Ray": False, "Dee Orr": True}  # the verdict stays with its row

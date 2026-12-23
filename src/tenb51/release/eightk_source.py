@@ -16,6 +16,7 @@ import gzip
 import json
 import re
 from collections import defaultdict
+from collections.abc import Sequence
 from pathlib import Path
 
 import duckdb
@@ -114,44 +115,57 @@ def screen_answers(results: Path) -> list[tuple[int, str]]:
     return verdicts + [(i, "planned") for i, who in silent if who in planned]
 
 
-def load_eightk(con: duckdb.DuckDBPyConnection, results: Path) -> int:
-    """Create the ``eightk_*`` tables. Returns the number of passages the model has not answered.
+def load_eightk(con: duckdb.DuckDBPyConnection, results: Path | Sequence[Path]) -> int:
+    """Create the ``eightk_*`` tables. Returns the number of passages no model has answered.
 
+    ``results``: one folder of answers per model, best first. A passage's answer comes from the first
+    folder that has one, so a second model adds only what the first has not read.
     ``eightk_records`` has every answer, ``eightk_plan_records`` those that go on to ``plans``.
     """
-    results = Path(results)
-    root = results.parent.parent
-    files = {
-        "eightk_documents": sorted(root.glob("*q*/documents.jsonl.gz")),
-        "eightk_queue": sorted(root.glob("*q*/queue.jsonl.gz")),
-        "eightk_runs": [results / "llm_runs.jsonl.gz"],
-        "eightk_records": [results / "plan_records.jsonl.gz"],
-    }
-    for table, paths in files.items():
-        if not paths or not all(p.exists() for p in paths):
-            raise FileNotFoundError(
-                f"no {table.removeprefix('eightk_')} for {results}; expected pipeline/8k/results/<model>/ "
-                "with the quarters' folders two levels up"
-            )
-        columns = {n: _sql_type(f.annotation) for n, f in EIGHTK_TABLES[table].model_fields.items()}
-        spec = ", ".join(f"'{n}': '{t}'" for n, t in columns.items())
-        con.execute(
-            f"CREATE TABLE {table} AS SELECT * FROM read_json(?, format = 'newline_delimited', "
-            f"compression = 'gzip', columns = {{{spec}}})",
-            [[str(p) for p in paths]],
-        )
+    folders = [Path(r) for r in ([results] if isinstance(results, (str, Path)) else results)]
+    root = folders[0].parent.parent
     con.execute(
         "CREATE TABLE eightk_review_flags (accession VARCHAR, insider_name VARCHAR, kind VARCHAR, field VARCHAR, note VARCHAR)"
     )
-    flags = results / "review_flags.jsonl.gz"
-    if flags.exists() and (rows := _read(flags)):
-        con.executemany(
-            "INSERT INTO eightk_review_flags VALUES (?, ?, ?, ?, ?)",
-            [[r.get(k) for k in ("accession", "insider_name", "kind", "field", "note")] for r in rows],
-        )
     con.execute("CREATE TEMP TABLE eightk_verdicts (pos BIGINT, verdict VARCHAR)")
-    if verdicts := screen_answers(results):
-        con.executemany("INSERT INTO eightk_verdicts VALUES (?, ?)", verdicts)
+    _load(con, "eightk_documents", sorted(root.glob("*q*/documents.jsonl.gz")), folders[0])
+    _load(con, "eightk_queue", sorted(root.glob("*q*/queue.jsonl.gz")), folders[0])
+    for n, folder in enumerate(folders):
+        _load(con, "new_runs", [folder / "llm_runs.jsonl.gz"], folder, "eightk_runs")
+        _load(con, "new_records", [folder / "plan_records.jsonl.gz"], folder, "eightk_records")
+        con.execute("CREATE TEMP TABLE new_verdicts (pos BIGINT, verdict VARCHAR)")
+        if verdicts := screen_answers(folder):
+            con.executemany("INSERT INTO new_verdicts VALUES (?, ?)", verdicts)
+        flags = folder / "review_flags.jsonl.gz"
+        rows = _read(flags) if flags.exists() else []
+        if n == 0:
+            con.execute("CREATE TABLE eightk_runs AS SELECT * FROM new_runs LIMIT 0")
+            con.execute("CREATE TABLE eightk_records AS SELECT * FROM new_records LIMIT 0")
+        else:
+            seen = """(accession, passage_sha256) IN
+                (SELECT (accession, passage_sha256) FROM eightk_runs WHERE status = 'ok')"""
+            read_before = {
+                r[0] for r in con.execute("SELECT DISTINCT accession FROM eightk_records").fetchall()
+            }
+            rows = [r for r in rows if r.get("accession") not in read_before]
+            con.execute(f"DELETE FROM new_records WHERE {seen}")
+            con.execute(f"DELETE FROM new_runs WHERE {seen}")
+        # rows go on in file order, so a verdict's position moves with its row
+        start = con.execute("SELECT count(*) FROM eightk_records").fetchone()[0]
+        con.execute(
+            """INSERT INTO eightk_verdicts SELECT ? + k.i, v.verdict FROM new_verdicts v JOIN
+               (SELECT rowid AS pos, row_number() OVER (ORDER BY rowid) - 1 AS i FROM new_records) k USING (pos)""",
+            [start],
+        )
+        con.execute("INSERT INTO eightk_records SELECT * FROM new_records ORDER BY rowid")
+        con.execute("INSERT INTO eightk_runs SELECT * FROM new_runs ORDER BY rowid")
+        if rows:
+            con.executemany(
+                "INSERT INTO eightk_review_flags VALUES (?, ?, ?, ?, ?)",
+                [[r.get(k) for k in ("accession", "insider_name", "kind", "field", "note")] for r in rows],
+            )
+        for table in ("new_runs", "new_records", "new_verdicts"):
+            con.execute(f"DROP TABLE {table}")
     con.execute("""
         CREATE TABLE eightk_plan_records AS
         SELECT r.* REPLACE (coalesce(r.needs_review, FALSE) OR v.verdict IS NOT DISTINCT FROM 'check' AS needs_review),
@@ -164,6 +178,22 @@ def load_eightk(con: duckdb.DuckDBPyConnection, results: Path) -> int:
         WHERE passage_sha256 NOT IN (SELECT passage_sha256 FROM eightk_runs WHERE status = 'ok')""").fetchone()[
         0
     ]
+
+
+def _load(con, name: str, paths: list[Path], results: Path, like: str | None = None) -> None:
+    table = like or name
+    if not paths or not all(p.exists() for p in paths):
+        raise FileNotFoundError(
+            f"no {table.removeprefix('eightk_')} for {results}; expected pipeline/8k/results/<model>/ "
+            "with the quarters' folders two levels up"
+        )
+    columns = {n: _sql_type(f.annotation) for n, f in EIGHTK_TABLES[table].model_fields.items()}
+    spec = ", ".join(f"'{n}': '{t}'" for n, t in columns.items())
+    con.execute(
+        f"CREATE {'TEMP' if like else ''} TABLE {name} AS SELECT * FROM read_json(?, format = 'newline_delimited', "
+        f"compression = 'gzip', columns = {{{spec}}})",
+        [[str(p) for p in paths]],
+    )
 
 
 def has_eightk(con: duckdb.DuckDBPyConnection) -> bool:

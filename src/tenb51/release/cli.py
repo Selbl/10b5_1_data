@@ -54,14 +54,16 @@ def release() -> None:
 @click.option(
     "--eightk",
     type=click.Path(exists=True, file_okay=False, path_type=Path),
-    default=None,
-    help="Include Form 8-K plans from this folder of checked answers (pipeline/8k/results/<model>).",
+    multiple=True,
+    help="Include Form 8-K plans from this folder of answers (pipeline/8k/results/<model>). Repeatable, "
+    "best model first: a later folder adds only passages the earlier ones have not answered.",
 )
 @click.option(
     "--trusts",
     type=click.Path(exists=True, dir_okay=False, path_type=Path),
-    default=None,
-    help="Include plans in the name of an insider's trust or company from this file (pipeline/trusts/<model>.jsonl.gz).",
+    multiple=True,
+    help="Include plans in the name of an insider's trust or company from this file "
+    "(pipeline/trusts/<model>.jsonl.gz). Repeatable, best model first.",
 )
 def build_cmd(
     database, out_root, version, corrections_dir, scoreboard, released, allow_errors, eightk, trusts

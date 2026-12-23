@@ -99,6 +99,18 @@ def _options(cfg: dict[str, Any], **cli: Any) -> dict[str, Any]:
     type=click.Path(exists=True, dir_okay=False),
     help="File with one accession per line (e.g. to cross-check flagged rows with a second model).",
 )
+@click.option(
+    "--only-passages",
+    type=click.Path(exists=True, dir_okay=False),
+    help="File with one 'accession passage_sha256' per line.",
+)
+@click.option("--unanswered", is_flag=True, help="Only passages no model has answered yet (warehouse mode).")
+@click.option(
+    "--max-passages",
+    type=int,
+    default=None,
+    help="Stop, sending nothing, if there are more passages than this (for scheduled runs).",
+)
 @click.option("--limit", type=int, default=None, help="Process at most N passages.")
 @click.option(
     "--batch", is_flag=True, help="Use the provider's batch API (Anthropic: half price, up to 24 h)."
@@ -140,6 +152,9 @@ def extract(
     out_dir,
     cache_path,
     only_accessions,
+    only_passages,
+    unanswered,
+    max_passages,
     limit,
     batch,
     workers,
@@ -167,12 +182,25 @@ def extract(
     if only_accessions:
         wanted = {ln.strip() for ln in Path(only_accessions).read_text().splitlines() if ln.strip()}
         items = [it for it in items if it.accession in wanted]
+    if only_passages:
+        pairs = {tuple(ln.split()) for ln in Path(only_passages).read_text().splitlines() if ln.strip()}
+        items = [it for it in items if (it.accession, it.passage_sha256) in pairs]
+    if unanswered:
+        if store is None:
+            raise click.UsageError("--unanswered reads the warehouse; it does not go with --queue")
+        done = io.answered(store)
+        items = [it for it in items if (it.accession, it.passage_sha256) not in done]
     if dated_footnotes_only:
         from tenb51.fetch.form4 import states_a_date
 
         items = [it for it in items if it.section != "form4_footnote" or states_a_date(it.passage_text)]
     if limit:
         items = items[:limit]
+    if max_passages is not None and len(items) > max_passages:
+        raise click.ClickException(
+            f"{len(items):,} passages to read, more than --max-passages {max_passages:,}: that is a backfill, "
+            "run it by hand"
+        )
 
     try:
         llm = get_provider(provider, model, **opts)

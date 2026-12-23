@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Quarterly draft release, 10:00 on the 15th of Jan/Apr/Jul/Oct (two weekly batches into
-     the new quarter). Installed by scripts/launchd/install.sh, which fills in @REPO@, @HOME@
+<!-- Quarterly dataset build, 10:00 on the 15th of Jan/Apr/Jul/Oct, tried again daily to the 24th
+     until it succeeds. Publishes nothing. Installed by scripts/launchd/install.sh, which fills in @REPO@, @HOME@
      and @USER_AGENT@; the installed copy lives in ~/Library/LaunchAgents, never in the repo. -->
 <plist version="1.0">
 <dict>
@@ -11,9 +11,45 @@
   <key>StartCalendarInterval</key>
   <array>
     <dict><key>Month</key><integer>1</integer><key>Day</key><integer>15</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>1</integer><key>Day</key><integer>16</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>1</integer><key>Day</key><integer>17</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>1</integer><key>Day</key><integer>18</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>1</integer><key>Day</key><integer>19</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>1</integer><key>Day</key><integer>20</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>1</integer><key>Day</key><integer>21</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>1</integer><key>Day</key><integer>22</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>1</integer><key>Day</key><integer>23</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>1</integer><key>Day</key><integer>24</integer><key>Hour</key><integer>10</integer></dict>
     <dict><key>Month</key><integer>4</integer><key>Day</key><integer>15</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>4</integer><key>Day</key><integer>16</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>4</integer><key>Day</key><integer>17</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>4</integer><key>Day</key><integer>18</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>4</integer><key>Day</key><integer>19</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>4</integer><key>Day</key><integer>20</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>4</integer><key>Day</key><integer>21</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>4</integer><key>Day</key><integer>22</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>4</integer><key>Day</key><integer>23</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>4</integer><key>Day</key><integer>24</integer><key>Hour</key><integer>10</integer></dict>
     <dict><key>Month</key><integer>7</integer><key>Day</key><integer>15</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>7</integer><key>Day</key><integer>16</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>7</integer><key>Day</key><integer>17</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>7</integer><key>Day</key><integer>18</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>7</integer><key>Day</key><integer>19</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>7</integer><key>Day</key><integer>20</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>7</integer><key>Day</key><integer>21</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>7</integer><key>Day</key><integer>22</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>7</integer><key>Day</key><integer>23</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>7</integer><key>Day</key><integer>24</integer><key>Hour</key><integer>10</integer></dict>
     <dict><key>Month</key><integer>10</integer><key>Day</key><integer>15</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>10</integer><key>Day</key><integer>16</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>10</integer><key>Day</key><integer>17</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>10</integer><key>Day</key><integer>18</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>10</integer><key>Day</key><integer>19</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>10</integer><key>Day</key><integer>20</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>10</integer><key>Day</key><integer>21</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>10</integer><key>Day</key><integer>22</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>10</integer><key>Day</key><integer>23</integer><key>Hour</key><integer>10</integer></dict>
+    <dict><key>Month</key><integer>10</integer><key>Day</key><integer>24</integer><key>Hour</key><integer>10</integer></dict>
   </array>
   <key>StandardErrorPath</key><string>@HOME@/Library/Logs/tenb51-quarterly.err</string>
   <key>EnvironmentVariables</key>

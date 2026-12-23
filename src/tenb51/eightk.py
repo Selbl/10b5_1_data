@@ -396,6 +396,79 @@ def save_answers(extract_dir: Path, results: Path) -> Path:
     return results
 
 
+# ------------------------------------------------------------------ read what is new
+
+
+def unread(items: list[QueueItem], results: Path) -> list[QueueItem]:
+    """Passages no model has answered, by the runs saved under ``results``. One a model failed on for
+    good (not one that failed because the server was down) counts as read."""
+    from tenb51.batch import read_gz, settled
+    from tenb51.schema import ExtractionRun
+
+    done = {
+        (r.accession, r.passage_sha256)
+        for path in results.glob("*/llm_runs.jsonl.gz")
+        for r in read_gz(path, ExtractionRun)
+        if r.status == "ok" or (r.llm_provider == "ollama" and settled(r))
+    }
+    return [it for it in items if (it.accession, it.passage_sha256) not in done]
+
+
+def add_answers(extract_dir: Path, folder: Path) -> None:
+    """Add one run's answers to a model's folder; a passage read again replaces its old rows."""
+
+    def lines(path: Path) -> list[str]:
+        if not path.exists():
+            return []
+        raw = path.read_bytes()
+        return [x for x in (gzip.decompress(raw) if path.suffix == ".gz" else raw).decode().splitlines() if x]
+
+    def key(line: str) -> tuple:
+        d = json.loads(line)
+        return d["accession"], d.get("passage_sha256")
+
+    new_runs = {key(x) for x in lines(extract_dir / "llm_runs.jsonl")}
+    folder.mkdir(parents=True, exist_ok=True)
+    for name in ("llm_runs", "plan_records", "llm_extraction_details", "review_flags"):
+        dst = folder / f"{name}.jsonl.gz"
+        old = [x for x in lines(dst) if key(x) not in new_runs]
+        rows = old + lines(extract_dir / f"{name}.jsonl")
+        # flags name the filing, not the passage: the same one is not added twice
+        rows = list(dict.fromkeys(rows)) if name == "review_flags" else rows
+        dst.write_bytes(gzip.compress("".join(x + "\n" for x in rows).encode(), mtime=0))
+
+
+@eightk.command("read-new")
+@click.option("--model", default=None, help="Default: the local default model.")
+@click.option("--max-passages", type=int, default=2000, show_default=True, help="Stop if there are more.")
+@_root
+@click.pass_context
+def read_new_cmd(ctx, model, max_passages, root) -> None:
+    """Free: read the passages no model has answered yet with the local model (the scheduled run)."""
+    import tempfile
+
+    from tenb51.batch import model_slug
+    from tenb51.config import load_settings
+    from tenb51.extract.cli import extract
+    from tenb51.extract.io import write_jsonl
+    from tenb51.extract.providers import get_provider
+
+    items = unread(load_queue(root), root / "results")
+    if not items:
+        click.echo("8-K: nothing new to read")
+        return
+    info = get_provider("ollama", model).info()
+    with tempfile.TemporaryDirectory() as tmp:
+        write_jsonl(Path(tmp) / "queue.jsonl", items)
+        ctx.invoke(
+            extract, provider="ollama", model=model, queue_path=str(Path(tmp) / "queue.jsonl"), out_dir=tmp,
+            cache_path=str(load_settings().data_dir / "8k" / "llm_cache.sqlite"), max_passages=max_passages,
+        )  # fmt: skip
+        out = next(Path(tmp).glob("*/llm_runs.jsonl")).parent
+        add_answers(out, root / "results" / model_slug(info.provider, info.model))
+    click.echo(f"8-K: {len(items)} new passages read")
+
+
 # ------------------------------------------------------------------------- scope
 
 

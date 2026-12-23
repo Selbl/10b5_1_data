@@ -1,5 +1,5 @@
 import json
-from datetime import date
+from datetime import date, datetime
 from urllib.parse import parse_qs, urlparse
 
 from click.testing import CliRunner
@@ -180,3 +180,42 @@ def test_run_saves_answers_next_to_the_passages(monkeypatch, tmp_path):
     runs = gzip.decompress((root / "results/fake__m-1/llm_runs.jsonl.gz").read_bytes()).decode().splitlines()
     assert json.loads(runs[0])["accession"] == "0000000042-14-000001"
     assert len(eightk.load_queue(root)) == 1  # results are not taken for a quarter
+
+
+def test_new_answers_are_added_and_only_unread_passages_are_read(tmp_path):
+    import gzip
+
+    from tenb51.schema import ExtractionRun, QueueItem
+
+    def item(n):
+        return QueueItem(
+            accession=f"a-{n}", cik=1, form="8-K", filed_date=date(2026, 12, 1), section="keyword_window",
+            passage_text=f"t{n}", passage_sha256=f"s{n}", has_xbrl_tags=False, source_url="u",
+        )  # fmt: skip
+
+    def run(n, provider, status="ok", error=None):
+        return ExtractionRun(
+            accession=f"a-{n}", passage_sha256=f"s{n}", llm_provider=provider, llm_model="m",
+            llm_prompt_version="p", schema_version="0.1.0", status=status, n_records=0, error=error,
+            ran_at=datetime(2026, 12, 23),
+        ).model_dump_json()  # fmt: skip
+
+    results = tmp_path / "results"
+    (results / "anthropic__m").mkdir(parents=True)
+    (results / "anthropic__m/llm_runs.jsonl.gz").write_bytes(
+        gzip.compress("\n".join([run(1, "anthropic"), run(2, "anthropic", "error", "x")]).encode())
+    )
+    items = [item(n) for n in (1, 2, 3, 4)]
+    assert [i.accession for i in eightk.unread(items, results)] == ["a-2", "a-3", "a-4"]
+
+    out = tmp_path / "out"
+    out.mkdir()
+    rows = [run(2, "ollama"), run(3, "ollama", "error", "down"), run(4, "ollama", "invalid_output", "bad")]
+    (out / "llm_runs.jsonl").write_text("\n".join(rows))
+    eightk.add_answers(out, results / "ollama__m")
+    assert [i.accession for i in eightk.unread(items, results)] == ["a-3"]
+    (out / "llm_runs.jsonl").write_text(run(3, "ollama"))
+    eightk.add_answers(out, results / "ollama__m")
+    assert eightk.unread(items, results) == []
+    text = gzip.decompress((results / "ollama__m/llm_runs.jsonl.gz").read_bytes()).decode()
+    assert len(text.splitlines()) == 3  # the failed one was replaced

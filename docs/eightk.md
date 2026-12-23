@@ -30,6 +30,13 @@ most; run it again to go on.
 The SEC allows 10 requests a second per user, over all their machines, so the two together stay
 within the limit. Once the main backfill has ended, `--rps 8` makes this one faster.
 
+## New 8-Ks
+
+The weekly GitHub run fetches the open quarter again and keeps what it has, so only new documents are
+downloaded. On the Mac, `10b5 eightk read-new` gives the passages no model has answered to the free
+local model and adds them to `pipeline/8k/results/ollama__qwen3.6-35b-a3b-q8_0/`. A release takes both
+folders, Claude's first (docs/automation.md).
+
 ## What is read
 
 EDGAR full-text search finds every 8-K document that mentions "10b5-1". The form and its press

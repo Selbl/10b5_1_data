@@ -1,10 +1,12 @@
 """Recover the plans of insiders' own trusts and companies from answers already in the cache.
 
-    python scripts/recover_trust_plans.py            # writes pipeline/trusts/<provider>__<model>.jsonl.gz
+    python scripts/recover_trust_plans.py                     # writes pipeline/trusts/<provider>__<model>.jsonl.gz
+    python scripts/recover_trust_plans.py --provider ollama   # the local model's answers (the quarterly job)
 
 ``llm_schema.check_plan`` drops an answer named after a trust or company. This reads those answers back
 from the answer caches, calls no model, and keeps the ones ``extract/trusts.py`` ties to one director or
-officer. ``10b5 release build --trusts <file>`` adds them. Run it again after a new extraction.
+officer. ``10b5 release build --trusts <file>`` adds them. Run it again after a new extraction. For a local
+model, passages Claude has answered are left to Claude's file.
 """
 
 import argparse
@@ -16,13 +18,14 @@ from pathlib import Path
 
 import duckdb
 
+from tenb51.batch import model_slug
 from tenb51.extract.llm_schema import (
     LlmExtraction,
     build_user_prompt,
     check_plan,
     to_plan_record,
 )
-from tenb51.extract.providers import ModelInfo
+from tenb51.extract.providers import ModelInfo, get_provider
 from tenb51.extract.runner import ResultCache
 from tenb51.extract.trusts import display_name, owner_of, owner_on_form4
 from tenb51.release.matching import is_entity
@@ -32,15 +35,24 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--db", default="data/warehouse.duckdb")
 ap.add_argument("--cache", default="data/cache/llm_cache.sqlite")
 ap.add_argument("--eightk-cache", default="data/8k/llm_cache.sqlite")
-ap.add_argument("--model", default="claude-haiku-5-5")
+ap.add_argument("--provider", default="anthropic")
+ap.add_argument("--model", default=None, help="default: Haiku on Claude, or the provider's default")
+ap.add_argument("--eightk-results", default="pipeline/8k/results")
 ap.add_argument("--out", default="pipeline/trusts")
 a = ap.parse_args()
 
-info = ModelInfo(provider="anthropic", model=a.model)
+if a.provider == "anthropic":
+    info = ModelInfo(provider="anthropic", model=a.model or "claude-haiku-5-5")
+else:
+    info = get_provider(a.provider, a.model).info()  # a local model's cache key has its digest
+    if not info.model_digest:
+        raise SystemExit(f"cannot reach {a.provider} for {info.model}: start it first")
 wh = duckdb.connect(a.db, read_only=True)
 
 
 def answers(path):
+    if not Path(path).exists():
+        return {}
     con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     return dict(con.execute("SELECT key, text FROM llm_cache").fetchall())
 
@@ -53,6 +65,18 @@ eightk = [
     for p in sorted(Path("pipeline/8k").glob("*q*/queue.jsonl.gz"))
     for line in gzip.open(p, "rt")
 ]
+
+if a.provider != "anthropic":
+    paid = set(
+        wh.execute(
+            "SELECT accession, passage_sha256 FROM llm_runs WHERE llm_provider = 'anthropic' AND status = 'ok'"
+        ).fetchall()
+    )
+    for p in Path(a.eightk_results).glob("anthropic__*/llm_runs.jsonl.gz"):
+        runs = [json.loads(line) for line in gzip.open(p, "rt")]
+        paid |= {(r["accession"], r["passage_sha256"]) for r in runs if r["status"] == "ok"}
+    queued = [q for q in queued if (q.accession, q.passage_sha256) not in paid]
+    eightk = [q for q in eightk if (q.accession, q.passage_sha256) not in paid]
 
 insiders = defaultdict(lambda: defaultdict(set))  # issuer -> SEC number -> names, directors and officers only
 for cik, owner, name in wh.execute(
@@ -120,7 +144,7 @@ for items, cache in ((queued, answers(a.cache)), (eightk, answers(a.eightk_cache
 
 out = Path(a.out)
 out.mkdir(parents=True, exist_ok=True)
-path = out / f"{info.provider}__{info.model}.jsonl.gz"
+path = out / f"{model_slug(info.provider, info.model)}.jsonl.gz"
 rows.sort(key=lambda r: json.dumps(r, sort_keys=True))
 path.write_bytes(gzip.compress("".join(json.dumps(r, sort_keys=True) + "\n" for r in rows).encode(), mtime=0))
 for k, n in sorted(counts.items()):

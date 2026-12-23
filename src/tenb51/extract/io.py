@@ -69,14 +69,42 @@ def replace_llm_output(store: Any, runs: list[ExtractionRun], records: list[Plan
     Old LLM plan rows for the same passage and model are deleted first, so a
     record the model no longer reports (or reports under another name) goes away.
     """
-    keys = {(r.passage_sha256, r.llm_provider, r.llm_model, r.llm_prompt_version) for r in runs}
+    # by filing too: the same footnote is on many Form 4s, and the others keep their answers
+    keys = {(r.accession, r.passage_sha256, r.llm_provider, r.llm_model, r.llm_prompt_version) for r in runs}
     store.con.executemany(
-        "DELETE FROM plan_records WHERE extraction_method = 'llm' AND passage_sha256 = ? "
+        "DELETE FROM plan_records WHERE extraction_method = 'llm' AND accession = ? AND passage_sha256 = ? "
         "AND llm_provider = ? AND llm_model = ? AND llm_prompt_version = ?",
         [list(k) for k in keys],
     )
     store.upsert("llm_runs", runs)
     store.upsert("plan_records", records)
+
+
+def answered(store: Any) -> set[tuple[str, str]]:
+    """(accession, passage) of every passage some model has answered."""
+    rows = store.con.execute("SELECT DISTINCT accession, passage_sha256 FROM llm_runs WHERE status = 'ok'")
+    return set(rows.fetchall())
+
+
+def drop_second_answers(store: Any) -> int:
+    """Keep one reading per passage: drop a local model's where Claude, or a newer prompt of the
+    same model, has answered it too. Never touches a paid answer. Returns the runs dropped."""
+    better = """EXISTS (SELECT 1 FROM llm_runs b WHERE b.accession = t.accession
+        AND b.passage_sha256 = t.passage_sha256 AND b.status = 'ok' AND (b.llm_provider = 'anthropic'
+        OR (b.llm_provider = t.llm_provider AND b.llm_model = t.llm_model
+            AND b.llm_prompt_version > t.llm_prompt_version)))"""
+    local = "t.llm_provider = 'ollama'"
+    store.con.execute("BEGIN")
+    try:
+        store.con.execute(
+            f"DELETE FROM plan_records t WHERE extraction_method = 'llm' AND {local} AND {better}"
+        )
+        n = store.con.execute(f"DELETE FROM llm_runs t WHERE {local} AND {better}").fetchone()[0]
+        store.con.execute("COMMIT")
+    except Exception:
+        store.con.execute("ROLLBACK")
+        raise
+    return n
 
 
 def replace_review_flags(

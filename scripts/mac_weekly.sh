@@ -1,35 +1,20 @@
 #!/bin/zsh
-# Weekly, on the Mac: pull the batches GitHub Actions fetched, run the local model on their
-# queues, push the results back. Run by launchd (scripts/launchd/), or by hand:
-#   scripts/mac_weekly.sh                       # default model (Qwen 3.6 35B-A3B via Ollama)
-#   scripts/mac_weekly.sh --week 2026-W51       # one batch
+# On the Mac, every day at 09:00: read what GitHub Actions fetched (weekly) with the free local
+# model and push the answers back. A day with nothing new takes seconds; running daily means a
+# late fetch, a Mac that was off or a failed run is caught up the next day.
+# Run by launchd (scripts/launchd/), or by hand: scripts/mac_weekly.sh
 set -euo pipefail
 cd "${0:A:h}/.."
 source .venv/bin/activate
-mkdir -p data/logs
-exec >>data/logs/weekly.log 2>&1
-echo "=== $(date '+%F %T') weekly drain"
+source scripts/mac_common.sh
+start_job weekly
 
 git pull --rebase --quiet origin main
-
-if ! curl -sf http://localhost:11434/api/tags >/dev/null; then
-  open -a Ollama || true
-  for i in {1..30}; do curl -sf http://localhost:11434/api/tags >/dev/null && break; sleep 2; done
-fi
-
-10b5 batch drain "$@"
+found=0; 10b5 batch pending || found=$?
+((found == 3)) && exit 0 # nothing new
+((found == 0)) || exit $found
+back_up
+read_new
+10b5 guard check
 10b5 batch status | tail -5
-
-git add pipeline/batches
-if git diff --cached --quiet; then
-  echo "nothing to push"
-  exit 0
-fi
-weeks=$(git diff --cached --name-only | sed -n 's#pipeline/batches/\([^/]*\)/results/.*#\1#p' | sort -u | tr '\n' ' ')
-weeks=${weeks% }
-git commit --quiet -m "Batches ${weeks:-updated}: tagged on the Mac"
-for i in 1 2 3 4; do
-  git pull --rebase --quiet origin main && git push --quiet origin main && exit 0
-  sleep $((i * 15))
-done
-echo "push failed" && exit 1
+push_results "New filings read on the Mac" pipeline/batches pipeline/8k/results

@@ -9,7 +9,7 @@ A batch is one ISO week of EDGAR filings, kept in the repository under
     trades.jsonl.gz             Form 4 trades of the week
     queue.jsonl.gz              passages for the LLM: untagged Item 408 sections, keyword
                                 windows and plan-related Form 4 footnotes
-    results/<model>/            what the Mac's model returned (plan_records, llm_runs)
+    results/<model>/            what the Mac's model returned (plan_records, llm_runs, review_flags)
 
 ``10b5 batch fetch`` builds a batch (GitHub Actions, weekly). ``10b5 batch drain`` loads
 every batch the warehouse has not seen, runs the LLM on its queue and writes the results
@@ -23,6 +23,7 @@ import gzip
 import json
 import logging
 import tempfile
+import time
 from collections.abc import Iterable
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -148,76 +149,175 @@ def build_batch(
         "counts": counts,
         "fetch_errors": {"periodic": periodic.errors, "form4": f4.errors if f4 else 0},
         "status": "queued" if counts["queue"] else "done",
-        "results": {},
+        # a week fetched again keeps the answers it has; only passages new to it are read
+        "results": read_manifest(out).get("results", {}) if (out / "manifest.json").exists() else {},
     }
+    if counts["queue"] and _all_read(out, queue):
+        manifest["status"] = "done"
     write_manifest(out, manifest)
     return manifest
+
+
+def settled(run: ExtractionRun) -> bool:
+    """Whether asking again would change nothing: answered, or the model itself failed on it.
+    A server that was down is worth another try."""
+    return run.status != "error" or (run.error or "").startswith(("truncated:", "refusal:"))
+
+
+def _all_read(batch_dir: Path, queue: list[QueueItem]) -> bool:
+    """Whether some model's results in the batch cover every passage, with the current prompt."""
+    from tenb51.extract.llm_schema import PROMPT_VERSION
+
+    wanted = {(q.accession, q.passage_sha256) for q in queue}
+    for res in (batch_dir / "results").glob("*"):
+        runs = read_gz(res / "llm_runs.jsonl.gz", ExtractionRun)
+        if wanted <= {
+            (r.accession, r.passage_sha256)
+            for r in runs
+            if settled(r) and r.llm_prompt_version == PROMPT_VERSION
+        }:
+            return True
+    return False
+
+
+def missing_weeks(root: Path, since: str, today: date | None = None) -> list[str]:
+    """Full weeks from ``since`` on with no batch, or whose last fetch missed filings (tried again
+    for four weeks). Oldest first."""
+    today = today or date.today()
+    last, out = week_bounds(last_full_week(today))[0], []
+    monday = week_bounds(since)[0]
+    while monday <= last:
+        bdir = root / week_id(monday)
+        if not (bdir / "manifest.json").exists():
+            out.append(bdir.name)
+        elif monday >= today - timedelta(days=35) and any(read_manifest(bdir)["fetch_errors"].values()):
+            out.append(bdir.name)
+        monday += timedelta(days=7)
+    return out
 
 
 # ----------------------------------------------------------------- drain
 
 
 def import_batch(store, batch_dir: Path) -> dict[str, int]:
-    """Load a batch's inputs (and any results already in it) into the warehouse. Idempotent."""
-    n = {}
-    for table, (name, model) in FILES.items():
-        rows = read_gz(batch_dir / name, model)
-        target = {"xbrl_plan_records": "plan_records", "queue": "llm_queue"}.get(table, table)
-        if table == "trades":
-            # the batch holds each filing's whole set of trade rows: replace, so a re-fetch
-            # with different row keys leaves no stale rows behind
-            store.delete_accessions("trades", {r.accession for r in rows})
-        n[table] = store.upsert(target, rows)
-    for res in sorted((batch_dir / "results").glob("*")):
-        from tenb51.extract import io
+    """Load a batch's inputs (and any results in it) into the warehouse. Loading twice changes nothing.
 
-        runs = read_gz(res / "llm_runs.jsonl.gz", ExtractionRun)
-        recs = read_gz(res / "plan_records.jsonl.gz", PlanRecord)
-        io.replace_llm_output(store, runs, recs)
-        n[f"results:{res.name}"] = len(recs)
-    store.set_state(f"batch:{batch_dir.name}", read_manifest(batch_dir).get("status", ""))
+    Filings the warehouse already has from elsewhere (the backfill, a bulk Form 4 data set) keep their
+    rows: those may have been corrected since. A batch that was fetched again replaces its own rows.
+    """
+    manifest = read_manifest(batch_dir)
+    inputs = str(manifest.get("fetched_at"))
+    answers = json.dumps(manifest.get("results", {}), sort_keys=True)
+    key = f"batch:{batch_dir.name}"
+    before = (store.get_state(f"{key}:inputs"), store.get_state(f"{key}:answers"))
+    if before == (inputs, answers):
+        return {}
+    n = _import_inputs(store, batch_dir, first=before[0] is None) if before[0] != inputs else {}
+    n |= _import_answers(store, batch_dir)
+    store.set_state(key, manifest.get("status", ""))
+    store.set_state(f"{key}:inputs", inputs)
+    store.set_state(f"{key}:answers", answers)
     return n
 
 
-def export_results(store, batch_dir: Path, provider: str, model: str) -> dict[str, int]:
-    """Write the warehouse's LLM output for this batch's queue back into the batch."""
-    queue = read_gz(batch_dir / FILES["queue"][0], QueueItem)
-    shas = sorted({q.passage_sha256 for q in queue})
-    out = batch_dir / "results" / model_slug(provider, model)
-    if not shas:
-        return {"llm_runs": 0, "plan_records": 0}
-    from tenb51.extract.llm_schema import PROMPT_VERSION
+def _import_inputs(store, batch_dir: Path, *, first: bool) -> dict[str, int]:
+    from tenb51.fetch.pipeline import LOADED
 
-    marks = ",".join("?" for _ in shas)
-    where = f"passage_sha256 IN ({marks}) AND llm_provider = ? AND llm_model = ? AND llm_prompt_version = ?"
-    params = [*shas, provider, model, PROMPT_VERSION]
-    runs = store.read("llm_runs", where, params)
-    recs = store.read("plan_records", f"extraction_method = 'llm' AND {where}", params)
+    rows = {table: read_gz(batch_dir / name, model) for table, (name, model) in FILES.items()}
+
+    def held(table: str, accessions: set[str]) -> set[str]:
+        got = store.con.execute(
+            f"SELECT DISTINCT accession FROM {table} WHERE accession IN (SELECT unnest(?))",
+            [sorted(accessions)],
+        )
+        return {r[0] for r in got.fetchall()}
+
+    periodic = {f.accession for f in rows["filings"]}
+    keep = held("filings", periodic) if first else set()
+    bulk = {k.removeprefix(LOADED) for k in store.state_keys(LOADED)}
+    in_bulk = {
+        t.accession
+        for t in rows["trades"]
+        if f"{t.filed_date.year}q{(t.filed_date.month - 1) // 3 + 1}" in bulk
+    }
+    keep |= held("trades", in_bulk)
+    rows = {table: [r for r in found if r.accession not in keep] for table, found in rows.items()}
+
+    # replaced whole, so a second fetch with other keys leaves no stale rows behind
+    store.delete_accessions("trades", {r.accession for r in rows["trades"]})
+    if again := sorted(periodic - keep):
+        store.con.execute(
+            "DELETE FROM plan_records WHERE extraction_method = 'xbrl' AND accession IN (SELECT unnest(?))",
+            [again],
+        )
+    target = {"xbrl_plan_records": "plan_records", "queue": "llm_queue"}
+    n = {table: store.upsert(target.get(table, table), found) for table, found in rows.items()}
+    return n | {"filings_already_held": len(keep)}
+
+
+def _import_answers(store, batch_dir: Path) -> dict[str, int]:
+    from tenb51.extract import io
+    from tenb51.extract.compare import ReviewFlag
+
+    n = {}
+    for res in sorted((batch_dir / "results").glob("*")):
+        runs = read_gz(res / "llm_runs.jsonl.gz", ExtractionRun)
+        recs = read_gz(res / "plan_records.jsonl.gz", PlanRecord)
+        io.replace_llm_output(store, runs, recs)
+        # where Claude has read the filing too, its reading and its flags stand
+        paid = {
+            a
+            for (a,) in store.con.execute(
+                "SELECT DISTINCT accession FROM llm_runs WHERE llm_provider = 'anthropic' AND status = 'ok' "
+                "AND accession IN (SELECT unnest(?))",
+                [sorted({r.accession for r in runs})],
+            ).fetchall()
+        }
+        flags = [f for f in read_gz(res / "review_flags.jsonl.gz", ReviewFlag) if f.accession not in paid]
+        for provider, model in {(r.llm_provider, r.llm_model) for r in runs}:
+            io.replace_review_flags(store, flags, {r.accession for r in runs}, provider, model)
+        n[f"results:{res.name}"] = len(recs)
+    io.drop_second_answers(store)
+    return n
+
+
+def save_results(
+    batch_dir: Path,
+    runs: list[ExtractionRun],
+    recs: list[PlanRecord],
+    provider: str,
+    model: str,
+    flags: Iterable[BaseModel] = (),
+) -> dict[str, int]:
+    """Write a model's answers to this batch's queue into the batch, and note them in the manifest."""
+    passages = {(q.accession, q.passage_sha256) for q in read_gz(batch_dir / FILES["queue"][0], QueueItem)}
+    out = batch_dir / "results" / model_slug(provider, model)
 
     def key(r):
         return (
             r.accession,
-            r.passage_sha256,
-            getattr(r, "insider_name", ""),
-            str(getattr(r, "plan_date", "")),
+            getattr(r, "passage_sha256", ""),
+            getattr(r, "insider_name", None) or "",
+            r.model_dump_json(),
         )
 
     counts = {
         "llm_runs": write_gz(out / "llm_runs.jsonl.gz", sorted(runs, key=key)),
         "plan_records": write_gz(out / "plan_records.jsonl.gz", sorted(recs, key=key)),
+        "review_flags": write_gz(out / "review_flags.jsonl.gz", sorted(flags, key=key)),
     }
     manifest = read_manifest(batch_dir)
-    done = {r.passage_sha256 for r in runs if r.status == "ok"}
     manifest["results"][model_slug(provider, model)] = {
         "provider": provider,
         "model": model,
         "prompt_version": runs[0].llm_prompt_version if runs else None,
-        "passages_ok": len(done),
-        "passages": len(shas),
+        "passages_ok": len({(r.accession, r.passage_sha256) for r in runs if r.status == "ok"}),
+        "passages": len(passages),
         **counts,
         "tagged_at": datetime.now(UTC).replace(microsecond=0),
     }
-    manifest["status"] = "done" if done >= set(shas) else "partial"
+    done = {(r.accession, r.passage_sha256) for r in runs if settled(r)}
+    manifest["status"] = "done" if done >= passages else "partial"
     write_manifest(batch_dir, manifest)
     return counts
 
@@ -232,21 +332,34 @@ def batch() -> None:
 
 @batch.command("fetch")
 @click.option("--week", "batch_id", default=None, help="ISO week, e.g. 2026-W51 (default: last full week).")
+@click.option(
+    "--missing-since",
+    default=None,
+    help="Fetch every full week from this one on that is missing or missed filings (the scheduled run).",
+)
+@click.option("--max-minutes", type=float, default=None, help="Start no new week after this long.")
 @click.option("--root", type=click.Path(path_type=Path), default=BATCH_ROOT, show_default=True)
 @click.option(
     "--queue-tagged", is_flag=True, help="Also queue passages of XBRL-tagged filings, for a cross-check."
 )
 @click.option("--no-form4", is_flag=True, help="Skip Form 4s.")
 @click.option("--limit", type=int, default=None, help="At most N filings of each kind (testing).")
-def fetch_cmd(batch_id, root, queue_tagged, no_form4, limit) -> None:
+def fetch_cmd(batch_id, missing_since, max_minutes, root, queue_tagged, no_form4, limit) -> None:
     """Fetch one week from EDGAR into pipeline/batches/<week>/ (needs TENB51_USER_AGENT)."""
     from tenb51.cli import _client
 
-    batch_id = batch_id or last_full_week()
-    manifest = build_batch(
-        _client(), batch_id, root, queue_tagged=queue_tagged, form4=not no_form4, limit=limit
-    )
-    click.echo(json.dumps(manifest, indent=2, default=str))
+    if batch_id and missing_since:
+        raise click.UsageError("give either --week or --missing-since")
+    weeks = missing_weeks(root, missing_since) if missing_since else [batch_id or last_full_week()]
+    # the newest first: what is new matters more than closing an old gap
+    weeks, t0 = sorted(weeks, reverse=True), time.monotonic()
+    client = _client()
+    for n, week in enumerate(weeks):
+        if n and max_minutes and time.monotonic() - t0 > max_minutes * 60:
+            click.echo(f"stopped after {max_minutes:g} minutes; left for the next run: {' '.join(weeks[n:])}")
+            break
+        manifest = build_batch(client, week, root, queue_tagged=queue_tagged, form4=not no_form4, limit=limit)
+        click.echo(json.dumps(manifest, indent=2, default=str))
 
 
 @batch.command("drain")
@@ -258,7 +371,8 @@ def fetch_cmd(batch_id, root, queue_tagged, no_form4, limit) -> None:
 def drain_cmd(ctx, root, provider, model, only) -> None:
     """Load new batches into the warehouse, run the LLM on their queues, write the results back."""
     from tenb51.extract.cli import extract
-    from tenb51.extract.io import open_store
+    from tenb51.extract.compare import ReviewFlag
+    from tenb51.extract.io import open_store, read_jsonl, write_jsonl
     from tenb51.extract.providers import get_provider
 
     info = get_provider(provider, model).info()
@@ -277,18 +391,49 @@ def drain_cmd(ctx, root, provider, model, only) -> None:
         if not pending:
             summary[bdir.name] = {"loaded": loaded, "tagged": False}
             continue
-        accs = sorted({q.accession for q in read_gz(bdir / FILES["queue"][0], QueueItem)})
-        with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as fh:
-            fh.write("\n".join(accs))
-        ctx.invoke(extract, provider=provider, model=model, only_accessions=fh.name)
-        Path(fh.name).unlink(missing_ok=True)
+        # the batch's own copy of its passages: the warehouse may hold the filing from the backfill
+        with tempfile.TemporaryDirectory() as tmp:
+            queue = Path(tmp) / "queue.jsonl"
+            write_jsonl(queue, read_gz(bdir / FILES["queue"][0], QueueItem))
+            tags = Path(tmp) / "xbrl.jsonl"
+            write_jsonl(tags, read_gz(bdir / FILES["xbrl_plan_records"][0], PlanRecord))
+            ctx.invoke(
+                extract,
+                provider=provider,
+                model=model,
+                queue_path=str(queue),
+                xbrl_path=str(tags),
+                out_dir=tmp,
+            )
+            out = next(Path(tmp).glob("*/llm_runs.jsonl")).parent
+            tagged = save_results(
+                bdir,
+                list(read_jsonl(out / "llm_runs.jsonl", ExtractionRun)),
+                list(read_jsonl(out / "plan_records.jsonl", PlanRecord)),
+                info.provider,
+                info.model,
+                list(read_jsonl(out / "review_flags.jsonl", ReviewFlag)),
+            )
         store = open_store()
-        summary[bdir.name] = {
-            "loaded": loaded,
-            "tagged": export_results(store, bdir, info.provider, info.model),
-        }
+        import_batch(store, bdir)
         store.close()
+        summary[bdir.name] = {"loaded": loaded, "tagged": tagged}
     click.echo(json.dumps(summary, indent=2, default=str))
+
+
+@batch.command("pending")
+@click.option("--root", type=click.Path(path_type=Path), default=BATCH_ROOT, show_default=True)
+@click.option("--eightk", type=click.Path(path_type=Path), default=Path("pipeline/8k"), show_default=True)
+def pending_cmd(root, eightk) -> None:
+    """List what the Mac has not read yet; exit 3 when there is nothing."""
+    from tenb51.eightk import load_queue, unread
+
+    todo = [b.name for b in list_batches(root) if read_manifest(b)["status"] != "done"]
+    if n := len(unread(load_queue(eightk), eightk / "results")):
+        todo.append(f"{n} 8-K passages")
+    click.echo("to read: " + (", ".join(todo) or "nothing"))
+    if not todo:
+        raise SystemExit(3)
 
 
 @batch.command("status")

@@ -1,9 +1,9 @@
 # Making a release
 
-Releases are quarterly, named `vYYYY.MM` after the quarter's last month (`v2026.12`,
-`v2027.03`; `vYYYY.MM.N` for a fix). They are built on the Mac that drains the LLM
-queue: `scripts/mac_quarterly.sh` (docs/automation.md) does step 1 and creates the
-GitHub release as a draft; the Zenodo upload and publishing stay manual. A published release never changes.
+Releases are quarterly, named `vYYYY.MM` after the month they are built in (`vYYYY.MM.N` for a
+fix). The Mac's quarterly job (docs/automation.md) does step 1 and stops there: the dataset waits in
+`dist/releases/` of the scheduled clone (`~/10b5_1_automation`), and everything from step 2 on is
+yours. A published release never changes.
 
 ## One-time setup
 

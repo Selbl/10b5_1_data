@@ -27,6 +27,7 @@ import hashlib
 import json
 import re
 import shutil
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -534,13 +535,13 @@ def build_release(
     scoreboard: Path | None = None,
     released: str | None = None,
     allow_errors: bool = False,
-    eightk: Path | None = None,
-    trusts: Path | None = None,
+    eightk: Path | Sequence[Path] | None = None,
+    trusts: Path | Sequence[Path] | None = None,
 ) -> ReleaseResult:
     """Build release ``version`` from ``database`` into ``out_root/version``.
 
-    ``eightk`` is a folder of 8-K answers (``pipeline/8k/results/<model>``); without it the
-    release has no 8-K plans. ``trusts`` is the file of plans in the name of an insider's trust or
+    ``eightk`` is a folder of 8-K answers (``pipeline/8k/results/<model>``), or several, best model
+    first; without it the release has no 8-K plans. ``trusts`` is the file, or files, of plans in the name of an insider's trust or
     company (``scripts/recover_trust_plans.py``).
     """
     check_version(version)

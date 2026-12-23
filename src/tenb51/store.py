@@ -40,7 +40,7 @@ KEYS: dict[str, tuple[str, ...]] = {
         "llm_model",
         "llm_prompt_version",
     ),
-    "llm_runs": ("passage_sha256", "llm_provider", "llm_model", "llm_prompt_version"),
+    "llm_runs": ("accession", "passage_sha256", "llm_provider", "llm_model", "llm_prompt_version"),
     "plans": ("plan_id", "accession", "action"),
     "trades": ("accession", "row_key"),
     "plan_trade_links": ("plan_id", "trade_accession", "trade_row_key"),
