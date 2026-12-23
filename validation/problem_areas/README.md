@@ -6,8 +6,9 @@ Being listed means "worth rereading", not "wrong". Error rates inside the groups
 
 ## Worth a paid second reading
 
-Estimated with `tenb51.extract.pricing` (prices as of 2026-12-20, batch API, assumed answer lengths).
-The range is 90% cache hits to none. Nothing has been run.
+Estimated with `tenb51.extract.pricing` (prices as of 2026-12-20, batch API) with answers of 600 to 900 tokens.
+**These figures are too high.** Past paid runs averaged 105 to 125 tokens an answer with the prompt cached. Repriced that
+way, group A costs about $5 on Opus 5.5, $11 at most (see below). Nothing has been run.
 
 | Group | Rows | With linked trades | Passages | Sonnet 5.5 | Opus 5.5 |
 |---|---:|---:|---:|---:|---:|
@@ -59,3 +60,24 @@ value was in the Form 4 itself, so rereading would not change it. A flag is the 
 exact date near the words for adopting, and in most of the ones read the filing gives only an announcement
 date or a month. Half the 10-K/Q rows before July 2023 repeat an earlier disclosure (Apple's standing
 list of officers, for one) and are marked in `possible_repeat_of`.
+
+## The second reading of group A, ready to run
+
+`scripts/second_reading.py`. On v2026.12.4 it picks 743 rows (397 with linked trades): the 916 of group A without tags that
+are exactly 1,000 or 1,000,000 times the text, which the release already corrects. With 60 controls, 630 passages.
+
+```bash
+python scripts/second_reading.py prepare dist/releases/v2026.12.5    # free; again on each release before running
+python scripts/second_reading.py run --max-usd 10 --yes              # PAID: Opus 5.5, never above the cap
+python scripts/second_reading.py recover                             # free; only after a run that died
+python scripts/second_reading.py score                               # free
+```
+
+- **Blind.** Opus gets the passage and prompt Haiku got, and is not told either value.
+- **Apart.** Answers and spending go in `data/second_reading/`. The warehouse, the release and Haiku's answers are not touched,
+  and `PROMPT_VERSION` and `SCHEMA_VERSION` stay as they are.
+- **Saved as it goes.** Each batch is cached when it ends. Running again sends only what is missing.
+- **Measured.** `score` counts how often Opus backs the tag, Haiku or neither, and how many released values would change. The
+  controls, where tag and Haiku agree, show how often Opus departs from a value that is probably right. `hand_check.csv` has
+  40 rows with the values in random order and no source, to settle who is right.
+- **Not settled by a model.** Whether a plan's total counts gifted shares, or awards that have not vested, is a rule to choose.
