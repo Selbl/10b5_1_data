@@ -1,0 +1,223 @@
+{
+  "release": "v2026.12.3",
+  "linked_to_plan": {
+    "open_market_trades": 167574,
+    "from_april_2007": 152617,
+    "checked": 60248,
+    "within_5pct": 0.93548,
+    "within_10pct": 0.9869,
+    "within_25pct": 0.99844,
+    "off_by_more_than_2x": 42,
+    "placebo_60_days_later": {
+      "checked": 29834,
+      "within_5pct": 0.19427,
+      "within_10pct": 0.35999,
+      "within_25pct": 0.69019,
+      "off_by_more_than_2x": 2471
+    },
+    "by_year": {
+      "2007": [
+        2930,
+        0.9894
+      ],
+      "2008": [
+        1801,
+        0.9822
+      ],
+      "2009": [
+        1040,
+        0.9865
+      ],
+      "2010": [
+        1076,
+        0.9851
+      ],
+      "2011": [
+        3193,
+        0.9962
+      ],
+      "2012": [
+        1183,
+        0.9966
+      ],
+      "2013": [
+        1651,
+        0.997
+      ],
+      "2014": [
+        1630,
+        0.9963
+      ],
+      "2015": [
+        646,
+        0.9954
+      ],
+      "2016": [
+        561,
+        1.0
+      ],
+      "2017": [
+        463,
+        1.0
+      ],
+      "2018": [
+        482,
+        0.9979
+      ],
+      "2019": [
+        351,
+        0.9972
+      ],
+      "2020": [
+        433,
+        1.0
+      ],
+      "2021": [
+        572,
+        0.993
+      ],
+      "2022": [
+        670,
+        0.9955
+      ],
+      "2023": [
+        3054,
+        0.9987
+      ],
+      "2024": [
+        16617,
+        0.9816
+      ],
+      "2025": [
+        17693,
+        0.9846
+      ],
+      "2026": [
+        4202,
+        0.9822
+      ]
+    },
+    "misses_over_25pct": {
+      "unexplained": 31,
+      "ordinary shares priced against an ADS": 22,
+      "fits a close within 5 trading days (split or date)": 20,
+      "big price move that day (between the two closes)": 7,
+      "another security, not the common stock": 5,
+      "other insiders report the same price": 4,
+      "decimal point (factor of 10, 100 or 1,000)": 3,
+      "equals an option exercise price in the filing": 1,
+      "fits the close a year or more later, near the filing date": 1
+    }
+  },
+  "all": {
+    "open_market_trades": 3370392,
+    "from_april_2007": 2859531,
+    "checked": 1315633,
+    "within_5pct": 0.9184,
+    "within_10pct": 0.96828,
+    "within_25pct": 0.98881,
+    "off_by_more_than_2x": 5642,
+    "placebo_60_days_later": {
+      "checked": 761273,
+      "within_5pct": 0.22323,
+      "within_10pct": 0.41382,
+      "within_25pct": 0.73994,
+      "off_by_more_than_2x": 35212
+    },
+    "by_year": {
+      "2007": [
+        101651,
+        0.9793
+      ],
+      "2008": [
+        122959,
+        0.9541
+      ],
+      "2009": [
+        89951,
+        0.9546
+      ],
+      "2010": [
+        99431,
+        0.9779
+      ],
+      "2011": [
+        83547,
+        0.9762
+      ],
+      "2012": [
+        84509,
+        0.9758
+      ],
+      "2013": [
+        71229,
+        0.9739
+      ],
+      "2014": [
+        83414,
+        0.9781
+      ],
+      "2015": [
+        77678,
+        0.9771
+      ],
+      "2016": [
+        54554,
+        0.9757
+      ],
+      "2017": [
+        45319,
+        0.9601
+      ],
+      "2018": [
+        49354,
+        0.9709
+      ],
+      "2019": [
+        40610,
+        0.9669
+      ],
+      "2020": [
+        53680,
+        0.9523
+      ],
+      "2021": [
+        74980,
+        0.9637
+      ],
+      "2022": [
+        49236,
+        0.9633
+      ],
+      "2023": [
+        43097,
+        0.9645
+      ],
+      "2024": [
+        42621,
+        0.9571
+      ],
+      "2025": [
+        38584,
+        0.9622
+      ],
+      "2026": [
+        9229,
+        0.9601
+      ]
+    },
+    "misses_over_25pct": {
+      "other insiders report the same price": 4353,
+      "unexplained": 3915,
+      "another security, not the common stock": 2657,
+      "big price move that day (between the two closes)": 1359,
+      "fits a close within 5 trading days (split or date)": 1123,
+      "share count or total value in the price field": 382,
+      "decimal point (factor of 10, 100 or 1,000)": 233,
+      "equals an option exercise price in the filing": 203,
+      "ordinary shares priced against an ADS": 181,
+      "fits the close a year or more later, near the filing date": 163,
+      "direction contradicts the code": 147
+    }
+  }
+}
