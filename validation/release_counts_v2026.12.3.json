@@ -357,11 +357,63 @@
      "last_year": 2901
     }
    ]
+  },
+  "8a_plans_by_outcome": {
+   "sql": "select plan_outcome, count(distinct plan_id) plans from plans group by 1 order by 2 desc",
+   "rows": [
+    {
+     "plan_outcome": "traded",
+     "plans": 10764
+    },
+    {
+     "plan_outcome": "unknown",
+     "plans": 8722
+    },
+    {
+     "plan_outcome": "still_open",
+     "plans": 4414
+    },
+    {
+     "plan_outcome": "terminated",
+     "plans": 2428
+    },
+    {
+     "plan_outcome": "no_trades_seen",
+     "plans": 1337
+    },
+    {
+     "plan_outcome": "possible_trades",
+     "plans": 1054
+    },
+    {
+     "plan_outcome": "intended",
+     "plans": 106
+    }
+   ]
+  },
+  "8b_footnote_plans_without_plan_id": {
+   "sql": "select count(*) rows, count(*) filter (where adoption_date < date '2023-04-01') adopted_before_2023_04_01 from footnote_plans where plan_id is null",
+   "rows": [
+    {
+     "rows": 37583,
+     "adopted_before_2023_04_01": 36119
+    }
+   ]
+  },
+  "8c_tagged_rows_without_matching_reading": {
+   "sql": "select count(*) filter (where not xbrl_llm_agree) read_but_not_found, count(*) filter (where xbrl_llm_agree is null) filing_not_read from plans where extraction_method='xbrl' and llm_model is null",
+   "rows": [
+    {
+     "read_but_not_found": 526,
+     "filing_not_read": 114
+    }
+   ]
   }
  },
  "notes": [
   "Rows of plans are plan events; a matched termination shares its adoption's plan_id.",
   "5a: 'found by both' rows keep the XBRL values; xbrl_llm_agree false there means a compared field (plan_date, plan_end_date, aggregate_shares, arrangement_type) differs while both gave a value. 'XBRL only' rows with false are events the LLM read the filing for but did not find; null means the LLM did not read the filing. LLM-only rows with false are events in a filing with XBRL tags that the tags lack.",
+  "8c: the released rows. The 'by XBRL only' figure in RELEASE_NOTES.md is larger because it is counted while matching, before repeated disclosures are folded, and includes filings the LLM did not read.",
   "7b/7c: the extreme years are typos in the filings (for example a transaction year of 12 or an adoption year of 2901); 7b2/7c2 count them and give the 0.1% and 99.9% years.",
   "5b: plans does not store the LLM's own values for matched events, so they are taken from extraction_records: the LLM reading in the same filing with the same action and surname, counted only where exactly one reading fits. Shares agree within 1%, as in reconcile."
  ]
