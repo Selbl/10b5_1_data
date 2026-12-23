@@ -1,0 +1,78 @@
+{
+ "release": "/Users/selbl/Desktop/Github/10b5_1_data/dist/releases/v2026.12.2",
+ "model": "claude-haiku-5-5",
+ "xbrl_only_rows": 1528,
+ "causes": {
+  "a_paired_elsewhere": {
+   "rows": 498,
+   "by_split": {
+    "action_differs; same_date": 304,
+    "name_differs; same_date": 102,
+    "action_differs; same_shares": 51,
+    "name_and_action_same; same_date": 16,
+    "name_and_action_differ; same_date": 16,
+    "name_and_action_same; same_shares": 6,
+    "name_and_action_differ; same_shares": 3
+   },
+   "by_action": {
+    "adopt": 365,
+    "terminate": 133
+   },
+   "date_after_filing": 22
+  },
+  "b_surname_not_in_passage": {
+   "rows": 50,
+   "by_split": {
+    "surname_elsewhere_in_filing": 41,
+    "surname_not_in_filing_text": 9
+   },
+   "by_action": {
+    "adopt": 42,
+    "terminate": 8
+   },
+   "date_after_filing": 6
+  },
+  "c_fewer_readings": {
+   "rows": 685,
+   "by_split": {
+    "1 of 2": 563,
+    "1 of 3": 33,
+    "2 of 3": 27,
+    "2 of 4": 26,
+    "1 of 4": 24,
+    "3 of 6": 9,
+    "3 of 5": 3
+   },
+   "by_action": {
+    "terminate": 459,
+    "adopt": 226
+   },
+   "date_after_filing": 376
+  },
+  "d_no_reading": {
+   "rows": 170,
+   "by_split": {
+    "other_plans_returned; not_states_no_plans": 90,
+    "no_plans_returned; not_states_no_plans": 48,
+    "no_plans_returned; states_no_plans": 32
+   },
+   "by_action": {
+    "adopt": 138,
+    "terminate": 32
+   },
+   "date_after_filing": 7
+  },
+  "e_other": {
+   "rows": 125,
+   "by_split": {
+    "null": 125
+   },
+   "by_action": {
+    "adopt": 96,
+    "terminate": 29
+   },
+   "date_after_filing": 4
+  }
+ },
+ "definitions": "Reads a built release, the answer cache and the stored filings; calls no model. Each \"XBRL only\" row\nof ``plans`` (``xbrl_llm_agree`` false: the model read the filing but no reading was paired with the\ntags) gets the first cause that applies:"
+}
