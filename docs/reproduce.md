@@ -50,7 +50,8 @@ export ANTHROPIC_API_KEY=...
 10b5 backfill run --provider anthropic --model claude-haiku-5-5 --max-usd 50 --yes
 
 # 3. Build the tables
-10b5 release build --version v2026.12 --eightk pipeline/8k/results/anthropic__claude-haiku-5-5
+10b5 release build --version v2026.12 --eightk pipeline/8k/results/anthropic__claude-haiku-5-5 \
+  --trusts pipeline/trusts/anthropic__claude-haiku-5-5.jsonl.gz
 ```
 
 Form 8-K is a separate routine ([eightk.md](eightk.md)). Its passages are already in the

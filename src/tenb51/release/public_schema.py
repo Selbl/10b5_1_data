@@ -270,7 +270,8 @@ PLANS = Table(
             "string",
             "What the text says about the plan that no other column holds, in fixed wording: when it was "
             "announced, when the company was told of it, the month or quarter of adoption when no day is given, "
-            "when trading under it starts and by when it ends, and a name given only as a surname. Read by rules, not by a model. Empty when none was found.",
+            "when trading under it starts and by when it ends, a name given only as a surname, the trust or company "
+            "whose name the plan is in, and what the filing's tag says where the text corrects it. Read by rules, not by a model. Empty when none was found.",
         ),
         Column("n_filings_disclosing", "integer", "Number of filings that disclosed this event."),
         Column("first_disclosed_date", "date", "Filing date of the first filing that disclosed this event."),
@@ -299,7 +300,7 @@ PLANS = Table(
             "plan_outcome",
             "string",
             "What the filings show happened to the plan; the same on every row of a plan_id. The first that "
-            "applies: intended (intended_only is true), terminated (a termination was disclosed; n_trades_linked on the adoption row says whether "
+            "applies: intended (intended_only is true), terminated (a termination dated no later than its filing was disclosed; n_trades_linked on the adoption row says whether "
             "it traded before), traded (at least one linked trade), unknown (no adoption date or end date, the "
             "insider was not matched to Form 4s, or Form 4s are not loaded for the whole period), still_open "
             "(the end date is later than the Form 4s loaded can show), possible_trades (the insider "
@@ -390,7 +391,7 @@ PLAN_TRADE_LINKS = Table(
             "link_method",
             "string",
             "footnote_date: a Form 4 footnote gives this plan's adoption date. checkbox_window: the Rule 10b5-1 "
-            "checkbox is ticked and the trade falls between adoption and termination or expiry. manual: added "
+            "checkbox is ticked and the trade falls between adoption and termination or expiry, unless its footnote dates another plan. manual: added "
             "by a correction.",
             required=True,
             enum=("footnote_date", "checkbox_window", "manual"),

@@ -37,6 +37,7 @@ from .dictionary import render_data_dictionary
 from .eightk_source import has_eightk, load_eightk
 from .public_schema import EDGAR_ARCHIVE, RELEASE_SCHEMA_VERSION, TABLES, Table
 from .reconcile import ReconcileStats, _wh_tables, build_dependents, count_filing_events, reconcile
+from .trust_source import load_trusts
 
 VERSION_RE = re.compile(r"^v(\d{4})\.(0[1-9]|1[0-2])(?:\.(\d+))?$")
 DATASET_NAME = "10b5-1-plans"
@@ -460,6 +461,18 @@ def render_release_notes(
             f"{rstats.announced_dates:,} event(s) have an `announced_date` and "
             f"{rstats.events_with_notes:,} have `notes`.",
             "",
+            f"Tags corrected from the text: {rstats.shares_rescaled:,} share count(s) tagged 1,000 or 1,000,000 times "
+            f"too high; {rstats.double_tags_folded:,} plan(s) tagged both as Rule 10b5-1 and non-Rule kept once; "
+            f"{rstats.modifications_from_text:,} tag(s) of an adoption or termination that the text calls a "
+            f"modification; {rstats.scheduled_ends_tagged_as_terminations:,} scheduled end date(s) tagged as a "
+            f"termination dropped; {rstats.names_from_text:,} name(s) taken from the text; "
+            f"{rstats.empty_tags_dropped:,} tag(s) with only a name dropped. "
+            f"{rstats.terminations_after_filing:,} tagged termination(s) dated after their filing are kept, flagged "
+            f"for review, and do not make a plan count as terminated. {rstats.trust_plans:,} plan reading(s) in the "
+            f"name of an insider's trust or company were added under the insider. "
+            f"{rstats.footnote_dates_not_adoptions:,} trade(s) lost a footnote date that was a limit or an end "
+            '("adopted prior to February 27, 2023"), not an adoption date.',
+            "",
         ]
     if scoreboard:
         lines += ["## Extraction accuracy", "", scoreboard.strip(), ""]
@@ -506,11 +519,13 @@ def build_release(
     released: str | None = None,
     allow_errors: bool = False,
     eightk: Path | None = None,
+    trusts: Path | None = None,
 ) -> ReleaseResult:
     """Build release ``version`` from ``database`` into ``out_root/version``.
 
     ``eightk`` is a folder of 8-K answers (``pipeline/8k/results/<model>``); without it the
-    release has no 8-K plans.
+    release has no 8-K plans. ``trusts`` is the file of plans in the name of an insider's trust or
+    company (``scripts/recover_trust_plans.py``).
     """
     check_version(version)
     database = Path(database)
@@ -535,6 +550,12 @@ def build_release(
                 raise ReleaseError(str(e)) from e
             if unread:
                 problems.append(f"{unread:,} Form 8-K passage(s) have no model answer yet")
+        if trusts:
+            try:
+                load_trusts(con, trusts)
+            except FileNotFoundError as e:
+                shutil.rmtree(out)
+                raise ReleaseError(str(e)) from e
         rstats, report = stage_tables(con, corrections_dir)
         problems += rstats.notes
         errors = validate(con)

@@ -1,0 +1,371 @@
+{
+ "plans_total": [
+  {
+   "plans": 28825,
+   "conservative": 26393,
+   "intended": 106,
+   "possible_repeats": 2337
+  }
+ ],
+ "plans_by_evidence": [
+  {
+   "evidence": "adoption disclosed",
+   "plans": 27843
+  },
+  {
+   "evidence": "modification only",
+   "plans": 596
+  },
+  {
+   "evidence": "termination only",
+   "plans": 386
+  }
+ ],
+ "plans_by_type": [
+  {
+   "typ": "rule10b5_1",
+   "plans": 28441
+  },
+  {
+   "typ": "non_rule10b5_1",
+   "plans": 267
+  },
+  {
+   "typ": "unknown",
+   "plans": 117
+  }
+ ],
+ "plans_by_direction": [
+  {
+   "dir": "sale",
+   "plans": 24300
+  },
+  {
+   "dir": "unknown",
+   "plans": 3054
+  },
+  {
+   "dir": "purchase",
+   "plans": 888
+  },
+  {
+   "dir": "both",
+   "plans": 583
+  }
+ ],
+ "missing_fields": [
+  {
+   "grp": "1 before Apr 2023",
+   "plans": 10823,
+   "adoption_date": 5914,
+   "end_date": 7518,
+   "shares": 4949,
+   "direction": 1810,
+   "title": 1466,
+   "insider_cik": 1526,
+   "complete": 1820
+  },
+  {
+   "grp": "2 since, not tagged",
+   "plans": 1105,
+   "adoption_date": 158,
+   "end_date": 304,
+   "shares": 250,
+   "direction": 109,
+   "title": 73,
+   "insider_cik": 87,
+   "complete": 609
+  },
+  {
+   "grp": "3 since, tagged",
+   "plans": 16897,
+   "adoption_date": 450,
+   "end_date": 1285,
+   "shares": 1026,
+   "direction": 1135,
+   "title": 192,
+   "insider_cik": 852,
+   "complete": 13497
+  },
+  {
+   "grp": "all",
+   "plans": 28825,
+   "adoption_date": 6522,
+   "end_date": 9107,
+   "shares": 6225,
+   "direction": 3054,
+   "title": 1731,
+   "insider_cik": 2465,
+   "complete": 15926
+  }
+ ],
+ "dated_on_amendment_day": [
+  {
+   "n": 14
+  }
+ ],
+ "first_trade_gap": [
+  {
+   "post": false,
+   "plans": 35382,
+   "before_adoption": 155,
+   "d0_89": 21808,
+   "d90": 391,
+   "d91": 447,
+   "over_365": 1221,
+   "median_days": 67.0
+  },
+  {
+   "post": true,
+   "plans": 8335,
+   "before_adoption": 20,
+   "d0_89": 132,
+   "d90": 192,
+   "d91": 1832,
+   "over_365": 187,
+   "median_days": 102.0
+  }
+ ],
+ "first_trade_gap_by_month": [
+  {
+   "m": "2022-09",
+   "plans": 234,
+   "before_adoption": 0,
+   "d0_89": 104,
+   "d90": 2,
+   "d91": 1,
+   "over_365": 14,
+   "median_days": 104.5
+  },
+  {
+   "m": "2022-10",
+   "plans": 60,
+   "before_adoption": 0,
+   "d0_89": 23,
+   "d90": 1,
+   "d91": 1,
+   "over_365": 3,
+   "median_days": 129.5
+  },
+  {
+   "m": "2022-11",
+   "plans": 294,
+   "before_adoption": 0,
+   "d0_89": 119,
+   "d90": 6,
+   "d91": 2,
+   "over_365": 11,
+   "median_days": 102.5
+  },
+  {
+   "m": "2022-12",
+   "plans": 350,
+   "before_adoption": 2,
+   "d0_89": 154,
+   "d90": 7,
+   "d91": 5,
+   "over_365": 8,
+   "median_days": 94.5
+  },
+  {
+   "m": "2023-01",
+   "plans": 73,
+   "before_adoption": 0,
+   "d0_89": 31,
+   "d90": 3,
+   "d91": 2,
+   "over_365": 1,
+   "median_days": 92.0
+  },
+  {
+   "m": "2023-02",
+   "plans": 342,
+   "before_adoption": 1,
+   "d0_89": 134,
+   "d90": 20,
+   "d91": 21,
+   "over_365": 7,
+   "median_days": 91.0
+  },
+  {
+   "m": "2023-03",
+   "plans": 519,
+   "before_adoption": 0,
+   "d0_89": 9,
+   "d90": 21,
+   "d91": 105,
+   "over_365": 32,
+   "median_days": 104.0
+  },
+  {
+   "m": "2023-04",
+   "plans": 63,
+   "before_adoption": 0,
+   "d0_89": 1,
+   "d90": 2,
+   "d91": 16,
+   "over_365": 4,
+   "median_days": 96.0
+  },
+  {
+   "m": "2023-05",
+   "plans": 320,
+   "before_adoption": 1,
+   "d0_89": 3,
+   "d90": 8,
+   "d91": 59,
+   "over_365": 10,
+   "median_days": 103.0
+  },
+  {
+   "m": "2023-06",
+   "plans": 290,
+   "before_adoption": 0,
+   "d0_89": 9,
+   "d90": 11,
+   "d91": 73,
+   "over_365": 11,
+   "median_days": 103.5
+  },
+  {
+   "m": "2023-07",
+   "plans": 45,
+   "before_adoption": 0,
+   "d0_89": 1,
+   "d90": 1,
+   "d91": 11,
+   "over_365": 2,
+   "median_days": 115.0
+  },
+  {
+   "m": "2023-08",
+   "plans": 350,
+   "before_adoption": 2,
+   "d0_89": 9,
+   "d90": 5,
+   "d91": 47,
+   "over_365": 12,
+   "median_days": 112.0
+  }
+ ],
+ "placebo_not_director_or_officer": [
+  {
+   "post": false,
+   "plans": 1045,
+   "before_adoption": 7,
+   "d0_89": 736,
+   "d90": 14,
+   "d91": 6,
+   "over_365": 16,
+   "median_days": 46.0
+  },
+  {
+   "post": true,
+   "plans": 184,
+   "before_adoption": 0,
+   "d0_89": 64,
+   "d90": 3,
+   "d91": 12,
+   "over_365": 1,
+   "median_days": 95.5
+  }
+ ],
+ "links_contradicted_by_footnote": [
+  {
+   "link_method": "checkbox_window",
+   "links": 66873,
+   "footnote_gives_other_date": 2741,
+   "more_than_7_days_off": 0,
+   "plans_affected": 221
+  },
+  {
+   "link_method": "footnote_date",
+   "links": 175232,
+   "footnote_gives_other_date": 0,
+   "more_than_7_days_off": 0,
+   "plans_affected": 0
+  }
+ ],
+ "plans_resting_only_on_contradicted_links": [
+  {
+   "n": 83
+  }
+ ],
+ "checkbox_only_plans_first_trade": [
+  {
+   "plans": 2339,
+   "under_90": 435
+  }
+ ],
+ "footnote_plans_found_in_plans": [
+  {
+   "y": 2023,
+   "n": 1454,
+   "same_date": 1169,
+   "within_7_days": 1212
+  },
+  {
+   "y": 2024,
+   "n": 3069,
+   "same_date": 2662,
+   "within_7_days": 2775
+  },
+  {
+   "y": 2025,
+   "n": 2580,
+   "same_date": 2271,
+   "within_7_days": 2347
+  },
+  {
+   "y": null,
+   "n": 7103,
+   "same_date": 6102,
+   "within_7_days": 6334
+  }
+ ],
+ "tagged_shares_vs_text": [
+  {
+   "tagged_with_shares": 16984,
+   "times_1000_or_more": 2,
+   "over_100m": 3
+  }
+ ],
+ "sold_vs_plan_size": [
+  {
+   "plans": 6167,
+   "sold_more": 387,
+   "sold_over_twice": 115,
+   "median_share_sold": 0.7762237762237763
+  }
+ ],
+ "same_filing_look_alikes": [
+  {
+   "groups": 8,
+   "extra_plans": 12
+  }
+ ],
+ "weekend_adoptions": [
+  {
+   "n": 17394,
+   "share": 0.021616649419340002
+  }
+ ],
+ "adoption_date_in_reported_quarter": [
+  {
+   "is_10k": false,
+   "n": 13036,
+   "in_quarter": 0.9734581159864989
+  },
+  {
+   "is_10k": true,
+   "n": 3995,
+   "in_quarter": 0.9649561952440551
+  }
+ ],
+ "terminations_dated_after_quarter_end": [
+  {
+   "n": 1980,
+   "after_end": 106
+  }
+ ]
+}

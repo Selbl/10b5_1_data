@@ -307,6 +307,9 @@ def compare_events(a: dict, b: dict) -> tuple[str, int]:
         a["arrangement_type"] != b["arrangement_type"]
     ):
         return "different", 0
+    ha, hb = (normalize_name(e.get("held_by") or "") for e in (a, b))
+    if ha != hb and (same_source(a, b) or (ha and hb)):
+        return "different", 0  # the plans of two trusts, or the insider's own and a trust's
     shares = _cmp_number(a.get("aggregate_shares"), b.get("aggregate_shares"))
     end = _cmp(a.get("plan_end_date"), b.get("plan_end_date"))
     da, db = a.get("action_date"), b.get("action_date")

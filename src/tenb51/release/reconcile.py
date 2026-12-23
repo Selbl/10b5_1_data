@@ -32,17 +32,20 @@ tables in the connection's ``main`` schema, with the columns of
 from __future__ import annotations
 
 import datetime as dt
+import re
 from collections import defaultdict
 from dataclasses import dataclass, field
 from typing import Any
 
 import duckdb
 
+from tenb51.fetch.form4 import not_adoption_dates
 from tenb51.schema import make_insider_id, make_plan_id, normalize_name
 
 from .context import notes, read_context, says_when
 from .eightk_source import has_eightk
 from .matching import (
+    NEAR_DAYS,
     best_unique,
     collapse_repeats,
     full_name,
@@ -53,6 +56,7 @@ from .matching import (
     surname_only,
 )
 from .public_schema import DUCKDB_TYPES, TABLES
+from .trust_source import has_trusts
 
 TEN_K_Q = "(form LIKE '10-K%' OR form LIKE '10-Q%')"
 # Fields compared between XBRL and LLM readings of the same event.
@@ -67,6 +71,8 @@ FILLABLE = (
     "arrangement_type",
 )
 CHECKBOX_LINK_SCORE = 0.8
+# How far a tagged share count is off when its scale was set wrong.
+SCALES = (1_000, 1_000_000)
 # A Form 4 is due two business days after the trade; with a weekend, four days.
 FORM4_LAG_DAYS = 4
 
@@ -92,6 +98,15 @@ class ReconcileStats:
     eightk_set_aside: int = 0
     intended_only: int = 0
     surnames_completed: int = 0
+    shares_rescaled: int = 0
+    double_tags_folded: int = 0
+    names_from_text: int = 0
+    modifications_from_text: int = 0
+    scheduled_ends_tagged_as_terminations: int = 0
+    terminations_after_filing: int = 0
+    empty_tags_dropped: int = 0
+    trust_plans: int = 0
+    footnote_dates_not_adoptions: int = 0
     announcement_dates_cleared: int = 0
     announcement_dates_confirmed: int = 0
     announced_dates: int = 0
@@ -205,26 +220,181 @@ def _same_shares(a, b) -> bool:
     return a == b if a is None or b is None else _same_value(a, b)
 
 
+def _is_scaled(tagged, text) -> bool:
+    """The tag is the text's number times 1,000 or 1,000,000: a scale set wrong when tagging."""
+    return bool(tagged and text and text >= 100 and any(abs(tagged - text * k) < 0.5 for k in SCALES))
+
+
+def _same_person(x: dict, r: dict) -> bool:
+    """The same insider, or the trust or company in whose name the insider's plan is."""
+    return bool(
+        name_score(r["insider_name"], x["insider_name"])
+        or (r.get("held_by") and normalize_name(r["held_by"]) == normalize_name(x["insider_name"]))
+        or _by_surname(x["insider_name"], r["insider_name"])
+    )
+
+
+def _spelling_of(a: str, b: str) -> bool:
+    """One person written two ways: the same surname, and first names that start alike or are missing."""
+    (*first_a, last_a), (*first_b, last_b) = (
+        normalize_name(re.sub(r"['’]", "", n)).split() or [""] for n in (a, b)
+    )
+    return last_a == last_b != "" and (not first_a or not first_b or first_a[0][:3] == first_b[0][:3])
+
+
+def _by_surname(full: str, short: str) -> bool:
+    """The text has only "Mr. Krauss" for the tag's "Seth Krauss"."""
+    word = surname_only(short)
+    return bool(word and word in normalize_name(full).split()[1:])
+
+
+def _unscale(xbrl: list[dict], llm: list[dict], stats: ReconcileStats) -> list[dict]:
+    """Replace a tagged share count 1,000 or 1,000,000 times the one read for that person and action."""
+    out = []
+    for x in xbrl:
+        read = [
+            r["aggregate_shares"]
+            for r in llm
+            if r["action"] in (x["action"], "modify") and _same_person(x, r) and r.get("aggregate_shares")
+        ]
+        s = x.get("aggregate_shares")
+        if s and s not in read and (hit := next((v for v in read if _is_scaled(s, v)), None)):
+            x = x | {"aggregate_shares": hit, "tagged_shares": s}
+            stats.shares_rescaled += 1
+        out.append(x)
+    return out
+
+
+def _fold_double_tags(xbrl: list[dict], llm: list[dict], stats: ReconcileStats) -> list[dict]:
+    """One plan tagged both as a Rule 10b5-1 plan and as a non-Rule arrangement is one row, of the type read."""
+    out: list[dict] = []
+    for x in xbrl:
+        twin = next(
+            (
+                o
+                for o in out
+                if o["action"] == x["action"]
+                and {o["arrangement_type"], x["arrangement_type"]} == {"rule10b5_1", "non_rule10b5_1"}
+                and o.get("plan_date") == x.get("plan_date")
+                and o.get("aggregate_shares") == x.get("aggregate_shares")
+                and _same_value(o.get("plan_end_date"), x.get("plan_end_date"))
+                and name_score(o["insider_name"], x["insider_name"])
+            ),
+            None,
+        )
+        types = [
+            r["arrangement_type"]
+            for r in llm
+            if r["action"] in (x["action"], "modify")
+            and _same_person(x, r)
+            and _same_value(r.get("plan_date"), x.get("plan_date"))
+            and _same_value(r.get("aggregate_shares"), x.get("aggregate_shares"))
+        ]
+        if twin and len(types) == 1 and types[0] in ("rule10b5_1", "non_rule10b5_1"):
+            keep, other = (twin, x) if twin["arrangement_type"] == types[0] else (x, twin)
+            merged = {k: v if v is not None else other.get(k) for k, v in keep.items()}
+            out[out.index(twin)] = merged
+            stats.double_tags_folded += 1
+        else:
+            out.append(x)
+    return out
+
+
 def _match_filing(records: list[dict], llm_ran: bool, stats: ReconcileStats) -> list[dict]:
     xbrl = [r for r in records if r["extraction_method"] == "xbrl"]
     llm = [r for r in records if r["extraction_method"] == "llm"]
     other = [r for r in records if r["extraction_method"] not in ("xbrl", "llm")]
+    xbrl = _fold_double_tags(_unscale(xbrl, llm, stats), llm, stats)
     out: list[dict] = []
     unused = list(llm)
-    for x in xbrl:
-        cands = [
-            lr
-            for lr in unused
-            if lr["action"] == x["action"] and name_score(lr["insider_name"], x["insider_name"])
-        ]
+    ends = [(r, r["plan_end_date"]) for r in llm if r.get("plan_end_date") and r["action"] != "terminate"]
+    ended = [  # "terminations" on the day the text gives as the plan's scheduled end
+        x
+        for x in xbrl
+        if x["action"] == "terminate"
+        and x.get("plan_date")
+        and any(end == x["plan_date"] and _same_person(x, r) for r, end in ends)
+        and not any(
+            r["action"] == "terminate" and r.get("plan_date") == x["plan_date"] and _same_person(x, r)
+            for r in llm
+        )
+    ]
+    stats.scheduled_ends_tagged_as_terminations += len(ended)
+    xbrl = [x for x in xbrl if not any(x is e for e in ended)]
+    pairs: dict[int, dict] = {}  # position in xbrl -> its reading
+    for i, x in enumerate(xbrl):
+        cands = [lr for lr in unused if lr["action"] == x["action"] and _same_person(x, lr)]
         # Someone with several plans: take the reading that agrees on date, then on shares and end date.
         lr = max(cands, key=lambda c: _agreement(x, c), default=None)
         if lr:
             unused.remove(lr)
+            pairs[i] = lr
+    # The tag names someone else, but date and shares are those of one plan in the text: the text has the name.
+    renamed: set[int] = set()
+    for i, x in enumerate(xbrl):
+        if i in pairs or not x.get("plan_date") or not x.get("aggregate_shares"):
+            continue
+        cands = [
+            lr
+            for lr in unused
+            if all(lr.get(f) == x.get(f) for f in ("action", "plan_date", "aggregate_shares"))
+        ]
+        if len(cands) == 1:
+            pairs[i] = cands[0]
+            unused.remove(cands[0])
+            renamed.add(i)
+            stats.names_from_text += 1
+    # The tags have no flag for a modification, so a company tags one as an adoption, a termination or both.
+    modified: dict[int, list[int]] = {}  # position in unused -> tags, at most one of each action
+    taken: set[int] = set()
+    for n, lr in enumerate(unused):
+        if lr["action"] != "modify" or not lr.get("plan_date"):
+            continue
+        for action in ("adopt", "terminate"):
+            fits = [
+                i
+                for i, x in enumerate(xbrl)
+                if i not in pairs
+                and i not in taken
+                and x["action"] == action
+                and x.get("plan_date") == lr["plan_date"]
+                and _same_person(x, lr)
+            ]
+            if fits:
+                best = max(fits, key=lambda i: (*_agreement(xbrl[i], lr), -i))
+                modified.setdefault(n, []).append(best)
+                taken.add(best)
+    done: set[int] = set()
+    for n, tags in modified.items():
+        # the new terms are on the adoption, which comes first
+        row = _merge_pair(xbrl[tags[0]] | {"action": "modify"}, unused[n], llm_ran, True)
+        row["needs_review"] = True
+        stats.modifications_from_text += len(tags)
+        stats.matched += 1
+        out.append(_text_name(row, xbrl[tags[0]], unused[n], False))
+        done.update(tags)
+    unused = [lr for n, lr in enumerate(unused) if not modified.get(n)]
+
+    for i, x in enumerate(xbrl):
+        if i in done:
+            continue
+        lr = pairs.get(i)
+        if lr is None and not any(
+            x.get(f) for f in ("plan_date", "plan_end_date", "aggregate_shares", "duration_text")
+        ):
+            full = [r for r in (*llm, *xbrl) if r is not x and r.get("plan_date") and _same_person(x, r)]
+            if full:
+                stats.empty_tags_dropped += 1
+                continue
+        if lr:
             stats.matched += 1
         else:
             stats.xbrl_only += 1
         row = _merge_pair(x, lr, llm_ran, True)
+        if lr:
+            row = _text_name(row, x, lr, i in renamed)
+        if x.get("tagged_shares"):
+            row["xbrl_llm_agree"], row["needs_review"] = False, True
         if row["xbrl_llm_agree"] is False:
             stats.disagreements += 1
         out.append(row)
@@ -234,12 +404,36 @@ def _match_filing(records: list[dict], llm_ran: bool, stats: ReconcileStats) -> 
         if row["xbrl_llm_agree"] is False:
             stats.disagreements += 1
         out.append(row)
+    for x in ended:
+        day = x["plan_date"]
+        for row in out:
+            if (
+                row["action"] != "terminate"
+                and row.get("plan_end_date") in (None, day)
+                and _same_person(row, x)
+            ):
+                row["plan_end_date"] = row["end_tagged_as_termination"] = day
+                break
     for r in other:
         r = dict(r)
         r.setdefault("llm_filled_fields", None)
         r.setdefault("xbrl_llm_agree", None)
         out.append(r)
     return out
+
+
+def _text_name(row: dict, x: dict, lr: dict, renamed: bool) -> dict:
+    """Put the insider named in the text on a row whose tag names someone else, or the insider's trust."""
+    for k in ("held_by", "owner_cik"):
+        row[k] = lr.get(k)
+    if renamed:
+        row["xbrl_llm_agree"], row["needs_review"] = False, True
+    if surname_only(lr["insider_name"]) and _spelling_of(lr["insider_name"], x["insider_name"]):
+        return row
+    if renamed or (lr.get("held_by") and not name_score(x["insider_name"], lr["insider_name"])):
+        row["insider_name"], row["tagged_name"] = lr["insider_name"], x["insider_name"]
+        row["insider_title"] = lr.get("insider_title") or row.get("insider_title")
+    return row
 
 
 def _owner_index(con, tables: set[str]) -> dict[int, list[tuple[int, str]]]:
@@ -276,6 +470,10 @@ def _assign_insiders(
         rest: list[tuple[str, bool]] = []
         for name in sorted(by_name):
             owner, ambiguous = best_unique(name, entities if is_entity(name) else filers, surname_first=True)
+            if not owner and not ambiguous:  # the tag may spell the name as Form 4 does
+                for tagged in sorted({e["tagged_name"] for e in by_name[name] if e.get("tagged_name")}):
+                    if not owner and _spelling_of(tagged, name):
+                        owner, ambiguous = best_unique(tagged, filers, surname_first=True)
             if owner:
                 iid = make_insider_id(name, cik, owner)
                 ids[name] = (owner, iid)
@@ -395,6 +593,11 @@ def build_plans(con, tables: set[str], stats: ReconcileStats) -> tuple[list[dict
         stats.eightk_set_aside = _rows(con, "SELECT count(*) n FROM eightk_records")[0]["n"] - len(eightk)
         for f in _rows(con, EIGHTK_FILINGS):
             fby[f["accession"]] = f
+    if has_trusts(con):
+        trusts = _rows(con, "SELECT * FROM trust_records WHERE section <> 'form4_footnote'")
+        trusts = [r for r in trusts if r["accession"] in fby]
+        records += trusts
+        stats.trust_plans = len(trusts)
     ran, has_runs = _llm_ran(con, tables)
     if not has_runs:
         stats.notes.append("no llm_runs table; treated any LLM record in a filing as 'LLM ran'")
@@ -434,6 +637,16 @@ def build_plans(con, tables: set[str], stats: ReconcileStats) -> tuple[list[dict
                 "insider_title": r.get("insider_title"),
                 "action": r["action"],
                 "intended_only": bool(r.get("intended_only")),
+                **{
+                    k: r.get(k)
+                    for k in (
+                        "held_by",
+                        "owner_cik",
+                        "tagged_name",
+                        "tagged_shares",
+                        "end_tagged_as_termination",
+                    )
+                },
                 "arrangement_type": r.get("arrangement_type") or "unknown",
                 "action_date": r.get("plan_date"),
                 "plan_end_date": r.get("plan_end_date"),
@@ -461,6 +674,15 @@ def build_plans(con, tables: set[str], stats: ReconcileStats) -> tuple[list[dict
                     )
                 },
             }
+            if (
+                e["action"] == "terminate"
+                and e["extraction_method"] == "xbrl"
+                and e["action_date"]
+                and e["filing_date"]
+                and e["action_date"] > e["filing_date"]
+            ):
+                e["termination_after_filing"] = e["needs_review"] = True
+                stats.terminations_after_filing += 1
             if is_group(e["insider_name"]):
                 # a group or an unnamed role, not one insider: kept, but flagged
                 e["needs_review"] = True
@@ -470,7 +692,12 @@ def build_plans(con, tables: set[str], stats: ReconcileStats) -> tuple[list[dict
             events.append(e)
 
     _read_contexts(con, tables, events, stats)
+    _fix_scale_from_text(con, tables, events, stats)
     _assign_insiders(events, owners, stats)
+    for e in events:
+        if e.get("owner_cik"):  # a trust's plan: the insider is known from Form 4
+            e["insider_cik"] = e["owner_cik"]
+            e["insider_id"] = make_insider_id(e["insider_name"], e["issuer_cik"], e["owner_cik"])
     _confirm_from_footnotes(con, tables, events, stats)
     events, stats.duplicate_events_dropped = collapse_repeats(events)
     for e in events:
@@ -526,6 +753,41 @@ def _read_contexts(con, tables: set[str], events: list[dict], stats: ReconcileSt
                     context = read_context(text, e["insider_name"], e["action"], **args)
                 e.update(vars(context))
     con.execute("DROP TABLE context_keys")
+
+
+def _fix_scale_from_text(con, tables: set[str], events: list[dict], stats: ReconcileStats) -> None:
+    """Undo a wrong scale on a tagged share count that no reading was paired with.
+
+    Only when the passage does not have the tagged number, has it divided by 1,000 or 1,000,000,
+    and writes no amount in words ("1.5 million"), or the tag is above a billion shares.
+    """
+    odd: dict[str, list[dict]] = defaultdict(list)
+    for e in events:
+        s = e["aggregate_shares"]
+        if e["extraction_method"] == "xbrl" and s and s >= 1e5 and s % 1000 == 0 and not e["tagged_shares"]:
+            odd[e["filing_accession"]].append(e)
+    if not odd or "llm_queue" not in tables:
+        return
+    rows = con.execute(
+        "SELECT accession, string_agg(passage_text, chr(10)) FROM wh.llm_queue "
+        "WHERE section <> 'form4_footnote' AND accession IN (SELECT unnest(?::VARCHAR[])) GROUP BY 1",
+        [list(odd)],
+    ).fetchall()
+
+    def states(text: str, n: float) -> bool:
+        n = int(n)
+        return bool(re.search(rf"(?<![\d,.])(?:{n:,}|{n})(?![\d]|,\d|\.\d)", text))
+
+    for acc, text in rows:
+        for e in odd[acc]:
+            s = e["aggregate_shares"]
+            if states(text, s) or (s < 1e9 and re.search(r"million|thousand", text, re.I)):
+                continue
+            hit = next((s / k for k in SCALES if s % k == 0 and s / k >= 100 and states(text, s / k)), None)
+            if hit:
+                e["aggregate_shares"], e["tagged_shares"] = hit, s
+                e["xbrl_llm_agree"], e["needs_review"] = False, True
+                stats.shares_rescaled += 1
 
 
 def _footnote_adoption_dates(con, tables: set[str]) -> set[tuple[int, str, object]]:
@@ -618,7 +880,8 @@ def _assign_plan_ids(events: list[dict], stats: ReconcileStats) -> None:
                 ),
             )
             e["plan_id"], e["adoption_date"] = a["plan_id"], a["action_date"]
-            ended.add(a["plan_id"])
+            if not e.get("termination_after_filing"):
+                ended.add(a["plan_id"])
             stats.terminations_matched += 1
         else:
             # Usually a plan adopted before Item 408 took effect (2023), so no adoption was disclosed.
@@ -692,14 +955,22 @@ def _fill_footnote_dates(con, stats: ReconcileStats) -> None:
     One footnote, one adoption date: a footnote naming two plans (or none) is left to the
     regular expression. Where both found a date and they differ, the trade is flagged.
     """
-    con.execute("""
+    trusts = (
+        """UNION ALL SELECT accession, passage_sha256, plan_date, extraction_method, action, llm_provider,
+                  llm_model, llm_quantization, llm_prompt_version FROM trust_records WHERE section = 'form4_footnote'"""
+        if has_trusts(con)
+        else ""
+    )
+    con.execute(f"""
         CREATE TEMP TABLE fn_dates AS
         SELECT q.accession, q.footnote_id, min(r.plan_date) AS d,
                any_value(r.passage_sha256) AS sha, any_value(r.llm_provider) AS provider,
                any_value(r.llm_model) AS model, any_value(r.llm_quantization) AS quant,
                any_value(r.llm_prompt_version) AS prompt
         FROM wh.llm_queue q
-        JOIN wh.plan_records r ON r.accession = q.accession AND r.passage_sha256 = q.passage_sha256
+        JOIN (SELECT accession, passage_sha256, plan_date, extraction_method, action, llm_provider, llm_model,
+                     llm_quantization, llm_prompt_version FROM wh.plan_records
+              {trusts}) r ON r.accession = q.accession AND r.passage_sha256 = q.passage_sha256
         WHERE q.section = 'form4_footnote' AND r.extraction_method = 'llm'
           AND r.action = 'adopt' AND r.plan_date IS NOT NULL
         GROUP BY q.accession, q.footnote_id
@@ -724,6 +995,31 @@ def _fill_footnote_dates(con, stats: ReconcileStats) -> None:
         WHERE trades.trade_id = f.trade_id AND trades.footnote_plan_adoption_date IS NULL""").fetchone()[0]
     con.execute("DROP TABLE fn_trades")
     con.execute("DROP TABLE fn_dates")
+    stats.footnote_dates_not_adoptions = _drop_limit_dates(con)
+
+
+def _drop_limit_dates(con) -> int:
+    """Empty a footnote date that is not an adoption date ("adopted prior to February 27, 2023")."""
+    notes = con.execute("""
+        SELECT accession, footnote_id, passage_text FROM wh.llm_queue WHERE section = 'form4_footnote'
+        AND regexp_matches(passage_text, '(?i)\\b(prior to|before|expir|ending|terminat|until|through)')""").fetchall()
+    limits = [(a, f, d) for a, f, text in notes for d in not_adoption_dates(text)]
+    if not limits:
+        return 0
+    con.execute("CREATE TEMP TABLE limit_dates (accession VARCHAR, footnote_id VARCHAR, d DATE)")
+    con.execute(
+        "INSERT INTO limit_dates SELECT unnest(?::VARCHAR[]), unnest(?::VARCHAR[]), unnest(?::DATE[])",
+        [list(c) for c in zip(*limits, strict=True)],
+    )
+    n = con.execute("""
+        UPDATE trades SET footnote_plan_adoption_date = NULL, llm_filled_fields = NULL
+        WHERE trade_id IN (
+            SELECT t.accession || ':' || t.row_key FROM wh.trades t JOIN limit_dates l
+              ON l.accession = t.accession AND list_contains(t.footnote_ids, l.footnote_id)
+            JOIN trades p ON p.trade_id = t.accession || ':' || t.row_key AND p.footnote_plan_adoption_date = l.d)
+    """).fetchone()[0]
+    con.execute("DROP TABLE limit_dates")
+    return n
 
 
 def _mark_superseded_trades(con, stats: ReconcileStats) -> None:
@@ -789,7 +1085,9 @@ def _create_links(con) -> None:
     con.execute("""
         CREATE OR REPLACE TEMP TABLE plan_windows AS
         SELECT a.plan_id, a.issuer_cik, a.insider_id, a.action_date AS start_date,
-               coalesce(min(t.action_date), max(a.plan_end_date)) AS end_date
+               -- a "termination" dated after its filing is a scheduled end
+               coalesce(min(t.action_date) FILTER (WHERE t.action_date <= t.filing_date),
+                        max(a.plan_end_date), min(t.action_date)) AS end_date
         FROM plans a
         LEFT JOIN plans t ON t.plan_id = a.plan_id AND t.action = 'terminate'
         WHERE a.action IN ('adopt', 'modify') AND a.action_date IS NOT NULL AND NOT a.intended_only
@@ -812,6 +1110,9 @@ def _create_links(con) -> None:
              AND t.transaction_date >= w.start_date
              AND (w.end_date IS NULL OR t.transaction_date <= w.end_date)
             WHERE t.rule_10b5_1_checkbox AND t.superseded_by IS NULL AND t.trade_id NOT IN (SELECT trade_id FROM fn)
+              -- the footnote names another plan; a few days apart is one plan with a mistyped date
+              AND (t.footnote_plan_adoption_date IS NULL
+                   OR abs(t.footnote_plan_adoption_date - w.start_date) <= {NEAR_DAYS})
         )
         SELECT * FROM fn UNION ALL SELECT * FROM cb""")
 
@@ -827,7 +1128,7 @@ def _set_outcomes(con) -> None:
         CREATE OR REPLACE TEMP TABLE outcomes AS
         WITH pl AS (
             SELECT plan_id, min(issuer_cik) AS issuer_cik, min(insider_id) AS insider_id,
-                   min(insider_cik) AS insider_cik, bool_or(action = 'terminate') AS ended,
+                   min(insider_cik) AS insider_cik, bool_or(action = 'terminate' AND NOT coalesce(action_date > filing_date, FALSE)) AS ended,
                    bool_and(intended_only) AS intended,
                    min(action_date) FILTER (WHERE action <> 'terminate') AS s,
                    max(plan_end_date) FILTER (WHERE action <> 'terminate') AS e,
@@ -846,6 +1147,7 @@ def _set_outcomes(con) -> None:
               ON t.issuer_cik = pl.issuer_cik AND t.insider_id = pl.insider_id
              AND t.transaction_date BETWEEN pl.s AND pl.e
             WHERE t.superseded_by IS NULL AND t.trade_id NOT IN (SELECT trade_id FROM other_plan)
+              AND (t.footnote_plan_adoption_date IS NULL OR abs(t.footnote_plan_adoption_date - pl.s) <= {NEAR_DAYS})
               AND ((t.transaction_code = 'S' AND NOT (buys AND NOT sells))
                    OR (t.transaction_code = 'P' AND NOT (sells AND NOT buys)))
         )

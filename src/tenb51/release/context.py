@@ -343,6 +343,25 @@ def notes(e: dict) -> str | None:
     if start:
         until = f" and ends by {end}" if end and end > start else ""
         parts.append(f"Trading under the plan starts on or after {start}{until}.")
+    if e.get("held_by"):
+        parts.append(f"The plan is in the name of {e['held_by']}.")
+    if e.get("tagged_name") and e["tagged_name"] != e.get("held_by"):
+        parts.append(
+            f"The filing's tag names {e['tagged_name'].strip(' ,')}; the text names {e['insider_name']}."
+        )
+    if e.get("tagged_shares"):
+        parts.append(
+            f"The filing's tag gives {e['tagged_shares']:,.0f} shares; the text gives {e['aggregate_shares']:,.0f}."
+        )
+    if e.get("end_tagged_as_termination"):
+        parts.append(
+            f"The filing tags {e['end_tagged_as_termination']}, the plan's scheduled end, as a termination."
+        )
+    if e.get("termination_after_filing"):
+        parts.append(
+            "The tagged termination date is after the filing, so it is probably the scheduled end; "
+            "the plan is not counted as terminated."
+        )
     if e.get("named_only_as"):
         parts.append(f'The filing names only "{e["named_only_as"]}".')
     return " ".join(parts) or None

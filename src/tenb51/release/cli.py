@@ -57,7 +57,15 @@ def release() -> None:
     default=None,
     help="Include Form 8-K plans from this folder of checked answers (pipeline/8k/results/<model>).",
 )
-def build_cmd(database, out_root, version, corrections_dir, scoreboard, released, allow_errors, eightk):
+@click.option(
+    "--trusts",
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+    default=None,
+    help="Include plans in the name of an insider's trust or company from this file (pipeline/trusts/<model>.jsonl.gz).",
+)
+def build_cmd(
+    database, out_root, version, corrections_dir, scoreboard, released, allow_errors, eightk, trusts
+):
     """Reconcile the warehouse and write a frozen release."""
     version = version or default_version()
     try:
@@ -71,6 +79,7 @@ def build_cmd(database, out_root, version, corrections_dir, scoreboard, released
             released=released,
             allow_errors=allow_errors,
             eightk=eightk,
+            trusts=trusts,
         )
     except ReleaseError as e:
         raise click.ClickException(str(e)) from e

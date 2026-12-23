@@ -25,10 +25,8 @@ from tenb51.schema import ExtractionMethod, QueueItem, Section, Trade, make_insi
 
 csv.field_size_limit(10**8)
 
-_FN_DATE = re.compile(
-    r"(?i)\b(?:adopted|entered\s+into|established|effective)\b[^.;]{0,80}?"
-    r"([A-Z][a-z]{2,8}\.?\s+\d{1,2},?\s+\d{4}|\d{1,2}/\d{1,2}/\d{2,4}|\d{4}-\d{2}-\d{2})"
-)
+_DAY = r"[A-Za-z]{3,9}\.?\s+\d{1,2},?\s+\d{4}|\d{1,2}/\d{1,2}/\d{2,4}|\d{4}-\d{2}-\d{2}"
+_FN_DATE = re.compile(rf"(?i)\b(?:adopted|entered\s+into|established|effective)\b[^.;]{{0,80}}?({_DAY})")
 
 
 FOOTNOTE_HEADER = "Reporting person: {owner}\nFootnote: "
@@ -62,12 +60,29 @@ def states_a_date(passage: str) -> bool:
     return bool(_ANY_DATE.search(passage.split("\nFootnote: ", 1)[-1]))
 
 
+# "adopted prior to February 27, 2023", "adopted ... that will expire on March 3, 2024": not the adoption date
+_NOT_ADOPTION = r"\b(?:prior to|before|expir\w*(?: on| date(?: of)?)?|ending(?: on)?|terminat\w+ on|until|through)(?: the)?\s+"
+_NOT_ADOPTION_DATE = re.compile(rf"(?i){_NOT_ADOPTION}({_DAY})")
+_ANY_DAY = re.compile(rf"({_DAY})")
+
+
+def not_adoption_dates(text: str | None) -> set[date]:
+    """Dates a footnote gives only as a limit or an end, never as the day the plan was adopted."""
+    limits = {(m.start(1), parse_date(m.group(1))) for m in _NOT_ADOPTION_DATE.finditer(text or "")}
+    if not limits:
+        return set()
+    at = {pos for pos, _ in limits}
+    others = {parse_date(m.group(1)) for m in _ANY_DAY.finditer(text or "") if m.start(1) not in at}
+    return {d for _, d in limits if d} - others
+
+
 def footnote_plan_date(text: str | None) -> date | None:
     """Plan adoption date stated in a footnote, e.g. 'pursuant to a Rule 10b5-1 plan adopted on May 3, 2024'."""
     if not mentions_plan(text):
         return None
     m = _FN_DATE.search(text or "")
-    return parse_date(m.group(1)) if m else None
+    found = parse_date(m.group(1)) if m else None
+    return None if found in not_adoption_dates(text) else found
 
 
 def _bool(v: str | None) -> bool | None:

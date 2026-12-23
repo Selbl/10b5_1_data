@@ -101,6 +101,27 @@ count each case.
 
 Other reconciliation rules:
 
+- **Tags the text corrects.** Some tags are wrong in ways the passage settles. Each such row has
+  `needs_review` set where a value was replaced, and `notes` says what the tag had.
+
+  | The tag | The released row |
+  |---|---|
+  | A share count 1,000 or more times too large (a scale mistake) | the count in the text |
+  | A "termination" on the day the text gives as the plan's scheduled end | no termination; the day is the plan's `plan_end_date` |
+  | A termination dated after its own filing that the text does not explain | kept, but the plan does not count as terminated |
+  | An adoption, a termination or both, where the text says the plan was modified that day | one `modify` row |
+  | One plan tagged as both Rule 10b5-1 and non-Rule 10b5-1 | one row, with the type read in the text |
+  | Another person's name, with the date and share count of the text's plan | the name in the text |
+  | A name and nothing else, when that person has a full row in the filing | dropped |
+- **Plans of an insider's trust or company.** The model's answers about "the Doe Family Trust" were
+  first set aside, because a trust is not an insider. `scripts/recover_trust_plans.py` goes back to the saved
+  answers (no model call) and keeps those where the passage ties the trust or company to one named
+  director or officer (or, for a footnote, where the trust bears the name of the Form 4's owner).
+  The insider is that person, and `notes` names the trust. Funds, the issuer, brokers, groups and entities
+  with two controlling insiders are left out. The answers kept are in `pipeline/trusts/`.
+- **Dates in footnotes that are not adoptions.** "Adopted prior to February 27, 2023", an option's
+  expiry and a plan's end are not used as adoption dates.
+
 - **Amendments.** A 10-K/A or 10-Q/A that restates the Item 408 passage replaces the
   original filing's events for the same period; the original is kept in `filings`
   with `superseded_by` set. Amendments that do not touch Item 408 (for example a
@@ -194,7 +215,8 @@ A trade is linked to a plan when either:
    plans adopted that day); or
 2. the trade has the Rule 10b5-1 checkbox ticked and falls between the plan's
    adoption and its termination or scheduled end (`checkbox_window`, confidence
-   0.8, divided by the number of the insider's plans that overlap the trade date).
+   0.8, divided by the number of the insider's plans that overlap the trade date). A trade whose own
+   footnote gives an adoption date more than 3 days from the plan's is not linked this way.
 
 Superseded Form 4 rows are not linked. Links are only made when the insider's plan disclosure was matched to a Form 4 CIK.
 The checkbox exists only on Forms 4 filed from April 2023.
@@ -205,7 +227,7 @@ The checkbox exists only on Forms 4 filed from April 2023.
 
 | Value | Meaning |
 |---|---|
-| `terminated` | A termination was disclosed. The plan may have traded before: see `n_trades_linked` on its adoption row. |
+| `terminated` | A termination was disclosed, dated no later than the filing that reports it. The plan may have traded before: see `n_trades_linked` on its adoption row. |
 | `traded` | At least one linked trade. |
 | `unknown` | No exact adoption date or no end date; the insider was not matched to Form 4s; or Form 4s are not loaded for every month of the plan (the SEC's data sets start in 2006). |
 | `still_open` | The end date is later than the Form 4s loaded can show: past the last filing date less four days, the time a Form 4 may take. |
@@ -307,12 +329,15 @@ check in `validation/manual_check/`.
   and `unknown` for about 131. Serota's SandRidge plan above is one of the
   `sale` answers. All but about 5 of them are Form 4 footnotes, which do not
   create plan events.
-- Dates after the filing. In v2026.12.2, 513 plan events have an
-  `action_date` later than their filing date, 450 of them by more than 30
-  days. 416 are terminations read from Item 408 XBRL tags whose tagged date
-  looks like the plan's scheduled end rather than the day it was ended: the
-  company tagged it that way. Treat a termination dated after its filing as
-  the plan's planned end.
+- Dates after the filing. In v2026.12.3, 108 plan events have an
+  `action_date` later than their filing date, 53 of them by more than 30
+  days (513 and 450 in v2026.12.2, before scheduled ends tagged as
+  terminations were moved to `plan_end_date`). A termination dated after its
+  filing does not count as one in `plan_outcome`.
+- Dates missing from a tag. When a tag has no plan date, `action_date` stays
+  empty even if the text gives one (220 tagged events have none in v2026.12.3).
+- New quarters. Trust and company plans come from a file made by
+  `scripts/recover_trust_plans.py`; run it again after a new extraction.
 - Typos in Form 4 dates. Filers mistype dates, so the raw ranges are wide:
   `trades.transaction_date` runs from year 12 to 2047, and `footnote_plans`
   adoption dates from 1010 to 2901. In v2026.12.2, 3,034 trades are dated

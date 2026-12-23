@@ -2,6 +2,7 @@
 
 import datetime
 import json
+import pathlib
 import sys
 
 import duckdb
@@ -24,8 +25,8 @@ tables = [
 for t in tables:
     c.execute(f"create view {t} as select * from '{R}/{t}.parquet'")
 res = {
-    "release": "v2026.12.2",
-    "source": f"dist/releases/v2026.12.2 (*.parquet), read with DuckDB {duckdb.__version__}",
+    "release": pathlib.Path(R).name,
+    "source": f"dist/releases/{pathlib.Path(R).name} (*.parquet), read with DuckDB {duckdb.__version__}",
     "queries": {},
 }
 
