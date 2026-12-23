@@ -42,7 +42,16 @@ from tenb51.schema import make_insider_id, make_plan_id, normalize_name
 
 from .context import notes, read_context, says_when
 from .eightk_source import has_eightk
-from .matching import best_unique, collapse_repeats, full_name, is_entity, is_group, name_score, surname_only
+from .matching import (
+    best_unique,
+    collapse_repeats,
+    full_name,
+    is_entity,
+    is_group,
+    is_relative,
+    name_score,
+    surname_only,
+)
 from .public_schema import DUCKDB_TYPES, TABLES
 
 TEN_K_Q = "(form LIKE '10-K%' OR form LIKE '10-Q%')"
@@ -84,6 +93,7 @@ class ReconcileStats:
     intended_only: int = 0
     surnames_completed: int = 0
     announcement_dates_cleared: int = 0
+    announcement_dates_confirmed: int = 0
     announced_dates: int = 0
     events_with_notes: int = 0
     notes: list[str] = field(default_factory=list)
@@ -283,7 +293,9 @@ def _assign_insiders(
             ids[name] = (owner, iid)
             people[iid].add(name)
         for name, evs in by_name.items():
-            full = _full_name(name, ids[name], people, filers)
+            # "Mr. Paradis' spouse" is not Mr. Paradis: keep the reading's own words
+            relative = any(is_relative(name, e.get("insider_title")) for e in evs)
+            full = None if relative else _full_name(name, ids[name], people, filers)
             for e in evs:
                 e["insider_cik"], e["insider_id"] = ids[name]
                 if full:
@@ -459,6 +471,7 @@ def build_plans(con, tables: set[str], stats: ReconcileStats) -> tuple[list[dict
 
     _read_contexts(con, tables, events, stats)
     _assign_insiders(events, owners, stats)
+    _confirm_from_footnotes(con, tables, events, stats)
     events, stats.duplicate_events_dropped = collapse_repeats(events)
     for e in events:
         e["notes"] = notes(e)
@@ -508,10 +521,55 @@ def _read_contexts(con, tables: set[str], events: list[dict], stats: ReconcileSt
                     and not says_when(text, e["action"], day)
                 ):
                     e["action_date"] = None
+                    e["cleared_date"] = day
                     stats.announcement_dates_cleared += 1
                     context = read_context(text, e["insider_name"], e["action"], **args)
                 e.update(vars(context))
     con.execute("DROP TABLE context_keys")
+
+
+def _footnote_adoption_dates(con, tables: set[str]) -> set[tuple[int, str, object]]:
+    """(issuer CIK, insider ID, date) for every plan adoption date a Form 4 footnote gives."""
+    found: set[tuple[int, str, object]] = set()
+    if "trades" not in tables:
+        return found
+    have = _wh_columns(con, "trades")
+    if "footnote_plan_date" in have:
+        found |= set(
+            con.execute(
+                "SELECT DISTINCT CAST(issuer_cik AS BIGINT), insider_id, CAST(footnote_plan_date AS DATE) "
+                "FROM wh.trades WHERE footnote_plan_date IS NOT NULL"
+            ).fetchall()
+        )
+    if {"plan_records", "llm_queue"} <= tables and "footnote_ids" in have:
+        found |= set(
+            con.execute("""
+            SELECT DISTINCT CAST(t.issuer_cik AS BIGINT), t.insider_id, CAST(r.plan_date AS DATE)
+            FROM wh.llm_queue q
+            JOIN wh.plan_records r ON r.accession = q.accession AND r.passage_sha256 = q.passage_sha256
+            JOIN wh.trades t ON t.accession = q.accession AND list_contains(t.footnote_ids, q.footnote_id)
+            WHERE q.section = 'form4_footnote' AND r.extraction_method = 'llm'
+              AND r.action = 'adopt' AND r.plan_date IS NOT NULL""").fetchall()
+        )
+    return found
+
+
+def _confirm_from_footnotes(con, tables: set[str], events: list[dict], stats: ReconcileStats) -> None:
+    """Give back an announcement date that a Form 4 footnote gives as the plan's adoption date.
+
+    ``_read_contexts`` empties a plan date that the text gives only for the announcement. Where the
+    insider's own Form 4 footnotes say the plan was adopted that very day, the date is the adoption
+    date after all: it is restored, ``announced_date`` stays, and ``notes`` says why.
+    """
+    cleared = [e for e in events if e.get("cleared_date") and not e.get("intended_only")]
+    if not cleared:
+        return
+    dates = _footnote_adoption_dates(con, tables)
+    for e in cleared:
+        if (e["issuer_cik"], e["insider_id"], e["cleared_date"]) in dates:
+            e["action_date"] = e["cleared_date"]
+            e["date_confirmed_by_form4"] = True
+            stats.announcement_dates_confirmed += 1
 
 
 def _assign_plan_ids(events: list[dict], stats: ReconcileStats) -> None:

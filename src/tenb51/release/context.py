@@ -331,6 +331,10 @@ def notes(e: dict) -> str | None:
         parts.append("The filing says the insider intends to adopt the plan, not that it was adopted.")
     if e.get("announced_date"):
         parts.append(f"Announced by the company on {e['announced_date']}.")
+    if e.get("date_confirmed_by_form4"):
+        parts.append(
+            "The adoption date, that of the announcement, is confirmed by the insider's Form 4 footnotes."
+        )
     if e.get("notified_date"):
         parts.append(f"The company was told of it on {e['notified_date']}.")
     if e.get("action_period") and not e.get("action_date") and not e.get("intended_only"):

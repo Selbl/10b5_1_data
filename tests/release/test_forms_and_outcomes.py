@@ -360,3 +360,17 @@ def test_a_bare_surname_gets_the_full_name(tmp_path):
     assert set(got) == {"Sam R. Poe", "Mr. Lee", "Mr. Sam"}  # two Lees; Sam is a first name
     assert got["Sam R. Poe"]["insider_cik"] == 1800009
     assert got["Sam R. Poe"]["notes"] == 'The filing names only "Mr. Poe".'
+
+
+def test_a_relatives_plan_does_not_take_the_insiders_full_name(tmp_path):
+    results = write_eightk(
+        tmp_path / "8k",
+        [(K8, "1", date(2024, 2, 5), dict(insider_name="Mr. Poe'", insider_title="Mr. Poe' spouse"))],
+    )
+    res = build(
+        tmp_path,
+        eightk=results,
+        extra_trades=[trade("0001800009-24-000001", 1800010, "POE SAM R", date(2024, 5, 5))],
+    )
+    (p,) = rows(res, "plans", "filing_form = '8-K'")
+    assert p["insider_name"] == "Mr. Poe'"

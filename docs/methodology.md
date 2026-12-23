@@ -138,6 +138,9 @@ Other reconciliation rules:
   adopted that day, `action_date` is emptied and the date stays in `announced_date`. Among the 8-K
   answers this applies to 127 dates. Claude, not a person, read 25 of them (24 right, one unclear) and
   the 15 kept (14 right; one is the first day of sales).
+  An emptied date is given back when the insider's own Form 4 footnotes say the plan was adopted
+  on that very day: `action_date` is then the announcement date, `announced_date` stays, and `notes`
+  says the date is confirmed by Form 4 footnotes. Without such a footnote the date stays empty.
 - **Plans only intended.** An 8-K may say that an insider "intends to adopt" a plan. The sentence the
   model quoted decides (`release/eightk_source.py`). These rows have `intended_only` set, a note that says
   so, and the outcome `intended`. No trade or termination is matched to them. If another filing reports
@@ -153,7 +156,8 @@ Other reconciliation rules:
   reporting owners, then with the other names in its filings. Word order, titles, middle
   names, initials, common nicknames (Bob and Robert) and one misspelled word are allowed
   for; a bare surname ("Mr. Houston") counts if only one insider has it, and is then replaced by the
-  full name (`notes` keeps the short one). A name that fits
+  full name (`notes` keeps the short one). A reading about a relative ("Mr. Paradis' spouse") keeps
+  its own words and is not given the insider's full name. A name that fits
   two people is assigned to neither, and trusts and funds are not matched to people. A
   match to a Form 4 owner gives `insider_cik` and an `insider_id` of `cik:<CIK>`; otherwise
   the ID is `name:<issuer CIK>:<normalised name>`, using the fullest name. As a check, none
@@ -303,3 +307,7 @@ check in `validation/manual_check/`.
   and `unknown` for about 131. Serota's SandRidge plan above is one of the
   `sale` answers. All but about 5 of them are Form 4 footnotes, which do not
   create plan events.
+- Full names from Form 4. A bare surname completed from a Form 4 owner name
+  can keep that filing's order or prefixes, such as "Phillip Md Et Al Frost"
+  for Dr. Phillip Frost or "Mr. James C. Fish, Jr". The person is the right
+  one; only the spelling of the name is off.

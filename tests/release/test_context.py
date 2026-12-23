@@ -190,3 +190,42 @@ def test_a_plan_announced_today_that_takes_effect_later():
     row = sample(7)
     c = read_context(row["passage_text"], "Kurt Hall", "adopt", filed=date.fromisoformat(row["filed_date"]))
     assert (c.announced_date, c.start_date) == (date(2012, 8, 23), date(2012, 12, 3))
+
+
+def _teske(tmp_path, footnote_day):
+    row = sample(22)
+    day = date(2015, 2, 26)
+    q = S.QueueItem(
+        accession=W.A_10K, cik=W.ALPHA, form="10-K", filed_date=date(2025, 2, 10), section="item408",
+        passage_text=row["passage_text"], passage_sha256="8" * 64,
+    )  # fmt: skip
+    r = S.PlanRecord(
+        accession=W.A_10K, cik=W.ALPHA, insider_name="Todd J. Teske", action="adopt", plan_date=day,
+        extraction_method="llm", passage_sha256="8" * 64, **W.LLM,
+    )  # fmt: skip
+    owner = 1800099
+    t = S.Trade(
+        accession="0001800099-15-000001", issuer_cik=W.ALPHA, owner_cik=owner, owner_name="TESKE TODD J",
+        insider_id=S.make_insider_id("TESKE TODD J", W.ALPHA, owner), table="nonderiv", row_key="nd1",
+        security_title="Common Stock", transaction_date=date(2015, 4, 1), filed_date=date(2015, 4, 2),
+        transaction_code="S", shares=500, price=10.0, acquired_disposed="D", is_officer=True,
+        footnote_mentions_plan=True, footnote_plan_date=footnote_day, extraction_method="form4_xml",
+    )  # fmt: skip
+    res = build(tmp_path, extra_records=[r], queue=[q], extra_trades=[t])
+    (p,) = rows(res, "plans", "insider_name = 'Todd J. Teske'")
+    return res, p, day
+
+
+def test_an_announcement_date_that_form4_footnotes_give_as_the_adoption_date_is_kept(tmp_path):
+    res, p, day = _teske(tmp_path, footnote_day=date(2015, 2, 26))
+    assert p["action_date"] == day and p["adoption_date"] == day and p["announced_date"] == day
+    assert "confirmed by the insider's Form 4 footnotes" in p["notes"]
+    assert rows(res, "plan_trade_links", f"plan_id = '{p['plan_id']}'")
+    (f,) = rows(res, "footnote_plans", "adoption_date = DATE '2015-02-26'")
+    assert f["plan_id"] == p["plan_id"]
+
+
+def test_a_footnote_with_another_adoption_date_does_not_confirm_the_announcement(tmp_path):
+    _, p, day = _teske(tmp_path, footnote_day=date(2015, 1, 5))
+    assert p["action_date"] is None and p["announced_date"] == day
+    assert "confirmed" not in (p["notes"] or "")

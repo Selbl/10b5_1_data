@@ -286,3 +286,11 @@ def test_group_names_and_unnamed_roles_are_told_apart_from_people():
         "Mark Director",
     ):
         assert not is_group(name), name
+
+
+def test_a_relative_is_not_taken_for_the_insider():
+    from tenb51.release.matching import is_relative
+
+    assert is_relative("Mr. Paradis'", "Mr. Paradis' spouse") and is_relative("Mr. Doe’s")
+    assert is_relative("Mr. Doe", "his wife") and not is_relative("Mr. Doe", "Chief Executive Officer")
+    assert not is_relative("Jane Sonnenberg") and not is_relative("Paul Paradis", "Director")

@@ -452,7 +452,8 @@ def render_release_notes(
             f"{rstats.eightk_set_aside:,} more were left out as the company's own buyback. "
             f"{rstats.intended_only:,} event(s) are plans an insider only intended to adopt (`intended_only`). "
             f"{rstats.announcement_dates_cleared:,} plan date(s) were emptied because the text gives that date only "
-            "for the announcement. "
+            f"for the announcement; of these, {rstats.announcement_dates_confirmed:,} were given back because the "
+            "insider's Form 4 footnotes give that date as the adoption date. "
             f"{rstats.surnames_completed:,} plan reading(s) with a bare surname got the insider's full name. "
             f"{rstats.group_names_flagged:,} event(s) name a group or an unnamed role rather than one insider "
             '(such as "certain of our executive officers"); they are kept and flagged for review. '

@@ -120,6 +120,17 @@ def is_group(name: str) -> bool:
     return bool(_GROUP.search(normalize_name(name or "")))
 
 
+_RELATIVE = re.compile(
+    r"\b(?:spouse|wife|husband|son|daughter|child|children|family|relative|brother|sister|mother|father|parent)s?\b",
+    re.I,
+)
+
+
+def is_relative(name: str, title: str | None = None) -> bool:
+    """True when a reading names an insider's relative ("Mr. Paradis' spouse"), not the insider."""
+    return bool(re.search(r"['\u2019]s?\s*$", name or "") or _RELATIVE.search(f"{name or ''} {title or ''}"))
+
+
 def is_entity(name: str) -> bool:
     """True for a trust, fund or company rather than a person."""
     return bool(_ENTITY.search(normalize_name(name or "")))
