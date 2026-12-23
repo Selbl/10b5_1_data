@@ -188,7 +188,10 @@ Other reconciliation rules:
   plan type and adoption date. A termination takes the `plan_id` of the same
   insider's latest earlier adoption of the same type that has not already ended (of two
   adopted the same day, the one with the same share count). A plan adopted on the very day of the
-  termination is taken as the one that replaces the plan ended, never as the plan ended. When none is in the data
+  termination is taken as the one that replaces the plan ended, never as the plan ended. Where the
+  filing says when the ended plan was adopted ("terminated the plan originally adopted on June 3,
+  2024"), that date chooses the plan instead (a fixed rule in `release/context.py`; up to 14 days
+  apart counts as a mistyped date), and if no such plan is in the data it fills `adoption_date`. When none is in the data
   (usually a plan adopted before 2023), it gets its own `plan_id` and an empty
   `adoption_date`.
 - **Amended Form 4s.** A 4/A repeats transactions already reported. Rows are paired by
@@ -196,6 +199,20 @@ Other reconciliation rules:
   original gets the 4/A's accession in `superseded_by`. Rows the 4/A does not repeat stay.
   Where the 4/A may replace a row but neither shares nor price agrees, the original is only
   flagged `needs_review`. A 4/A that corrects the transaction date itself is not detected.
+- **Footnote dates in odd spellings.** Dates that neither the loader nor the model gave, such as "adopted
+  on August 26,2008" or "dated March 8th, 2021", are read by a fixed rule (`plan_made_date`). On footnotes
+  whose date was already known, the rule gave the same date 10,442 times and another 15 times, mostly
+  the adoption date where the data has the later effective or amendment date.
+- **The company as "insider".** A reading whose insider is the company itself ("Websense", "the Company")
+  is left out of `plans` when the passage is about buying back shares. It stays in `extraction_records`.
+- **Why a row is flagged.** `plans.review_reason` gives the check that failed for every row with `needs_review`.
+- **Unusual prices.** `trades.price_check` compares each open-market price with other Form 4s for the
+  same security within 10 days. It is `unusual` when more than 1.5 times above or below all of them,
+  `in_line` when not, and `not_checked` unless at least two other Form 4s, on both sides of the trade,
+  agree with each other. `price_check_reason` gives a likely cause. No price is changed and no outside
+  price is used, so a rebuild gives the same result. Splits and jumps are left out by looking at both
+  sides, other share classes and preferred stock by comparing one security title only. A wrong ticker
+  is not detected. `validation/prices/price_flag.py` tests it against closing prices.
 - **Joint Form 4s.** A Form 4 filed by several owners gives one row per owner. All but the
   first have `is_joint_filer_copy` set; leave them out when adding up shares.
 - **People who change companies.** Someone matched to a Form 4 keeps one `insider_id` (their SEC

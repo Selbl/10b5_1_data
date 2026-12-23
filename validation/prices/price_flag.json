@@ -1,0 +1,90 @@
+{
+  "release": "v2026.12.5",
+  "linked_to_plan": {
+    "open_market_trades": 193225,
+    "flagged": 19,
+    "flagged_with_a_close": 9,
+    "flagged_and_over_1.5x_off": 9,
+    "flagged_but_within_10pct": 0,
+    "over_1.5x_off": 52,
+    "over_1.5x_off_not_flagged": 43,
+    "price_check": {
+      "in_line": 137405,
+      "not_checked": 55801,
+      "unusual": 19
+    },
+    "reasons": {
+      "unexplained": {
+        "flagged": 7,
+        "with_a_close": 5,
+        "over_1.5x_off": 5
+      },
+      "decimal_point": {
+        "flagged": 6,
+        "with_a_close": 3,
+        "over_1.5x_off": 3
+      },
+      "transaction_year": {
+        "flagged": 3,
+        "with_a_close": 1,
+        "over_1.5x_off": 1
+      },
+      "direction_contradicts_code": {
+        "flagged": 2,
+        "with_a_close": 0,
+        "over_1.5x_off": 0
+      },
+      "share_count_or_total": {
+        "flagged": 1,
+        "with_a_close": 0,
+        "over_1.5x_off": 0
+      }
+    }
+  },
+  "all": {
+    "open_market_trades": 3433109,
+    "flagged": 900,
+    "flagged_with_a_close": 297,
+    "flagged_and_over_1.5x_off": 264,
+    "flagged_but_within_10pct": 14,
+    "over_1.5x_off": 10026,
+    "over_1.5x_off_not_flagged": 9762,
+    "price_check": {
+      "in_line": 2259762,
+      "not_checked": 1172447,
+      "unusual": 900
+    },
+    "reasons": {
+      "unexplained": {
+        "flagged": 471,
+        "with_a_close": 156,
+        "over_1.5x_off": 125
+      },
+      "decimal_point": {
+        "flagged": 202,
+        "with_a_close": 71,
+        "over_1.5x_off": 69
+      },
+      "transaction_year": {
+        "flagged": 84,
+        "with_a_close": 27,
+        "over_1.5x_off": 27
+      },
+      "direction_contradicts_code": {
+        "flagged": 58,
+        "with_a_close": 15,
+        "over_1.5x_off": 15
+      },
+      "share_count_or_total": {
+        "flagged": 46,
+        "with_a_close": 13,
+        "over_1.5x_off": 13
+      },
+      "option_exercise_price": {
+        "flagged": 39,
+        "with_a_close": 15,
+        "over_1.5x_off": 15
+      }
+    }
+  }
+}

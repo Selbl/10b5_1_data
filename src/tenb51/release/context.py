@@ -365,3 +365,97 @@ def notes(e: dict) -> str | None:
     if e.get("named_only_as"):
         parts.append(f'The filing names only "{e["named_only_as"]}".')
     return " ".join(parts) or None
+
+
+_MADE = r"(?:adopted|adoption|entered\s+into|established|dated|executed|signed|put\s+in\s+place)"
+_NO_STOP = r"(?:(?!\bterminat|\bexpir|\bintend|\bnew\b)[^;])"
+_ENDED_PLAN = (
+    # "terminated the plan he had adopted on May 1, 2024"
+    re.compile(
+        rf"\bterminat(?:ed|ion\s+of)\b{_NO_STOP}{{0,260}}?\b{_MADE}\s+(?:by\s+[^,;]{{3,60}}?\s+)?"
+        rf"(?:on\s+|as\s+of\s+|effective\s+)?(?:or\s+about\s+)?(?:{_DAY})",
+        re.I,
+    ),
+    # "the plan adopted on May 1, 2024 was terminated"; "adopted a plan on ... and later terminated the plan"
+    re.compile(
+        rf"\b{_MADE}\s+(?:an?\s+[^;]{{0,80}}?\s+)?(?:on\s+|as\s+of\s+)?(?:or\s+about\s+)?(?:{_DAY}){_NO_STOP}{{0,160}}?"
+        r"\b(?:(?:was|were|has\s+been|had\s+been)\s+(?:\w+\s+)?terminated\b"
+        r"|terminated\s+(?:the|this|that|such|his|her)\s+(?:trading\s+|rule\s+)?(?:10b5-1\s+)?(?:trading\s+)?(?:plan|arrangement))",
+        re.I,
+    ),
+)
+# The sentence after the termination: "The plan was originally adopted on May 1, 2024."
+_FIRST_MADE = re.compile(
+    rf"\b(?:originally|previously|initially|first|had\s+been|prior|terminated\s+(?:\S+\s+){{0,4}}?(?:plan|arrangement)\s+was)\b"
+    rf"[^;]{{0,120}}?\b{_MADE}\s+(?:on\s+|as\s+of\s+)?(?:or\s+about\s+)?(?:{_DAY})",
+    re.I,
+)
+
+
+_TRADING_PLAN = re.compile(r"\b(?:plans?|arrangements?|programs?|instructions?|contract)\b|10b5", re.I)
+_MORE_DATES = re.compile(rf"\s*,?\s*(?:and\s+)?(?:{_DAY})", re.I)
+_AMENDED_ON = re.compile(
+    rf"[^;]{{0,40}}?\b(?:amended|modified)\s+(?:on\s+|as\s+of\s+|effective\s+)?(?:{_DAY})", re.I
+)
+
+
+def ended_plan_dates(
+    passage: str, insider: str, end: dt.date, others: Iterable[str] = ()
+) -> tuple[dt.date | None, dt.date | None]:
+    """When the plan that ``insider`` terminated on ``end`` was adopted, and last amended, as the filing says.
+
+    Only a date tied to the termination and to this insider: the last person named before it, or
+    the one it was "terminated by". Lists of dates are left alone. If the filing gives two dates,
+    the one in the same sentence as ``end`` counts; otherwise none does.
+    """
+    me = _surname(insider)
+    if not me:
+        return None, None
+    names = {n for n in map(_surname, others) if n} | {me}
+    any_name = "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True))
+    whose = re.compile(rf"\b(?:{any_name})\b", re.I)
+    ender = re.compile(rf"\s+by\s+(?:\S+\s+){{0,3}}?({any_name})\b", re.I)
+    said: list[tuple[dt.date, dt.date | None, bool]] = []
+    ss = sentences(passage)
+    for i, s in enumerate(ss):
+        if re.search(r"\brespective(?:ly)?\b", s, re.I):
+            continue
+        found = [m for p in _ENDED_PLAN for m in p.finditer(s) if _TRADING_PLAN.search(m.group())]
+        follows = i > 0 and re.search(r"\bterminated\b", ss[i - 1], re.I)
+        if not found and follows:
+            found = list(_FIRST_MADE.finditer(s))
+        for m in found:
+            day = _as_date(m)
+            if not day or day >= end or _MORE_DATES.match(s, m.end("y") if m["y"] else m.end("ny")):
+                continue
+            by = ender.match(s, m.end())
+            before = " ".join(ss[max(0, i - 1) : i]) + " " + s[: m.end()]
+            who = [by[1]] if by else whose.findall(before)
+            if not who or who[-1].lower() != me.lower():
+                continue
+            amended = None
+            if a := _AMENDED_ON.match(s, m.end("y") if m["y"] else m.end("ny")):
+                while a:  # "amended on May 1, 2023 and June 2, 2023"
+                    amended = _as_date(a)
+                    a = _MORE_DATES.match(s, a.end("y") if a["y"] else a.end("ny"))
+            near = s + (" " + ss[i - 1] if follows else "")
+            same = any(_as_date(d) == end for d in _DATE.finditer(near))
+            said.append((day, amended, same))
+    day = _only(d for d, _, same in said if same) or _only(d for d, _, _ in said)
+    return day, _only(a for d, a, _ in said if d == day and a and a < end)
+
+
+_OUR_PLAN = re.compile(r"10b-?5-?1|\btrading\s+plan\b", re.I)
+_OTHER_HOLDER = re.compile(
+    r"\b(?:members|officers?|directors?|executives?|employees|insiders?|advis[eo]r|sponsor|stockholders|shareholder)\b(?!\s+value)",
+    re.I,
+)
+
+
+def is_buyback(passage: str) -> bool:
+    """Every sentence on a trading plan is about a company buying back its shares, and none about insiders."""
+    ss = sentences(passage)
+    about = [i for i, s in enumerate(ss) if _OUR_PLAN.search(s)]
+    near = [" ".join(ss[max(0, i - 1) : i + 2]) for i in about]
+    said = [re.sub(r"\bboard\s+of\s+directors\b", "board", ss[i], flags=re.I) for i in about]
+    return bool(near) and all(map(_BUYBACK.search, near)) and not any(map(_OTHER_HOLDER.search, said))

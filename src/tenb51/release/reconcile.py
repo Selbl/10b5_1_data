@@ -34,17 +34,19 @@ from __future__ import annotations
 import datetime as dt
 import re
 from collections import defaultdict
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
 import duckdb
 
-from tenb51.fetch.form4 import not_adoption_dates
+from tenb51.fetch.form4 import not_adoption_dates, plan_made_date
 from tenb51.schema import make_insider_id, make_plan_id, normalize_name
 
-from .context import notes, read_context, says_when
+from .context import ended_plan_dates, is_buyback, notes, read_context, says_when
 from .eightk_source import has_eightk
 from .matching import (
+    _SUFFIX,
     NEAR_DAYS,
     best_unique,
     collapse_repeats,
@@ -55,7 +57,7 @@ from .matching import (
     name_score,
     surname_only,
 )
-from .public_schema import DUCKDB_TYPES, TABLES
+from .public_schema import DUCKDB_TYPES, REVIEW_REASONS, TABLES
 from .trust_source import has_trusts
 
 TEN_K_Q = "(form LIKE '10-K%' OR form LIKE '10-Q%')"
@@ -70,10 +72,27 @@ FILLABLE = (
     "direction",
     "arrangement_type",
 )
+# A field on which the tag and the text differ -> the reason given in review_reason
+DIFFERS = {
+    "aggregate_shares": "shares_differ",
+    "plan_date": "dates_differ",
+    "plan_end_date": "dates_differ",
+    "arrangement_type": "type_differs",
+}
 CHECKBOX_LINK_SCORE = 0.8
 # Rule 10b5-1 as amended: no trade in the first 90 days of an officer's or director's plan
 AMENDED = "2023-02-27"
 COOLING_OFF_DAYS = 90
+# A price this many times off what other Form 4s report within this many days is unusual
+PRICE_FACTOR = 1.5
+PRICE_DAYS = 10
+PAR_VALUE = (
+    r"""'[,(]?\s*(without |no |with |\$|usd|us\$|par )[^)]*par.*$|[,(]?\s*(\$|us\$|par )\s*[\d.].*$'"""
+)
+# An adoption date in the filing of the termination this close to a plan's is the same plan mistyped
+TYPO_DAYS = 14
+RULE_10B5_1 = dt.date(2000, 10, 23)  # in force from this day
+REPORT_DAYS = 215  # a plan is reported in the next 10-Q or 10-K
 # Grants and shares withheld for tax: the checkbox, and often a footnote, covers the whole Form 4
 NOT_PLAN_TRADES = "('A', 'F')"
 # How far a tagged share count is off when its scale was set wrong.
@@ -100,6 +119,8 @@ class ReconcileStats:
     trades_superseded: int = 0
     eightk_plan_events: int = 0
     group_names_flagged: int = 0
+    company_plans_dropped: int = 0
+    footnote_dates_from_rule: int = 0
     eightk_set_aside: int = 0
     intended_only: int = 0
     surnames_completed: int = 0
@@ -195,18 +216,23 @@ def _merge_pair(x: dict, lr: dict | None, llm_ran: bool, xbrl_present: bool) -> 
         row["xbrl_llm_agree"] = agree
         row["confidence"] = 1.0 if agree else min(x.get("confidence") or 1.0, lr.get("confidence") or 0.5)
         row["needs_review"] = bool(x.get("needs_review") or lr.get("needs_review") or not agree)
+        row["why"] = [why for f, why in DIFFERS.items() if not _same_value(x.get(f), lr.get(f))]
+        if lr.get("needs_review"):
+            row["why"].append("reading_check")
         return row
     if x:
         row = dict(x)
         row["llm_filled_fields"] = None
         row["xbrl_llm_agree"] = False if llm_ran else None
         row["needs_review"] = bool(x.get("needs_review") or llm_ran)
+        row["why"] = ["not_in_text"] if llm_ran else []
         row["confidence"] = x.get("confidence") if x.get("confidence") is not None else 1.0
         return row
     row = dict(lr)
     row["llm_filled_fields"] = None
     row["xbrl_llm_agree"] = False if xbrl_present else None
     row["needs_review"] = bool(lr.get("needs_review") or xbrl_present)
+    row["why"] = ["not_in_tags"] * xbrl_present + ["reading_check"] * bool(lr.get("needs_review"))
     return row
 
 
@@ -372,6 +398,7 @@ def _match_filing(records: list[dict], llm_ran: bool, stats: ReconcileStats) -> 
         # the new terms are on the adoption, which comes first
         row = _merge_pair(xbrl[tags[0]] | {"action": "modify"}, unused[n], llm_ran, True)
         row["needs_review"] = True
+        row["why"].append("modification_from_text")
         stats.modifications_from_text += len(tags)
         stats.matched += 1
         out.append(_text_name(row, xbrl[tags[0]], unused[n], False))
@@ -398,6 +425,7 @@ def _match_filing(records: list[dict], llm_ran: bool, stats: ReconcileStats) -> 
             row = _text_name(row, x, lr, i in renamed)
         if x.get("tagged_shares"):
             row["xbrl_llm_agree"], row["needs_review"] = False, True
+            row["why"].append("shares_rescaled")
         if row["xbrl_llm_agree"] is False:
             stats.disagreements += 1
         out.append(row)
@@ -431,6 +459,7 @@ def _text_name(row: dict, x: dict, lr: dict, renamed: bool) -> dict:
         row[k] = lr.get(k)
     if renamed:
         row["xbrl_llm_agree"], row["needs_review"] = False, True
+        row["why"].append("name_from_text")
     if surname_only(lr["insider_name"]) and _spelling_of(lr["insider_name"], x["insider_name"]):
         return row
     if renamed or (lr.get("held_by") and not name_score(x["insider_name"], lr["insider_name"])):
@@ -493,6 +522,7 @@ def _assign_insiders(
                 stats.insider_name_variants_joined += 1
             ids[name] = (owner, iid)
             people[iid].add(name)
+        _join_same_letters(ids)
         for name, evs in by_name.items():
             # "Mr. Paradis' spouse" is not Mr. Paradis: keep the reading's own words
             relative = any(is_relative(name, e.get("insider_title")) for e in evs)
@@ -503,6 +533,24 @@ def _assign_insiders(
                     e["insider_name"], e["named_only_as"] = full, name
                     stats.surnames_completed += 1
                 stats.insiders_matched_to_cik += ids[name][0] is not None
+
+
+def _join_same_letters(ids: dict[str, tuple[int | None, str]]) -> None:
+    """One company's "Todd Du Chene" and "Todd DuChene" are one person: only spaces and hyphens differ."""
+
+    def letters(name: str) -> tuple:  # Harrison, Jr. and Harrison, III are two people
+        return "".join(normalize_name(name).split()), "".join(_SUFFIX.findall(name)).lower()
+
+    known = defaultdict(set)
+    for name, found in ids.items():
+        known[letters(name)].add(found)
+    for name in ids:
+        same = known[letters(name)]
+        with_cik = sorted(f for f in same if f[0])
+        if len(with_cik) == 1:
+            ids[name] = with_cik[0]
+        elif not with_cik:
+            ids[name] = min(same, key=lambda f: f[1])
 
 
 def _full_name(name: str, found: tuple, people: dict, filers: dict) -> str | None:
@@ -640,6 +688,8 @@ def build_plans(con, tables: set[str], stats: ReconcileStats) -> tuple[list[dict
                 "insider_title": r.get("insider_title"),
                 "action": r["action"],
                 "intended_only": bool(r.get("intended_only")),
+                "is_buyback": None,  # not known: no passage
+                "why": list(r.get("why") or ["reading_check"]),
                 **{
                     k: r.get(k)
                     for k in (
@@ -685,10 +735,12 @@ def build_plans(con, tables: set[str], stats: ReconcileStats) -> tuple[list[dict
                 and e["action_date"] > e["filing_date"]
             ):
                 e["termination_after_filing"] = e["needs_review"] = True
+                e["why"].append("termination_after_filing")
                 stats.terminations_after_filing += 1
             if is_group(e["insider_name"]):
                 # a group or an unnamed role, not one insider: kept, but flagged
                 e["needs_review"] = True
+                e["why"].append("not_one_person")
                 stats.group_names_flagged += 1
             if e["filing_date"] is None:
                 stats.notes.append(f"{acc}: plan records with no matching filing row")
@@ -702,13 +754,19 @@ def build_plans(con, tables: set[str], stats: ReconcileStats) -> tuple[list[dict
             e["insider_cik"] = e["owner_cik"]
             e["insider_id"] = make_insider_id(e["insider_name"], e["issuer_cik"], e["owner_cik"])
     _confirm_from_footnotes(con, tables, events, stats)
+    kept = [e for e in events if not _is_company(e)]
+    stats.company_plans_dropped = len(events) - len(kept)
+    events = kept
+    unsure, checks = _unsure_8ks(con), _failed_checks(con, tables)
     events, stats.duplicate_events_dropped = collapse_repeats(events)
     for e in events:
         e["notes"] = notes(e)
+        e["review_reason"] = _review_reason(e, unsure, checks)
     stats.intended_only = sum(e["intended_only"] for e in events)
     stats.announced_dates = sum(e["announced_date"] is not None for e in events)
     stats.events_with_notes = sum(e["notes"] is not None for e in events)
     stats.possible_repeats = sum(e["possible_repeat_of"] is not None for e in events)
+    _read_ended_plans(con, tables, events)
     _assign_plan_ids(events, stats)
     return events, filings
 
@@ -740,6 +798,8 @@ def _read_contexts(con, tables: set[str], events: list[dict], stats: ReconcileSt
         for acc, sha, text in cur.fetchall():
             here = by_passage[(acc, sha)]
             names = [e["insider_name"] for e in here]
+            for e in here:
+                e["is_buyback"] = is_buyback(text)
             for e in here:
                 args = dict(filed=e["filing_date"], others=names)
                 day = e["action_date"]
@@ -790,6 +850,7 @@ def _fix_scale_from_text(con, tables: set[str], events: list[dict], stats: Recon
             if hit:
                 e["aggregate_shares"], e["tagged_shares"] = hit, s
                 e["xbrl_llm_agree"], e["needs_review"] = False, True
+                e["why"].append("shares_rescaled")
                 stats.shares_rescaled += 1
 
 
@@ -837,6 +898,124 @@ def _confirm_from_footnotes(con, tables: set[str], events: list[dict], stats: Re
             stats.announcement_dates_confirmed += 1
 
 
+def _is_company(e: dict) -> bool:
+    """The "insider" is the company itself ("Websense", "the Company", "TDS"): its own buyback, not an insider's plan.
+
+    Never when the name fits a Form 4 filer of the company, such as a founder it is named after.
+    """
+    if e["insider_cik"] or e.get("held_by"):
+        return False
+    words = normalize_name(re.sub(r"['\u2019]s\b", "", e["insider_name"])).split()
+    company = normalize_name(re.sub(r"['\u2019]s\b", "", e["issuer_name"] or "")).split()
+    if words[:1] == ["the"]:
+        words = words[1:]
+    if words in (["company"], ["registrant"], ["corporation"]):
+        return e["is_buyback"] is not False
+    if not words or not company or is_group(e["insider_name"]) or not e["is_buyback"]:
+        return False
+    initials = "".join(w[0] for w in company if w not in ("the", "of", "and"))
+    return company[: len(words)] == words or (
+        len(words) == 1 and len(words[0]) >= 3 and initials.startswith(words[0])
+    )
+
+
+def _unsure_8ks(con) -> set[tuple]:
+    """8-K readings whose quote speaks of a plan to come and of one adopted (``eightk_source.screen``)."""
+    if not has_eightk(con):
+        return set()
+    return set(
+        con.execute("""SELECT accession, passage_sha256, insider_name FROM eightk_records r
+                       JOIN eightk_verdicts v ON v.pos = r.rowid WHERE v.verdict = 'check'""").fetchall()
+    )
+
+
+# A failed check of the model's answer, as stored in review_flags -> the reason given in review_reason
+FAILED_CHECKS = {
+    "evidence_not_in_passage": "quote_not_in_text",
+    "evidence_missing": "quote_not_in_text",
+    "plan_date_not_in_passage": "date_not_in_text",
+    "plan_date_invalid": "date_not_in_text",
+    "plan_date_too_early": "date_not_in_text",
+    "plan_end_date_not_in_passage": "end_date_not_in_text",
+    "plan_date_after_filing": "date_after_filing",
+}
+
+
+def _failed_checks(con, tables: set[str]) -> dict[tuple[str, str | None], set[str]]:
+    """(filing, insider or None) -> reasons, from the checks made when the model's answers came in."""
+    found = defaultdict(set)
+    for table, there in (
+        ("wh.review_flags", "review_flags" in tables),
+        ("eightk_review_flags", has_eightk(con)),
+    ):
+        if not there:
+            continue
+        rows = con.execute(f"SELECT accession, insider_name, kind, field, note FROM {table}").fetchall()
+        for acc, name, kind, field_, note in rows:
+            if kind == "llm_problem" and (why := FAILED_CHECKS.get((note or "").split(":", 1)[-1])):
+                found[acc, None].add(why)
+            elif kind == "llm_only_plan" and name:
+                found[acc, normalize_name(name)].add("not_in_tags")
+            elif kind == "field_mismatch" and name:
+                found[acc, normalize_name(name)].add(DIFFERS.get(field_, "other_field_differs"))
+    return found
+
+
+def _review_reason(e: dict, unsure: set[tuple], checks: dict[tuple, set[str]]) -> str | None:
+    """Why the row is flagged, as codes in REVIEW_REASONS."""
+    if not e["needs_review"] and e["xbrl_llm_agree"] is not False:
+        return None
+    why = set(e["why"])
+    name = e.get("named_only_as") or e["insider_name"]
+    if "reading_check" in why:
+        why.remove("reading_check")
+        failed = set(checks.get((e["filing_accession"], None), ()))
+        if e["action_date"]:  # the check empties a date it does not find
+            failed.discard("date_not_in_text")
+        why |= failed or checks.get((e["filing_accession"], normalize_name(name)), set())
+        if (e["filing_accession"], e["passage_sha256"], name) in unsure:
+            why.add("adopted_or_intended")
+        if e.get("held_by") or is_entity(name):
+            why.add("not_one_person")
+        elif surname_only(name) or len(normalize_name(name).split()) < 2:
+            why.add("surname_only")
+    return ";".join(r for r in REVIEW_REASONS if r in why) or "other_check"
+
+
+def _read_ended_plans(con, tables: set[str], events: list[dict]) -> None:
+    """Set ``ended_dates`` on terminations: when the filing says the plan was adopted and last amended."""
+    ends = defaultdict(list)
+    for e in events:
+        if e["action"] == "terminate" and e["action_date"]:
+            ends[e["filing_accession"]].append(e)
+    queues = (["wh.llm_queue"] if "llm_queue" in tables else []) + (
+        ["eightk_queue"] if has_eightk(con) else []
+    )
+    names = defaultdict(set)
+    for e in events:
+        names[e["filing_accession"]].add(e["insider_name"])
+    for queue in queues if ends else []:
+        rows = con.execute(
+            f"SELECT accession, string_agg(DISTINCT passage_text, '. ' || chr(10) ORDER BY passage_text) FROM {queue} "
+            "WHERE coalesce(section, '') <> 'form4_footnote' AND accession IN (SELECT unnest(?::VARCHAR[])) GROUP BY 1",
+            [list(ends)],
+        ).fetchall()
+        for acc, text in rows:
+            for e in ends[acc]:
+                e["ended_dates"] = ended_plan_dates(text, e["insider_name"], e["action_date"], names[acc])
+
+
+def _dated_plan(cands: list[dict], dates: Iterable[dt.date | None]) -> dict | None:
+    """The plan adopted (or amended) on one of ``dates``, the last given first; a near date may be a typo."""
+    for day in dates:
+        near = [
+            a for a in cands if day and a["action_date"] and abs((a["action_date"] - day).days) <= TYPO_DAYS
+        ]
+        if near:
+            return min(near, key=lambda a: (abs((a["action_date"] - day).days), a["plan_event_id"]))
+    return None
+
+
 def _assign_plan_ids(events: list[dict], stats: ReconcileStats) -> None:
     """Give every plan its own ID; terminations take the ID of the adoption they end."""
     used: dict[str, int] = defaultdict(int)
@@ -860,6 +1039,7 @@ def _assign_plan_ids(events: list[dict], stats: ReconcileStats) -> None:
             if not e["intended_only"]:
                 adoptions[(e["issuer_cik"], e["insider_id"])].append(e)
     ended: set[str] = set()
+    unknown: set[tuple] = set()  # plans the filings date but the data does not have
     for e in ordered:
         if e["action"] != "terminate":
             continue
@@ -872,6 +1052,24 @@ def _assign_plan_ids(events: list[dict], stats: ReconcileStats) -> None:
             # a plan adopted that same day is the one that replaces the plan ended
             if a["action_date"] is None or end is None or a["action_date"] < end
         ]
+        adopted, amended = e.get("ended_dates") or (None, None)
+        named = _dated_plan(cands, (amended, adopted))
+        # Of two terminations on one day, the filing's date is for one of them.
+        if named and named["plan_id"] not in ended:
+            cands = [named]
+        elif adopted and not named and (key := (e["issuer_cik"], e["insider_id"], adopted)) not in unknown:
+            unknown.add(key)
+            # An adoption without a date is this plan if it was reported in the months after that day.
+            undated = [
+                a
+                for a in cands
+                if a["action_date"] is None and 0 <= (a["filing_date"] - adopted).days <= REPORT_DAYS
+            ]
+            if not undated:
+                e["adoption_date"] = adopted
+                e["plan_id"] = plan_id(e, f"{e['arrangement_type']}:terminate")
+                continue
+            cands = undated
         if cands:
             # The latest adoption still running; of two adopted the same day, the one with these shares.
             a = max(
@@ -894,6 +1092,61 @@ def _assign_plan_ids(events: list[dict], stats: ReconcileStats) -> None:
 
 
 # ---------------------------------------------------------------- tables
+
+
+def _check_prices(con) -> None:
+    """Set ``price_check`` and ``price_check_reason``: open-market prices far from other Form 4s' prices.
+
+    Uses no outside prices. A trade is compared only when at least two other Form 4s report the same
+    security of the company within PRICE_DAYS days, on both sides of the trade (so a jump or a split
+    in between is not taken for an error), and agree with each other.
+    """
+    con.execute(f"""
+        CREATE TEMP TABLE priced AS
+        SELECT trade_id, issuer_cik, accession, transaction_date AS d, filing_date, price, shares,
+               transaction_code AS code, acquired_disposed AS way,
+               superseded_by IS NULL AND NOT coalesce(is_joint_filer_copy, FALSE) AS peer,
+               -- "Common Stock, par value $0.01" is "Common Stock"; classes and preferred stock stay apart
+               trim(regexp_replace(regexp_replace(lower(coalesce(security_title, '')), {PAR_VALUE}, ''), '[^a-z]+', ' ', 'g')) AS s
+        FROM trades WHERE transaction_code IN ('P', 'S') AND NOT is_derivative AND price > 0""")
+    con.execute("""
+        CREATE TEMP TABLE price_days AS
+        SELECT issuer_cik, s, d, accession, min(price) FILTER (WHERE peer) AS lo, max(price) FILTER (WHERE peer) AS hi
+        FROM priced GROUP BY ALL""")
+    con.execute(f"""
+        CREATE TEMP TABLE compared AS
+        WITH near AS (
+            SELECT a.issuer_cik, a.s, a.d, a.accession, min(b.lo) AS lo, max(b.hi) AS hi
+            FROM price_days a JOIN price_days b ON a.issuer_cik = b.issuer_cik AND a.s = b.s AND a.accession <> b.accession
+             AND b.lo IS NOT NULL AND b.d BETWEEN a.d - {PRICE_DAYS} AND a.d + {PRICE_DAYS}
+            GROUP BY ALL
+            HAVING count(DISTINCT b.accession) >= 2 AND bool_or(b.d <= a.d) AND bool_or(b.d >= a.d)
+               AND max(b.hi) <= {PRICE_FACTOR} * min(b.lo))
+        SELECT p.*, sqrt(n.lo * n.hi) AS usual,
+               p.price > {PRICE_FACTOR} * n.hi OR p.price * {PRICE_FACTOR} < n.lo AS off
+        FROM priced p JOIN near n USING (issuer_cik, s, d, accession)""")
+    con.execute("""
+        CREATE TEMP TABLE price_reasons AS
+        SELECT trade_id, CASE
+            WHEN way <> CASE code WHEN 'P' THEN 'A' ELSE 'D' END THEN 'direction_contradicts_code'
+            WHEN EXISTS (SELECT 1 FROM trades o WHERE o.accession = c.accession AND o.price = c.price
+                         AND o.transaction_code IN ('M', 'X', 'C')) THEN 'option_exercise_price'
+            WHEN price = shares OR abs(price / (shares * usual) - 1) < 0.1 THEN 'share_count_or_total'
+            WHEN abs(log10(price / usual)) > 0.9
+             AND abs(log10(price / usual) - round(log10(price / usual))) < 0.06 THEN 'decimal_point'
+            WHEN year(filing_date) <> year(d) AND abs(filing_date - d) > 60 AND EXISTS (
+                SELECT 1 FROM price_days b WHERE b.issuer_cik = c.issuer_cik AND b.s = c.s AND b.accession <> c.accession
+                AND abs(b.d - (d + to_years((year(filing_date) - year(d))::INT))::DATE) <= 10
+                AND c.price BETWEEN b.lo / 1.1 AND b.hi * 1.1) THEN 'transaction_year'
+            ELSE 'unexplained' END AS reason
+        FROM compared c WHERE off""")
+    con.execute("""
+        UPDATE trades SET price_check = CASE WHEN c.off THEN 'unusual' ELSE 'in_line' END
+        FROM compared c WHERE trades.trade_id = c.trade_id""")
+    con.execute("""
+        UPDATE trades SET price_check_reason = r.reason FROM price_reasons r WHERE trades.trade_id = r.trade_id""")
+    for table in ("priced", "price_days", "compared", "price_reasons"):
+        con.execute(f"DROP TABLE {table}")
 
 
 def _create_from_dicts(con, table_name: str, rows: list[dict]) -> None:
@@ -933,6 +1186,7 @@ def _create_trades(con, tables: set[str], stats: ReconcileStats | None = None) -
                {c("aff10b5one", "BOOLEAN", "rule_10b5_1_checkbox")},
                CAST(NULL AS VARCHAR) AS superseded_by,
                regexp_matches(row_key, ':o[1-9][0-9]*$') AS is_joint_filer_copy,
+               'not_checked' AS price_check, CAST(NULL AS VARCHAR) AS price_check_reason,
                coalesce({'"footnote_mentions_plan"' if "footnote_mentions_plan" in have else "NULL"}, FALSE) AS footnote_mentions_plan,
                {c("footnote_plan_date", "DATE", "footnote_plan_adoption_date")},
                {c("source_url", "VARCHAR")}, {c("extraction_method", "VARCHAR")},
@@ -945,11 +1199,13 @@ def _create_trades(con, tables: set[str], stats: ReconcileStats | None = None) -
     con.execute(f"CREATE TABLE trades AS {select}")
     if {"plan_records", "llm_queue"} <= tables and "footnote_ids" in have:
         _fill_footnote_dates(con, stats or ReconcileStats())
+        _fill_plain_dates(con, stats or ReconcileStats())
     # Footnote dates read by the LLM: the row's values come from Form 4 XML, the date from the LLM.
     con.execute("""
         UPDATE trades SET llm_filled_fields = 'footnote_plan_adoption_date'
         WHERE footnote_plan_adoption_date IS NOT NULL AND llm_model IS NOT NULL AND llm_model <> ''""")
     _mark_superseded_trades(con, stats or ReconcileStats())
+    _check_prices(con)
     assert [r[0] for r in con.execute("DESCRIBE trades").fetchall()] == table.column_names
 
 
@@ -1000,6 +1256,31 @@ def _fill_footnote_dates(con, stats: ReconcileStats) -> None:
     con.execute("DROP TABLE fn_trades")
     con.execute("DROP TABLE fn_dates")
     stats.footnote_dates_not_adoptions = _drop_limit_dates(con)
+
+
+def _fill_plain_dates(con, stats: ReconcileStats) -> None:
+    """Dates such as "adopted on August 26,2008" that neither the loader nor the model gave (``plan_made_date``)."""
+    rows = con.execute("""
+        SELECT accession, footnote_id, passage_text FROM wh.llm_queue q
+        WHERE section = 'form4_footnote' AND accession IN (
+            SELECT accession FROM trades WHERE footnote_mentions_plan AND footnote_plan_adoption_date IS NULL)""").fetchall()
+    dated = [(a, f, d) for a, f, text in rows if (d := plan_made_date(text)) and d >= RULE_10B5_1]
+    if not dated:
+        return
+    con.execute("CREATE TEMP TABLE plain_dates (accession VARCHAR, footnote_id VARCHAR, d DATE)")
+    con.execute(
+        "INSERT INTO plain_dates SELECT unnest(?::VARCHAR[]), unnest(?::VARCHAR[]), unnest(?::DATE[])",
+        [list(c) for c in zip(*dated, strict=True)],
+    )
+    stats.footnote_dates_from_rule = con.execute("""
+        UPDATE trades SET footnote_plan_adoption_date = f.d
+        FROM (SELECT t.accession || ':' || t.row_key AS trade_id, min(p.d) AS d
+              FROM wh.trades t JOIN plain_dates p
+                ON p.accession = t.accession AND list_contains(t.footnote_ids, p.footnote_id)
+              GROUP BY 1 HAVING count(DISTINCT p.d) = 1) f
+        WHERE trades.trade_id = f.trade_id AND trades.footnote_plan_adoption_date IS NULL
+          AND f.d <= trades.transaction_date""").fetchone()[0]
+    con.execute("DROP TABLE plain_dates")
 
 
 def _drop_limit_dates(con) -> int:

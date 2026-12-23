@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-RELEASE_SCHEMA_VERSION = "1.4.0"
+RELEASE_SCHEMA_VERSION = "1.5.0"
 
 EDGAR_ARCHIVE = "https://www.sec.gov/Archives/edgar/data"
 
@@ -164,6 +164,27 @@ FILINGS = Table(
     ),
 )
 
+REVIEW_REASONS = (
+    "shares_differ",
+    "dates_differ",
+    "type_differs",
+    "other_field_differs",
+    "not_in_text",
+    "not_in_tags",
+    "shares_rescaled",
+    "name_from_text",
+    "modification_from_text",
+    "termination_after_filing",
+    "not_one_person",
+    "surname_only",
+    "adopted_or_intended",
+    "quote_not_in_text",
+    "date_not_in_text",
+    "end_date_not_in_text",
+    "date_after_filing",
+    "other_check",
+)
+
 PLANS = Table(
     name="plans",
     description=(
@@ -233,7 +254,8 @@ PLANS = Table(
         Column(
             "adoption_date",
             "date",
-            "Adoption date of the plan: equal to action_date for adoptions, taken from the matched adoption for terminations.",
+            "Adoption date of the plan: equal to action_date for adoptions, taken from the matched adoption for terminations, "
+            "or from the filing of the termination when the adoption is not in the data.",
         ),
         Column(
             "announced_date",
@@ -292,6 +314,20 @@ PLANS = Table(
             "xbrl_llm_agree",
             "boolean",
             "For events read from both XBRL tags and text: True when they match on dates and share counts. Empty when only one source exists.",
+        ),
+        Column(
+            "review_reason",
+            "string",
+            "Why needs_review is true, as one or more codes separated by semicolons. shares_differ, dates_differ, type_differs, other_field_differs: "
+            "the filing's tags and its text say different things. not_in_text: tagged, but not found in the text. not_in_tags: "
+            "found in the text of a filing whose tags lack it. shares_rescaled: the tag was 1,000 or 1,000,000 times too high. "
+            "name_from_text: the tag names someone else. modification_from_text: tagged as an adoption or termination, called a "
+            "modification in the text. termination_after_filing: dated after the filing. not_one_person: a group, a role, a trust "
+            "or a company. surname_only: the filing gives no first name there. adopted_or_intended: the 8-K may speak of a plan still "
+            "to come. quote_not_in_text, date_not_in_text, end_date_not_in_text: a check found the model's quote, or a date it gave, not "
+            "word for word in the text; a date that fails is left empty. date_after_filing: the model's date is after the filing. In a "
+            "filing with several plans these four may be about another of them. other_check: "
+            "none of these; mostly rows that a first comparison flagged and on which tag and text now agree.",
         ),
         Column(
             "n_trades_linked", "integer", "Trades linked to this plan in plan_trade_links (on adoption rows)."
@@ -370,6 +406,33 @@ TRADES = Table(
             "boolean",
             "True on the second and later reporting owners' rows of a jointly filed Form 4. They repeat the "
             "first owner's transaction, so leave them out when adding up shares across insiders.",
+        ),
+        Column(
+            "price_check",
+            "string",
+            "Open-market prices (codes P and S, not derivative) against other Form 4s for the same security within 10 days, "
+            "before and after the trade. unusual: more than 1.5 times above or below all of them. in_line: compared and not "
+            "unusual, which does not prove the price right. not_checked: fewer than two other Form 4s to compare with, or they "
+            "disagree with each other, or not an open-market trade with a price. The price itself is always as filed.",
+            required=True,
+            enum=("unusual", "in_line", "not_checked"),
+        ),
+        Column(
+            "price_check_reason",
+            "string",
+            "For unusual prices, the likely cause from fixed rules, not from reading the filing. decimal_point: 10, 100 or more times "
+            "off. share_count_or_total: the number of shares or the total value. option_exercise_price: the price of an option "
+            "exercise in the same filing. direction_contradicts_code: a sale marked acquired, or a purchase marked disposed. "
+            "transaction_year: fits other Form 4s if the trade was in the filing's year. unexplained: none of these; it can be "
+            "right, such as an offering price.",
+            enum=(
+                "decimal_point",
+                "share_count_or_total",
+                "option_exercise_price",
+                "direction_contradicts_code",
+                "transaction_year",
+                "unexplained",
+            ),
         ),
         Column(
             "footnote_mentions_plan", "boolean", "True when a footnote on this row refers to a 10b5-1 plan."

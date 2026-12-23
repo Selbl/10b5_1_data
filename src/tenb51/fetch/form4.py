@@ -85,6 +85,55 @@ def footnote_plan_date(text: str | None) -> date | None:
     return None if found in not_adoption_dates(text) else found
 
 
+# The same dates as filers also write them: "August 26,2008", "March 8th, 2021", "Febuary 12, 2024", "11-3-16"
+_LOOSE_DAY = (
+    r"(?!mary)(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*\d{1,2}(?:st|nd|rd|th)?\s*,?\s*(?:19|20)\d\d\b"
+    r"|\d{1,2}[/-]\d{1,2}[/-](?:20)?\d\d\b|20\d\d-\d{2}-\d{2}"
+)
+# Words that give the date to something other than the adoption
+_OTHER_EVENT = (
+    r"(?!\b(?:vest|grant|report(?!ing\s+(?:person|owner))|disclos|fil(?:ed|ing)|expir|terminat|trust\s+(?:dated|dtd|u)|grats?\b|"
+    r"prior\s+to|before|after|between|connection|design|anticipat|due\b|in\s+[a-z]+\s+\d{4}|divorce|through|until|amend|modif|cover|satisf|sale|sold)|(?<!\binc)(?<!\bltd)(?<!\bcorp)(?<!\bco)(?<!l\.p)(?<!\bmr)(?<!\bms)(?<!\bdr)(?<!\bjr)[.;]\s)"
+)
+_PLAN_MADE = re.compile(
+    r"(?:\b(?:plans?|programs?|instructions?|arrangements?)\b|10b-?5-?1(?:\(c\))?(?:\(1\))?(?:\s+(?:sales\s+|trading\s+)?agreement)?)"
+    r"[)\"\u201d\u2019'\s,]*(?:\([^)]{0,60}\)[\s,\"]*)?"
+    r"(?:(?:which|that|as|was|were|is|had\s+been|has\s+been|been|previously|originally|initially|duly|properly|the|"
+    r"reporting\s+person|he|she|they|it|I)\s+){0,6}"
+    r"(?:adopted|entered\s+into|established|dated|executed|signed|implemented|created)\b"
+    rf"(?:{_OTHER_EVENT}[^;]){{0,110}}?[\s,(]*(?P<day>{_LOOSE_DAY})"
+    rf"(?P<more>\s*,?\s*(?:and|&|or|to|through|,)\s*(?:(?:on|as\s+of|dated)\s+)?(?:{_LOOSE_DAY}))?",
+    re.I,
+)
+_AWARD_PLAN = re.compile(
+    r"\b(?:incentive|options?|equity|compensation|bonus|award|benefit|retirement|savings|deferred|employee\s+stock\s+purchase)\s+$",
+    re.I,
+)
+
+
+def _loose_date(text: str) -> date | None:
+    if m := re.match(r"([A-Za-z]{3})[a-z]*\.?\s*(\d{1,2})(?:st|nd|rd|th)?\s*,?\s*(\d{4})$", text.strip()):
+        text = f"{m[1]} {m[2]}, {m[3]}"
+    return parse_date(re.sub(r"^(\d{1,2})-(\d{1,2})-(\d{2,4})$", r"\1/\2/\3", text.strip()))
+
+
+def plan_made_date(text: str | None) -> date | None:
+    """The one day a footnote gives for making the plan, also in spellings ``footnote_plan_date`` misses.
+
+    For "plan dated March 8th, 2021" or "adopted by the Trust on August 26,2008". None if the
+    footnote gives two such days, or the day only as a limit.
+    """
+    t = " ".join((text or "").split("\nFootnote: ", 1)[-1].split())
+    if not mentions_plan(t):
+        return None
+    found = [m for m in _PLAN_MADE.finditer(t) if not _AWARD_PLAN.search(t[: m.start()])]
+    days = {_loose_date(m["day"]) for m in found}
+    if len(days) != 1 or any(m["more"] for m in found):
+        return None
+    day = days.pop()
+    return None if day in not_adoption_dates(t) else day
+
+
 def _bool(v: str | None) -> bool | None:
     if v is None:
         return None

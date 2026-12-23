@@ -75,3 +75,10 @@ companies, the price fits the close of another ticker the same company has used.
 - Yahoo: its terms forbid automated collection. Stooq: reported to need a key behind a CAPTCHA.
 
 No outside prices are stored in this repository.
+
+## The `price_check` column (from v2026.12.5)
+
+The rule uses only other Form 4s, never a closing price. `price_flag.py` tests it against the closes used above and writes
+`price_flag.json` and `price_flag_linked.csv`. Of the 193,225 open-market trades linked to a plan, 19 are `unusual`, 137,405
+`in_line` and 55,801 `not_checked`. Nine of the 19 can be compared with a close, and all nine are more than 1.5 times off.
+The rule misses 43 linked trades that are that far off, so `in_line` and `not_checked` do not mean correct.

@@ -132,6 +132,8 @@ def _derive(con: duckdb.DuckDBPyConnection, table: Table) -> None:
         con.execute(f'UPDATE "{name}" SET needs_review = coalesce(needs_review, FALSE)')
         if "xbrl_llm_agree" in cols:
             con.execute(f'UPDATE "{name}" SET needs_review = TRUE WHERE xbrl_llm_agree = FALSE')
+    if "review_reason" in cols:  # a reviewed correction may clear the flag
+        con.execute(f'UPDATE "{name}" SET review_reason = NULL WHERE NOT needs_review')
     if "confidence" in cols:
         con.execute(
             f'UPDATE "{name}" SET confidence = 1.0 WHERE confidence IS NULL '
@@ -462,6 +464,8 @@ def render_release_notes(
             f"{rstats.surnames_completed:,} plan reading(s) with a bare surname got the insider's full name. "
             f"{rstats.group_names_flagged:,} event(s) name a group or an unnamed role rather than one insider "
             '(such as "certain of our executive officers"); they are kept and flagged for review. '
+            f"{rstats.company_plans_dropped:,} reading(s) that name the company itself were left out as its own buyback. "
+            f"{rstats.footnote_dates_from_rule:,} trade row(s) got the adoption date of their footnote from a fixed rule. "
             f"{rstats.announced_dates:,} event(s) have an `announced_date` and "
             f"{rstats.events_with_notes:,} have `notes`.",
             "",

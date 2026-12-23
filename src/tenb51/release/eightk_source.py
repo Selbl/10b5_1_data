@@ -140,6 +140,15 @@ def load_eightk(con: duckdb.DuckDBPyConnection, results: Path) -> int:
             f"compression = 'gzip', columns = {{{spec}}})",
             [[str(p) for p in paths]],
         )
+    con.execute(
+        "CREATE TABLE eightk_review_flags (accession VARCHAR, insider_name VARCHAR, kind VARCHAR, field VARCHAR, note VARCHAR)"
+    )
+    flags = results / "review_flags.jsonl.gz"
+    if flags.exists() and (rows := _read(flags)):
+        con.executemany(
+            "INSERT INTO eightk_review_flags VALUES (?, ?, ?, ?, ?)",
+            [[r.get(k) for k in ("accession", "insider_name", "kind", "field", "note")] for r in rows],
+        )
     con.execute("CREATE TEMP TABLE eightk_verdicts (pos BIGINT, verdict VARCHAR)")
     if verdicts := screen_answers(results):
         con.executemany("INSERT INTO eightk_verdicts VALUES (?, ?)", verdicts)
