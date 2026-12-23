@@ -21,7 +21,7 @@ from tenb51.schema import SCHEMA_VERSION, PlanRecord, QueueItem
 
 # Bump whenever SYSTEM_PROMPT, build_user_prompt or LlmExtraction changes.
 # Cached results are keyed by it, so a bump re-extracts everything.
-PROMPT_VERSION = "2026-12-20.4"
+PROMPT_VERSION = "2026-12-22.1"  # .1: footnote prompts carry no filing date
 
 
 class LlmPlan(BaseModel):
@@ -178,9 +178,13 @@ adopt plans.
 
 
 def build_user_prompt(item: QueueItem) -> str:
+    # A Form 4 footnote is often repeated word for word on an insider's later filings. Without
+    # the filing date those prompts are identical and sent once (a third as many requests in
+    # the backfill). The date checks use the item's filed_date, not the prompt.
+    filed = "" if item.section == "form4_footnote" else f"Filed: {item.filed_date.isoformat()}\n"
     return (
         f"Form: {item.form}\n"
-        f"Filed: {item.filed_date.isoformat()}\n"
+        f"{filed}"
         f"Section: {item.section}\n"
         "Passage:\n"
         "<<<\n"

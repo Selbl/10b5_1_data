@@ -102,6 +102,14 @@ and none of the 65 adoption dates or the one termination is among them
 (`tests/test_backfill.py`). Skipped footnotes stay in the queue; `--all-footnotes` sends them.
 The weekly pipeline is unchanged. The 53% share comes from that one sample.
 
+### Footnote prompts carry no filing date
+
+Since prompt 2026-12-22.1 a footnote's prompt has no `Filed:` line, so the same footnote on
+an insider's later Form 4s is one request. On the fetched queue (2026-12-22) that cuts the
+dated footnotes from 219,752 distinct prompts to 76,471, and Haiku 5.5 from $23 / $51 to
+$13 / $29 (90% / no cache hits). The local 35B model scored the same on the labelled set
+with and without the date: footnotes 137/137 found, 135/136 adoption dates; 10-K/10-Q 45/45.
+
 Also sending the 59,000 Item 408 passages that have XBRL tags (a cross-check against the tags,
 not needed for the data) adds about 11% (Haiku: $3.50).
 
