@@ -1,0 +1,6 @@
+305 passages, 0 errors, prompt 2026-12-22.1
+passages that report an insider's plan: found 87 of 88, missed 1
+  forms 78 of 78
+  press releases 9 of 10
+passages that report none: extra plans in 1 of 213
+only intended, given as adopted: 4 of 4

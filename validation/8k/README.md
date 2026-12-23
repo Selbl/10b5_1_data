@@ -49,3 +49,11 @@ only intended (144 readings) are marked `intended_only`, 19 company buybacks are
 more unclear ones are marked `needs_review`. By that rule all 4 of the sample's intended plans are
 marked. Share counts were
 not checked one by one; a few are a monthly amount or one tranche rather than the plan's total.
+
+## The local model's answers, 2026-12-23
+
+New 8-Ks are read by Qwen 3.6 35B on the Mac (docs/automation.md). On the same 305 labelled passages,
+with prompt 2026-12-22.1, it finds 87 of the 88 that report an insider's plan and one plan in the 213 that report none;
+like Haiku, it gives the 4 plans only intended as adopted. The labels say only whether a passage reports a plan, so names, dates
+and share counts are not scored here. `local_model/` has the answers and the score;
+`score.py` scores any run.

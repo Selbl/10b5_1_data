@@ -1,0 +1,3 @@
+159 filings, 45 gold plans: precision 100% (45/45), recall 100% (45/45)
+  plan_date 45/45, plan_end_date 45/45, shares 44/45
+FIELD  0001467623-22-000015 Mr. Houston shares: want 2100000 got None
