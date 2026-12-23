@@ -13,10 +13,11 @@ import duckdb
 
 rel, here = Path(sys.argv[1]), Path(__file__).parent
 c = duckdb.connect()
+files = [str(f) for f in (rel / "trades.parquet", rel / "other_trades.parquet") if f.exists()]  # two files from v2026.12.7
 c.execute(f"attach '{sys.argv[2]}' as p (read_only)")
 c.execute(f"""create table t as select *, regexp_replace(upper(regexp_replace(trim(ticker),'^[A-Za-z ]+:','')),'[^A-Z0-9]','','g') as sym,
   trade_id in (select trade_id from '{rel}/plan_trade_links.parquet') as linked, price_check = 'unusual' as flagged
-from '{rel}/trades.parquet' where transaction_code in ('P','S') and not is_derivative and price > 0
+from read_parquet({files}) where transaction_code in ('P','S') and not is_derivative and price > 0
   and superseded_by is null and not coalesce(is_joint_filer_copy, false)""")
 c.execute("update t set sym='' where sym in ('NA','NONE','NULL','NOTAPPLICABLE') and upper(trim(ticker))<>'NA'")
 c.execute("create table cal as select distinct sd from p.closes")

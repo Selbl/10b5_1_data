@@ -7,7 +7,7 @@ re-extraction: every release re-applies them to freshly built tables.
 
     correction_id  unique ID, for example C0001
     status         accepted | pending | rejected (only accepted rows are applied)
-    table          plans | trades | filings | plan_trade_links | insiders | insider_companies | footnote_plans
+    table          plans | trades (for other_trades too) | filings | plan_trade_links | insiders | insider_companies | footnote_plans
     key            primary-key value; composite keys joined with "|"
     field          column to change, or __delete__ to drop the row
     old_value      value the reporter saw (optional; used to detect stale corrections)
@@ -98,6 +98,8 @@ def load_corrections(path: Path) -> list[Correction]:
         out = [Correction(**{k: (row.get(k) or "").strip() for k in CORRECTION_COLUMNS}) for row in reader]
     seen: set[str] = set()
     for c in out:
+        if c.table == "other_trades":  # split off after corrections, by the corrected values
+            c.table = "trades"
         if not c.correction_id:
             raise CorrectionError(f"{path}: a row has no correction_id")
         if c.correction_id in seen:
@@ -148,6 +150,10 @@ def apply_corrections(
             name = csv_path.stem
             if name not in TABLES:
                 raise CorrectionError(f"{csv_path}: no release table named {name}")
+            if name == "other_trades":
+                raise CorrectionError(
+                    f"{csv_path}: put the rows in trades.csv; the build decides which file they go to"
+                )
             if name not in tables:
                 continue
             report.additions[name] = _load_additions(con, name, csv_path)

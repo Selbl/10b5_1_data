@@ -83,7 +83,8 @@ def test_release_files_and_formats(warehouse, tmp_path, no_corrections):
     # 5 Alpha/Beta events, minus the superseded original 10-Q.
     assert res.row_counts["plans"] == 5
     assert res.row_counts["filings"] == 9  # 6 screened and the 3 Form 4s linked to a plan
-    assert res.row_counts["trades"] == 5
+    assert res.row_counts["trades"] == 4
+    assert res.row_counts["other_trades"] == 1  # John's trade without the checkbox
 
 
 def test_datapackage_matches_schema(warehouse, tmp_path, no_corrections):
@@ -364,6 +365,9 @@ def test_publish_to_site(warehouse, tmp_path, no_corrections):
     assert [r["version"] for r in index["releases"]] == ["v2027.01", "v2026.12", "v2026.11"]
     assert not (site / "data" / "v2026.10").exists()
     assert (site / "data" / "v2027.01" / "plans.parquet").exists()
+    # the large optional file is linked from the site, not copied to it
+    assert "other_trades" in index["releases"][0]["rows"]
+    assert not list((site / "data").rglob("other_trades.*"))
 
 
 def test_data_dictionary_in_docs_is_current():

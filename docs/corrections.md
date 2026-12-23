@@ -20,7 +20,7 @@ link to the filing that shows it.
    |---|---|
    | `correction_id` | Next free ID, `C0001`, `C0002`, ... Never reuse one. |
    | `status` | `accepted`, `pending` or `rejected`. Only `accepted` is applied. Keep rejected rows as a record. |
-   | `table` | `plans`, `trades`, `filings`, `plan_trade_links`, `insiders`, `insider_companies` or `footnote_plans` |
+   | `table` | `plans`, `trades` (also for a row in `other_trades`), `filings`, `plan_trade_links`, `insiders`, `insider_companies` or `footnote_plans` |
    | `key` | The row's primary key. For `plan_trade_links`, `plan_id|trade_id`; for `insider_companies`, `insider_id|issuer_cik`; for `footnote_plans`, `insider_id|issuer_cik|adoption_date`. |
    | `field` | Column to change, or `__delete__` to remove the row |
    | `old_value` | The value in the release. If the data later change and no longer match, the correction is skipped and reported as stale instead of overwriting new data. |

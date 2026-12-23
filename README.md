@@ -7,7 +7,8 @@ officers and directors of US public companies, built only from public SEC EDGAR 
   tags and, for every filing, from the text of the plan passage (Item 9B / Part II Item 5)
   by a local open-weight language model, with tag/LLM disagreements flagged for review.
 - **Form 4 trades** from the SEC Insider Transactions Data Sets, including the Rule 10b5-1
-  checkbox (`AFF10B5ONE`) and plan-related footnotes.
+  checkbox (`AFF10B5ONE`) and plan-related footnotes. `trades` has the plan trades; every other Form 4 trade is in
+  `other_trades`, a large optional file with the same columns.
 
 Tables carry CIKs, tickers and accession numbers, so researchers can merge their own
 licensed data (CRSP, Compustat, etc.). No licensed data is redistributed here.

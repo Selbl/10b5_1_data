@@ -6,15 +6,15 @@ Frictionless ``datapackage.json`` and the column order of every released file.
 The public schema is deliberately separate from the pipeline's warehouse
 models in ``tenb51.schema``: researchers cite and script against these column
 names, so they only change with a ``RELEASE_SCHEMA_VERSION`` bump (minor for
-additions, major for renames or removals). ``reconcile.py`` maps warehouse
+additions, major for renames, removals or rows moved to another table). ``reconcile.py`` maps warehouse
 columns onto these.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
-RELEASE_SCHEMA_VERSION = "1.5.0"
+RELEASE_SCHEMA_VERSION = "2.0.0"
 
 EDGAR_ARCHIVE = "https://www.sec.gov/Archives/edgar/data"
 
@@ -38,6 +38,9 @@ class Table:
     primary_key: tuple[str, ...]
     columns: tuple[Column, ...]
     foreign_keys: tuple[tuple[str, str, str], ...] = field(default=())  # (column, table, column)
+    optional: bool = (
+        False  # a large file most readers can skip; the browse site links to it but does not hold it
+    )
 
     @property
     def column_names(self) -> list[str]:
@@ -360,7 +363,13 @@ PLANS = Table(
 
 TRADES = Table(
     name="trades",
-    description="Form 4 transactions by insiders of issuers that appear in the plans table.",
+    description=(
+        "Plan trades only: Form 4 transactions that are linked to a plan (plan_trade_links), have a footnote that "
+        "mentions a 10b5-1 plan, or are on a Form 4 with the 10b5-1 checkbox ticked. The checkbox covers a whole form, "
+        "so grants (A), shares withheld for tax (F), returns to the company (D), inheritances (W) and voting-trust "
+        "moves (Z) with neither a link nor such a footnote are in other_trades. All other Form 4 transactions are "
+        "there too, with the same columns: stack the two files for every trade."
+    ),
     primary_key=("trade_id",),
     foreign_keys=(("insider_id", "insiders", "insider_id"),),
     columns=(
@@ -443,6 +452,17 @@ TRADES = Table(
     ),
 )
 
+OTHER_TRADES = replace(
+    TRADES,
+    name="other_trades",
+    description=(
+        "Optional and large: every Form 4 transaction collected that is not in trades, so with no sign of a 10b5-1 plan. "
+        "Same columns and trade_id as trades, and no row is in both. You need it only to compare plan trades with other "
+        "insider trades. Before April 2023 Form 4s had no checkbox, so some of these may have been under a plan."
+    ),
+    optional=True,
+)
+
 PLAN_TRADE_LINKS = Table(
     name="plan_trade_links",
     description="Links between plans and the Form 4 trades executed under them. Links are inferred; see link_method.",
@@ -471,7 +491,7 @@ PLAN_TRADE_LINKS = Table(
 
 INSIDERS = Table(
     name="insiders",
-    description="One row per insider appearing in plans or trades.",
+    description="One row per insider appearing in plans, trades or other_trades.",
     primary_key=("insider_id",),
     columns=(
         Column(
@@ -488,7 +508,7 @@ INSIDERS = Table(
         Column("issuer_ciks", "string", "Semicolon-separated CIKs of issuers this insider appears with."),
         Column("latest_title", "string", "Most recent title disclosed in a plan event."),
         Column("n_plan_events", "integer", "Plan events for this insider in the release."),
-        Column("n_trades", "integer", "Form 4 trades for this insider in the release."),
+        Column("n_trades", "integer", "Form 4 trades for this insider, in trades and other_trades together."),
     ),
 )
 
@@ -522,7 +542,11 @@ INSIDER_COMPANIES = Table(
         Column("first_seen_date", "date", "Filing date of the first filing that names them at this company."),
         Column("last_seen_date", "date", "Filing date of the last filing that names them at this company."),
         Column("n_plan_events", "integer", "Plan events for this insider at this company."),
-        Column("n_trades", "integer", "Form 4 trades for this insider at this company."),
+        Column(
+            "n_trades",
+            "integer",
+            "Form 4 trades for this insider at this company, in trades and other_trades together.",
+        ),
     ),
 )
 
@@ -605,7 +629,17 @@ FOOTNOTE_PLANS = Table(
 )
 
 TABLES: dict[str, Table] = {
-    t.name: t for t in (FILINGS, PLANS, TRADES, PLAN_TRADE_LINKS, INSIDERS, INSIDER_COMPANIES, FOOTNOTE_PLANS)
+    t.name: t
+    for t in (
+        FILINGS,
+        PLANS,
+        TRADES,
+        OTHER_TRADES,
+        PLAN_TRADE_LINKS,
+        INSIDERS,
+        INSIDER_COMPANIES,
+        FOOTNOTE_PLANS,
+    )
 }
 
 # Types used when casting into DuckDB.

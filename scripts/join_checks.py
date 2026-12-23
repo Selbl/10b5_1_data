@@ -16,6 +16,8 @@ c = duckdb.connect()
 pkg = {r["name"]: r["schema"] for r in json.loads((R / "datapackage.json").read_text())["resources"]}
 for t in pkg:
     c.execute(f"create view {t} as select * from '{R}/{t}.parquet'")
+both = " union all by name ".join(f"select * from {t}" for t in ("trades", "other_trades") if t in pkg)
+c.execute(f"create view all_trades as {both}")  # trades alone has every trade before v2026.12.7
 res = {"release": R.name, "checks": []}
 
 
@@ -55,6 +57,7 @@ FK = [
     ("plans", "possible_repeat_of", "plans", "plan_event_id"),
     ("trades", "insider_id", "insiders", "insider_id"),
     ("trades", "insider_id, issuer_cik", "insider_companies", "insider_id, issuer_cik"),
+    *([("other_trades", "insider_id", "insiders", "insider_id"), ("other_trades", "insider_id, issuer_cik", "insider_companies", "insider_id, issuer_cik")] if "other_trades" in pkg else []),
     ("plan_trade_links", "plan_id", "plans", "plan_id"),
     ("plan_trade_links", "trade_id", "trades", "trade_id"),
     ("footnote_plans", "insider_id", "insiders", "insider_id"),
@@ -69,19 +72,29 @@ for a, ak, b, bk in FK:
 c.execute("create temp table reps as select plan_event_id, issuer_cik, unnest(string_split(repeat_accessions, ';')) accession from plans where repeat_accessions is not null")  # fmt: skip
 check("links between tables", "plans.repeat_accessions are in filings", "select * from reps where trim(accession) not in (select accession from filings)", count("reps"))  # fmt: skip
 check("links between tables", "a trade linked to a plan has its Form 4 in filings", "select distinct t.accession from plan_trade_links join trades t using (trade_id) where t.accession not in (select accession from filings)", "select count(distinct t.accession) from plan_trade_links join trades t using (trade_id)")  # fmt: skip
-check("links between tables", "every insider is used in plans or trades", "select * from insiders where insider_id not in (select insider_id from plans union select insider_id from trades)", count("insiders"))  # fmt: skip
+check("links between tables", "every insider is used in plans or a trades file", "select * from insiders where insider_id not in (select insider_id from plans union select insider_id from all_trades)", count("insiders"))  # fmt: skip
 check("links between tables", "every listed 8-K and Form 4 is used", """select * from filings where form not like '10-%' and accession not in
     (select filing_accession from plans union select trim(accession) from reps union select accession from trades)""", count("filings", "form not like '10-%'"))  # fmt: skip
+
+# the two files of trades
+if "other_trades" in pkg:
+    SIGN = """(trade_id in (select trade_id from plan_trade_links) or coalesce(footnote_mentions_plan, false) or footnote_plan_adoption_date is not null
+        or (coalesce(rule_10b5_1_checkbox, false) and coalesce(transaction_code, '') not in ('A', 'D', 'F', 'W', 'Z')))"""
+    check("two files of trades", "no trade_id is in both", "select trade_id from trades intersect select trade_id from other_trades", count("all_trades"))  # fmt: skip
+    check("two files of trades", "every row of trades has a sign of a plan", f"select * from trades where not {SIGN}", count("trades"))
+    check("two files of trades", "no row of other_trades has one", f"select * from other_trades where {SIGN}", count("other_trades"))
+    same = [[(f["name"], f["type"]) for f in pkg[t]["fields"]] for t in ("trades", "other_trades")]
+    assert same[0] == same[1], "the two files have different columns"
 
 # one fact stored in two places
 check("same fact twice", "plan and its filing: same company, form and date", "select p.plan_event_id, p.issuer_cik, f.issuer_cik f_cik, p.filing_form, f.form, p.filing_date, f.filing_date f_date from plans p join filings f on p.filing_accession = f.accession where p.issuer_cik <> f.issuer_cik or p.filing_form <> f.form or p.filing_date <> f.filing_date", count("plans"))  # fmt: skip
 check("same fact twice", "trade and its filing: same company, form and date", "select t.trade_id, t.issuer_cik, f.issuer_cik f_cik, t.form, f.form f_form, t.filing_date, f.filing_date f_date from trades t join filings f using (accession) where t.issuer_cik <> f.issuer_cik or t.form <> f.form or t.filing_date <> f.filing_date", "select count(*) from trades join filings using (accession)")  # fmt: skip
-check("same fact twice", "a trade's Form 4 is one company's", "select accession, count(distinct issuer_cik) n from trades group by 1 having n > 1", "select count(distinct accession) from trades")  # fmt: skip
+check("same fact twice", "a trade's Form 4 is one company's", "select accession, count(distinct issuer_cik) n from all_trades group by 1 having n > 1", "select count(distinct accession) from all_trades")  # fmt: skip
 check("same fact twice", "no plan comes from a filing an amendment replaced", "select p.plan_event_id, f.accession, f.superseded_by from plans p join filings f on p.filing_accession = f.accession where f.superseded_by is not null", count("plans"))  # fmt: skip
-for t in ("plans", "trades", "footnote_plans"):
+for t in ("plans", "all_trades", "footnote_plans"):
     check("same fact twice", f"{t}: insider_id is cik:<insider_cik>", f"select * from {t} where (insider_cik is not null and insider_id <> 'cik:' || insider_cik) or (insider_cik is null and insider_id like 'cik:%')", count(t))  # fmt: skip
 check("same fact twice", "insiders.n_plan_events is the number of plan rows", "select insider_id, any_value(n_plan_events) said, count(p.plan_event_id) got from insiders i left join plans p using (insider_id) group by 1 having coalesce(said, 0) <> got", count("insiders"))  # fmt: skip
-check("same fact twice", "insiders.n_trades is the number of trade rows", "with t as (select insider_id, count(*) n from trades group by 1) select insider_id, n_trades said, coalesce(n, 0) got from insiders left join t using (insider_id) where coalesce(n_trades, 0) <> coalesce(n, 0)", count("insiders"))  # fmt: skip
+check("same fact twice", "insiders.n_trades is the number of trade rows", "with t as (select insider_id, count(*) n from all_trades group by 1) select insider_id, n_trades said, coalesce(n, 0) got from insiders left join t using (insider_id) where coalesce(n_trades, 0) <> coalesce(n, 0)", count("insiders"))  # fmt: skip
 check("same fact twice", "filings.n_plan_events is the number of plan rows", "with p as (select filing_accession accession, count(*) n from plans group by 1) select accession, form, n_plan_events said, coalesce(n, 0) got, repeat from filings left join p using (accession) left join (select distinct trim(accession) accession, true repeat from reps) using (accession) where coalesce(n_plan_events, 0) <> coalesce(n, 0)", count("filings"))  # fmt: skip
 check("same fact twice", "plans.n_trades_linked is the number of links", "with l as (select plan_id, count(*) n from plan_trade_links group by 1) select plan_event_id, n_trades_linked said, coalesce(n, 0) got from plans left join l using (plan_id) where action = 'adopt' and coalesce(n_trades_linked, 0) <> coalesce(n, 0)", count("plans", "action = 'adopt'"))  # fmt: skip
 check("same fact twice", "plans.n_filings_disclosing counts the filing and its repeats", "select plan_event_id, n_filings_disclosing said, 1 + len(string_split(repeat_accessions, ';')) got from plans where n_filings_disclosing <> 1 + coalesce(len(string_split(repeat_accessions, ';')), 0)", count("plans"))  # fmt: skip
@@ -155,8 +168,8 @@ for lim in (1.01, 2, 10):
 MERGES = {
     "plans + filings": ("plans", "select count(*) from plans p left join filings f on p.filing_accession = f.accession"),
     "plans + insiders": ("plans", "select count(*) from plans left join insiders using (insider_id)"),
-    "trades + insiders": ("trades", "select count(*) from trades left join insiders using (insider_id)"),
-    "trades + insider_companies": ("trades", "select count(*) from trades left join insider_companies using (insider_id, issuer_cik)"),
+    "trades and other_trades + insiders": ("all_trades", "select count(*) from all_trades left join insiders using (insider_id)"),
+    "trades and other_trades + insider_companies": ("all_trades", "select count(*) from all_trades left join insider_companies using (insider_id, issuer_cik)"),
     "plan_trade_links + trades": ("plan_trade_links", "select count(*) from plan_trade_links join trades using (trade_id)"),
     "plan_trade_links + plans (all rows)": ("plan_trade_links", "select count(*) from plan_trade_links join plans using (plan_id)"),
     "plan_trade_links + plans (action = adopt)": ("plan_trade_links", "select count(*) from plan_trade_links join plans using (plan_id) where action = 'adopt'"),

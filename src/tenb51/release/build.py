@@ -37,7 +37,14 @@ from . import corrections as corr
 from .dictionary import render_data_dictionary
 from .eightk_source import has_eightk, load_eightk
 from .public_schema import EDGAR_ARCHIVE, RELEASE_SCHEMA_VERSION, TABLES, Table
-from .reconcile import ReconcileStats, _wh_tables, build_dependents, count_filing_events, reconcile
+from .reconcile import (
+    ReconcileStats,
+    _wh_tables,
+    build_dependents,
+    count_filing_events,
+    reconcile,
+    split_trades,
+)
 from .trust_source import load_trusts
 
 VERSION_RE = re.compile(r"^v(\d{4})\.(0[1-9]|1[0-2])(?:\.(\d+))?$")
@@ -120,6 +127,7 @@ def stage_tables(
         con, corrections_dir, {"filings", "insiders", "insider_companies", "footnote_plans"}, report
     )
     count_filing_events(con)
+    split_trades(con)
     return stats, report
 
 
@@ -346,7 +354,7 @@ def datapackage(version: str, files: dict[str, dict], released: str) -> dict:
 
 def release_stats(con: duckdb.DuckDBPyConnection) -> dict:
     s: dict = {}
-    for name in ("plans", "trades"):
+    for name in ("plans", "trades", "other_trades"):
         row = con.execute(
             f"SELECT count(*), count(*) FILTER (WHERE is_llm_extracted), "
             f'count(*) FILTER (WHERE needs_review), count(*) FILTER (WHERE corrected) FROM "{name}"'
@@ -371,7 +379,9 @@ def release_stats(con: duckdb.DuckDBPyConnection) -> dict:
     s["filings_by_form"] = con.execute(
         "SELECT split_part(form, '/', 1) f, count(*) FROM filings GROUP BY f ORDER BY f"
     ).fetchall()
-    s["last_form4"] = con.execute("SELECT max(filing_date) FROM trades").fetchone()[0]
+    s["last_form4"] = con.execute(
+        "SELECT max(d) FROM (SELECT max(filing_date) d FROM trades UNION ALL SELECT max(filing_date) FROM other_trades)"
+    ).fetchone()[0]
     s["filing_date_range"] = con.execute(
         "SELECT min(filing_date), max(filing_date) FROM filings WHERE form LIKE '10-%'"
     ).fetchone()
@@ -387,7 +397,7 @@ def render_release_notes(
     scoreboard: str | None,
     rstats: ReconcileStats | None = None,
 ) -> str:
-    p, t = stats["plans"], stats["trades"]
+    p, t, o = stats["plans"], stats["trades"], stats["other_trades"]
     lo, hi = stats["filing_date_range"]
     lines = [
         f"# Release {version}",
@@ -400,6 +410,10 @@ def render_release_notes(
         "|---|---:|---:|---:|---:|",
         f"| plans | {p['rows']:,} | {p['llm_rows']:,} | {p['needs_review']:,} | {p['corrected']:,} |",
         f"| trades | {t['rows']:,} | {t['llm_rows']:,} | {t['needs_review']:,} | {t['corrected']:,} |",
+        f"| other_trades | {o['rows']:,} | {o['llm_rows']:,} | {o['needs_review']:,} | {o['corrected']:,} |",
+        "",
+        "`trades` has the plan trades: linked to a plan, with a footnote about one, or on a Form 4 with the 10b5-1 "
+        "box ticked. `other_trades` is optional and has every other Form 4 trade, with the same columns.",
         "",
         "`extraction_passages`, `extraction_runs` and `extraction_records` hold the passages the language "
         "model read and what it answered, before reconciliation (docs/reproduce.md).",
@@ -604,7 +618,7 @@ def build_release(
         "license": LICENSE["name"],
         "tables": files,
         "extraction": extraction,
-        "stats": {"plans": stats["plans"], "trades": stats["trades"]},
+        "stats": {k: stats[k] for k in ("plans", "trades", "other_trades")},
         "corrections": report.as_dict(),
         "reconciliation": {k: v for k, v in vars(rstats).items() if k != "notes"},
         "warnings": problems,

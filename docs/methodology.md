@@ -14,15 +14,17 @@ trading arrangement during the quarter, with the person's name and title, the da
 the plan's duration and the aggregate number of securities covered. Some companies
 made similar disclosures voluntarily before then.
 
-The dataset has seven tables:
+The dataset has eight tables. Most work needs only plan trades, so Form 4 trades are split in two:
+**`trades` has the plan trades, `other_trades` has all the rest and is optional.**
 
 | Table | One row per |
 |---|---|
 | `plans` | disclosed adoption, modification or termination |
 | `filings` | 10-K, 10-Q or amendment screened, and each 8-K or Form 4 that reflects a plan |
-| `trades` | Form 4 transaction collected for insiders of screened issuers |
+| `trades` | Form 4 transaction with a sign of a 10b5-1 plan: a link, a footnote or the checkbox |
+| `other_trades` | every other Form 4 transaction collected, with the same columns (large, optional) |
 | `plan_trade_links` | inferred link between a plan and a trade executed under it |
-| `insiders` | insider appearing in plans or trades |
+| `insiders` | insider appearing in plans, trades or other_trades |
 | `insider_companies` | insider and company, with title and first and last dates seen there |
 | `footnote_plans` | insider, company and plan adoption date given in a Form 4 footnote, with what was traded so far |
 
@@ -226,7 +228,7 @@ Other reconciliation rules:
 - **Which filings are listed.** Every 10-K and 10-Q screened; an 8-K only if it reports a released
   plan, as its source or as a repeat; a Form 4 only if a trade in it is linked to a plan or its
   footnote gives a plan's adoption date. A Form 4 with the 10b5-1 box ticked but no plan to link it
-  to is in `trades` only.
+  to is in `trades` only, and any other Form 4 in `other_trades` only.
 
 ## 5. Linking trades to plans
 
@@ -245,6 +247,20 @@ A trade is linked to a plan when either:
 Superseded Form 4 rows are not linked, nor are grants (code A) and shares withheld for tax (F): the
 checkbox covers the whole Form 4. Links are only made when the insider's plan disclosure was matched to a Form 4 CIK.
 The checkbox exists only on Forms 4 filed from April 2023.
+
+### Two files of trades
+
+`trades` keeps a row if it is linked to a plan, if its own footnote mentions a 10b5-1 plan or gives a plan's
+adoption date, or if its Form 4 has the 10b5-1 checkbox ticked. The checkbox covers the whole form, so with
+nothing else it does not keep grants (code A), returns to the company (D), shares withheld for tax (F),
+inheritances (W) and voting-trust moves (Z). Everything else goes to `other_trades`, with the same columns and
+`trade_id`. No row is in both, and the two stacked are all the trades collected. A 4/A and the row it replaces
+can be in different files.
+
+The split is the last step of a build. Links, `plan_outcome`, `price_check`, `insiders`, `insider_companies` and
+their `n_trades` are worked out from all trades. In particular, `possible_trades` rests on trades that are in
+`other_trades`. A trade there can still have been under a plan: before April 2023 there was no checkbox,
+and a footnote was voluntary.
 
 ### What happened to each plan
 

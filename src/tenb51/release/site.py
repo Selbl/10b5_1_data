@@ -36,7 +36,7 @@ def publish_to_site(
     if dest.exists():
         shutil.rmtree(dest)
     dest.mkdir(parents=True)
-    for name in TABLES:
+    for name in (n for n, t in TABLES.items() if not t.optional):  # GitHub Pages is too small for the rest
         for suffix in (".parquet", ".csv.gz"):
             src = release_dir / f"{name}{suffix}"
             if src.exists():

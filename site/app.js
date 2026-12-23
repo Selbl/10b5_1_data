@@ -7,6 +7,12 @@ import * as duckdb from "https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.30.0
 
 const PAGE = 50;
 const TABLES = ["plans", "trades", "plan_trade_links", "filings", "insiders", "insider_companies", "footnote_plans"];
+// Every Form 4 trade with no sign of a plan. Too large for this site, which only links to it.
+const OPTIONAL_TABLE = "other_trades";
+const TABLE_NOTE = {
+  trades: "Plan trades: linked to a plan, with a footnote about one, or on a Form 4 with the 10b5-1 box ticked.",
+  other_trades: "Optional: every other Form 4 trade, with the same columns. Needed only to compare plan trades with the rest.",
+};
 const ACTION_LABEL = { adopt: "Adopted", terminate: "Terminated", modify: "Modified" };
 const TYPE_LABEL = { rule10b5_1: "Rule 10b5-1", non_rule10b5_1: "Non-Rule", unknown: "Type unknown" };
 const METHOD_LABEL = { xbrl: "XBRL", form4_xml: "Form 4", llm: "LLM", manual: "Corrected" };
@@ -111,7 +117,8 @@ function renderReleaseLine() {
   const rows = r.rows || {};
   $("release-line").innerHTML =
     `Release <strong>${esc(r.version)}</strong>, published ${esc(r.released)}${doi} · ` +
-    `${fmtNum(rows.plans)} plan events, ${fmtNum(rows.trades)} Form 4 trades. ` +
+    `${fmtNum(rows.plans)} plan events, ${fmtNum(rows.trades)} plan trades` +
+    `${rows[OPTIONAL_TABLE] ? ` (${fmtNum(rows[OPTIONAL_TABLE])} other Form 4 trades in a separate file)` : ""}. ` +
     `<a href="#/download">Download and cite</a>`;
   $("footer-release").textContent = `Release ${r.version}, schema ${r.schema_version}.`;
   $("nav-repo").href = repoUrl();
@@ -246,11 +253,17 @@ function renderDownload() {
   const r = state.release;
   const base = `data/${r.version}/`;
   const ghRelease = `${repoUrl()}/releases/tag/${r.version}`;
+  const ghFiles = `${repoUrl()}/releases/download/${r.version}/`;
+  const tableNote = (t) => (TABLE_NOTE[t] ? `<span class="sub">${esc(TABLE_NOTE[t])}</span>` : "");
   $("downloads").innerHTML = `<div class="table-wrap"><table class="data downloads"><thead><tr>
       <th>Table</th><th class="num">Rows</th><th>Parquet</th><th>CSV</th></tr></thead><tbody>` +
-    TABLES.map((t) => `<tr><td><code>${t}</code></td><td class="num">${fmtNum((r.rows || {})[t])}</td>
+    TABLES.map((t) => `<tr><td class="wrap-cell"><code>${t}</code>${tableNote(t)}</td><td class="num">${fmtNum((r.rows || {})[t])}</td>
       <td><a href="${base}${t}.parquet" download>${t}.parquet</a></td>
       <td><a href="${base}${t}.csv.gz" download>${t}.csv.gz</a></td></tr>`).join("") +
+    ((r.rows || {})[OPTIONAL_TABLE] ? `<tr><td class="wrap-cell"><code>${OPTIONAL_TABLE}</code>${tableNote(OPTIONAL_TABLE)}</td>
+      <td class="num">${fmtNum(r.rows[OPTIONAL_TABLE])}</td>
+      <td><a href="${ghFiles}${OPTIONAL_TABLE}.parquet">${OPTIONAL_TABLE}.parquet</a></td>
+      <td><a href="${ghFiles}${OPTIONAL_TABLE}.csv.gz">${OPTIONAL_TABLE}.csv.gz</a></td></tr>` : "") +
     `</tbody></table></div>
     <p>Also in this release: <a href="${base}DATA_DICTIONARY.md">data dictionary</a>,
       <a href="${base}RELEASE_NOTES.md">release notes</a>, <a href="${base}datapackage.json">datapackage.json</a>,

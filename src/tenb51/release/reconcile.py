@@ -96,6 +96,9 @@ RULE_10B5_1 = dt.date(2000, 10, 23)  # in force from this day
 REPORT_DAYS = 215  # a plan is reported in the next 10-Q or 10-K
 # Grants and shares withheld for tax: the checkbox, and often a footnote, covers the whole Form 4
 NOT_PLAN_TRADES = "('A', 'F')"
+# Transactions the insider does not trade in: grants, returns to the company, tax withholding, inheritances and
+# voting trusts. The checkbox covers the whole Form 4, so on these it is no sign of a plan by itself.
+CHECKBOX_SAYS_NOTHING = "('A', 'D', 'F', 'W', 'Z')"
 # How far a tagged share count is off when its scale was set wrong.
 SCALES = (1_000, 1_000_000)
 # A Form 4 is due two business days after the trade; with a weekend, four days.
@@ -1736,6 +1739,17 @@ def reconcile(con: duckdb.DuckDBPyConnection, corrections: list[Correction] = ()
     _create_from_dicts(con, "plans", events)
     _create_trades(con, tables, stats)
     return stats
+
+
+def split_trades(con: duckdb.DuckDBPyConnection) -> None:
+    """Move trades with no sign of a plan to ``other_trades``. Runs last: everything else needs all trades."""
+    con.execute(f"""
+        CREATE OR REPLACE TABLE other_trades AS SELECT * FROM trades
+        WHERE trade_id NOT IN (SELECT trade_id FROM plan_trade_links)
+          AND NOT coalesce(footnote_mentions_plan, FALSE) AND footnote_plan_adoption_date IS NULL
+          AND NOT (coalesce(rule_10b5_1_checkbox, FALSE)
+                   AND coalesce(transaction_code, '') NOT IN {CHECKBOX_SAYS_NOTHING})""")
+    con.execute("DELETE FROM trades WHERE trade_id IN (SELECT trade_id FROM other_trades)")
 
 
 def build_dependents(con: duckdb.DuckDBPyConnection, after_links=None) -> None:

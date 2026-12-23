@@ -23,7 +23,12 @@ def render_data_dictionary(version: str | None = None) -> str:
         "Join keys: `issuer_cik` (all tables) to your own Compustat, CRSP or other data through a CIK link; "
         "`ticker` is provided for convenience but changes over time. `plans.plan_id` joins to "
         "`plan_trade_links.plan_id`, and `trade_id` joins links to `trades`. `insider_id` joins plans, "
-        "trades, insiders, insider_companies and footnote_plans.",
+        "trades, other_trades, insiders, insider_companies and footnote_plans.",
+        "",
+        "Form 4 trades come in two files. **`trades` has the plan trades** and is the one most work needs. "
+        "**`other_trades` has every other Form 4 trade** and is optional and much larger. They have the same columns and "
+        "share no row, so stacking them gives all trades: "
+        "`SELECT * FROM 'trades.parquet' UNION ALL SELECT * FROM 'other_trades.parquet'`.",
         "",
         "## Tables",
         "",

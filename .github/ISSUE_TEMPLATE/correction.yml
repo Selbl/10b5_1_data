@@ -32,14 +32,14 @@ body:
     id: table
     attributes:
       label: Table
-      options: [plans, trades, plan_trade_links, filings, insiders, insider_companies, footnote_plans]
+      options: [plans, trades, other_trades, plan_trade_links, filings, insiders, insider_companies, footnote_plans]
     validations:
       required: true
   - type: input
     id: key
     attributes:
       label: Row ID
-      description: plan_event_id for plans, trade_id for trades, accession for filings. Leave empty for a missing row.
+      description: plan_event_id for plans, trade_id for trades and other_trades, accession for filings. Leave empty for a missing row.
       placeholder: 0001234567-24-000123:01
   - type: input
     id: field

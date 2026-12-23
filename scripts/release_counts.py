@@ -22,6 +22,8 @@ tables = [
     "extraction_runs",
     "extraction_records",
 ]
+if (pathlib.Path(R) / "other_trades.parquet").exists():  # from v2026.12.7 trades has plan trades only
+    tables.insert(2, "other_trades")
 for t in tables:
     c.execute(f"create view {t} as select * from '{R}/{t}.parquet'")
 res = {
@@ -94,14 +96,25 @@ run(
     "select link_method, count(*) links, count(distinct plan_id) plans from plan_trade_links group by 1 order by 1",
 )
 run("6b_plans_with_a_link", "select count(distinct plan_id) plans_with_a_link from plan_trade_links")
+both = " union all by name ".join(f"select * from {t}" for t in ("trades", "other_trades") if t in tables)
+c.execute(f"create view all_trades as {both}")
+if "other_trades" in tables:
+    run(
+        "7a2_two_files_of_trades_by_code",
+        "select transaction_code, (select count(*) from trades t where t.transaction_code is not distinct from a.transaction_code) trades, count(*) - trades other_trades from all_trades a group by 1 order by count(*) desc",
+    )
+    run(
+        "7a3_why_a_row_is_in_trades",
+        "select case when trade_id in (select trade_id from plan_trade_links) then '1 linked to a plan' when footnote_mentions_plan or footnote_plan_adoption_date is not null then '2 not linked, footnote about a plan' else '3 checkbox only' end why, count(*) rows from trades group by 1 order by 1",
+    )
 run("7a_row_counts", " union all ".join(f"select '{t}' table_name, count(*) rows from {t}" for t in tables))
 run(
     "7b_trades_transaction_years",
-    "select min(year(transaction_date)) first_year, max(year(transaction_date)) last_year from trades",
+    "select min(year(transaction_date)) first_year, max(year(transaction_date)) last_year from all_trades",
 )
 run(
     "7b2_trades_transaction_dates_outside_2001_to_filing",
-    "select count(*) filter (where transaction_date < date '2001-01-01') before_2001, count(*) filter (where transaction_date > filing_date) after_filing_date, quantile_disc(year(transaction_date), 0.001) year_p0_1, quantile_disc(year(transaction_date), 0.999) year_p99_9 from trades",
+    "select count(*) filter (where transaction_date < date '2001-01-01') before_2001, count(*) filter (where transaction_date > filing_date) after_filing_date, quantile_disc(year(transaction_date), 0.001) year_p0_1, quantile_disc(year(transaction_date), 0.999) year_p99_9 from all_trades",
 )
 run(
     "7c2_footnote_plan_adoption_dates_outside_1999_to_2026",
