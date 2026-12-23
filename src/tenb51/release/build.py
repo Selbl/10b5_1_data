@@ -101,10 +101,16 @@ def stage_tables(
     insiders are derived, so a deleted or added plan is reflected everywhere. Corrections to
     filings come last, once the 8-Ks and Form 4s behind the plans are in.
     """
-    stats = reconcile(con)
+    fixes = corr.load_corrections(corrections_dir / "corrections.csv")
+    stats = reconcile(con, fixes)
     for name in CORE:
         _derive(con, TABLES[name])
     report = corr.apply_corrections(con, corrections_dir, CORE)
+    # These went in before the plans got their IDs: the table already had the values, or no longer has the row.
+    early = [c for c in (*report.already_applied, *report.missing_row) if c in stats.corrected_early]
+    report.applied = sorted([*report.applied, *early])
+    report.already_applied = [c for c in report.already_applied if c not in stats.corrected_early]
+    report.missing_row = [c for c in report.missing_row if c not in stats.corrected_early]
     build_dependents(
         con, after_links=lambda: corr.apply_corrections(con, corrections_dir, {"plan_trade_links"}, report)
     )
@@ -131,7 +137,9 @@ def _derive(con: duckdb.DuckDBPyConnection, table: Table) -> None:
     if "needs_review" in cols:
         con.execute(f'UPDATE "{name}" SET needs_review = coalesce(needs_review, FALSE)')
         if "xbrl_llm_agree" in cols:
-            con.execute(f'UPDATE "{name}" SET needs_review = TRUE WHERE xbrl_llm_agree = FALSE')
+            con.execute(
+                f'UPDATE "{name}" SET needs_review = TRUE WHERE xbrl_llm_agree = FALSE AND NOT coalesce(corrected, FALSE)'
+            )
     if "review_reason" in cols:  # a reviewed correction may clear the flag
         con.execute(f'UPDATE "{name}" SET review_reason = NULL WHERE NOT needs_review')
     if "confidence" in cols:

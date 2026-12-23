@@ -91,7 +91,7 @@ References: `filing_accession` to `filings.accession`; `insider_id` to `insiders
 | `llm_quantization` | string |  | Model quantization for local models (for example 8bit). |
 | `llm_prompt_version` | string |  | Version of the extraction prompt. |
 | `confidence` | number |  | Confidence between 0 and 1. 1.0 for structured-data rows. |
-| `needs_review` | boolean | yes | True when the row failed a check: XBRL and LLM disagree, one source found the event and the other did not, or a validation rule failed. Flagged rows are released, not dropped. |
+| `needs_review` | boolean | yes | True when the row failed a check: XBRL and LLM disagree, one source found the event and the other did not, or a validation rule failed. Flagged rows are released, not dropped. A reviewed correction clears the flag when it settles everything the row was flagged for. |
 | `corrected` | boolean | yes | True when at least one value was changed by a reviewed user correction. |
 | `correction_ids` | string |  | Semicolon-separated IDs of corrections applied to this row (see corrections_applied.csv). |
 
@@ -143,7 +143,7 @@ References: `insider_id` to `insiders.insider_id`.
 | `llm_quantization` | string |  | Model quantization for local models (for example 8bit). |
 | `llm_prompt_version` | string |  | Version of the extraction prompt. |
 | `confidence` | number |  | Confidence between 0 and 1. 1.0 for structured-data rows. |
-| `needs_review` | boolean | yes | True when the row failed a check: XBRL and LLM disagree, one source found the event and the other did not, or a validation rule failed. Flagged rows are released, not dropped. |
+| `needs_review` | boolean | yes | True when the row failed a check: XBRL and LLM disagree, one source found the event and the other did not, or a validation rule failed. Flagged rows are released, not dropped. A reviewed correction clears the flag when it settles everything the row was flagged for. |
 | `corrected` | boolean | yes | True when at least one value was changed by a reviewed user correction. |
 | `correction_ids` | string |  | Semicolon-separated IDs of corrections applied to this row (see corrections_applied.csv). |
 

@@ -206,6 +206,10 @@ Other reconciliation rules:
 - **The company as "insider".** A reading whose insider is the company itself ("Websense", "the Company")
   is left out of `plans` when the passage is about buying back shares. It stays in `extraction_records`.
 - **Why a row is flagged.** `plans.review_reason` gives the check that failed for every row with `needs_review`.
+- **Share counts from tags.** When a filer tags one plan in parts, the parts are added up. A number tagged twice
+  in one context counts once. If the same person ended one plan and adopted another, each amount goes to the
+  plan whose date it follows in the text. Minus signs are dropped (filers use them for sales). Two parts with
+  the same number in different contexts are still added, which can count shares twice.
 - **Unusual prices.** `trades.price_check` compares each open-market price with other Form 4s for the
   same security within 10 days. It is `unusual` when more than 1.5 times above or below all of them,
   `in_line` when not, and `not_checked` unless at least two other Form 4s, on both sides of the trade,
@@ -284,6 +288,11 @@ extraction, so they persist when the data are rebuilt. Corrected rows have
 ships the corrections it applied in `corrections_applied.csv`. If a correction no
 longer matches the data (the extracted value changed), it is not applied and is
 listed in the release notes as stale. See `docs/corrections.md`.
+
+Corrections of plan dates and share counts, and removals of plan rows, go in before plans get their IDs, so a corrected adoption date
+also decides which plan a termination ends and which trades are linked. `plan_id` changes with the date.
+A corrected row is no longer flagged for the difference it settles; `xbrl_llm_agree` still says that tag
+and text differed. A corrected row that now repeats another filing's row gets `possible_repeat_of`.
 
 ## 8. Versions and citation
 

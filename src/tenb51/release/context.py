@@ -368,7 +368,7 @@ def notes(e: dict) -> str | None:
 
 
 _MADE = r"(?:adopted|adoption|entered\s+into|established|dated|executed|signed|put\s+in\s+place)"
-_NO_STOP = r"(?:(?!\bterminat|\bexpir|\bintend|\bnew\b)[^;])"
+_NO_STOP = r"(?:(?!\bterminat|\bexpir|\bintend(?!ed\s+to\s+(?:satisfy|comply|qualify|meet))|\bnew\b)[^;])"
 _ENDED_PLAN = (
     # "terminated the plan he had adopted on May 1, 2024"
     re.compile(
@@ -386,7 +386,8 @@ _ENDED_PLAN = (
 )
 # The sentence after the termination: "The plan was originally adopted on May 1, 2024."
 _FIRST_MADE = re.compile(
-    rf"\b(?:originally|previously|initially|first|had\s+been|prior|terminated\s+(?:\S+\s+){{0,4}}?(?:plan|arrangement)\s+was)\b"
+    rf"\b(?:originally|previously|initially|first|had\s+been|prior|terminated\s+(?:\S+\s+){{0,4}}?(?:plan|arrangement)\s+was|"
+    r"^(?:the|this|his|her)\s+(?:trading\s+|10b5-1\s+)*(?:plan|arrangement),?\s+(?:which|that)\s+was)\b"
     rf"[^;]{{0,120}}?\b{_MADE}\s+(?:on\s+|as\s+of\s+)?(?:or\s+about\s+)?(?:{_DAY})",
     re.I,
 )

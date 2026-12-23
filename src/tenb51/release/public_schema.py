@@ -100,7 +100,8 @@ def _provenance(source_desc: str) -> tuple[Column, ...]:
             "needs_review",
             "boolean",
             "True when the row failed a check: XBRL and LLM disagree, one source found the event and the other "
-            "did not, or a validation rule failed. Flagged rows are released, not dropped.",
+            "did not, or a validation rule failed. Flagged rows are released, not dropped. A reviewed correction clears the flag "
+            "when it settles everything the row was flagged for.",
             required=True,
         ),
         Column(

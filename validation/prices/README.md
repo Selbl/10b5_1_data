@@ -79,6 +79,6 @@ No outside prices are stored in this repository.
 ## The `price_check` column (from v2026.12.5)
 
 The rule uses only other Form 4s, never a closing price. `price_flag.py` tests it against the closes used above and writes
-`price_flag.json` and `price_flag_linked.csv`. Of the 193,225 open-market trades linked to a plan, 19 are `unusual`, 137,405
-`in_line` and 55,801 `not_checked`. Nine of the 19 can be compared with a close, and all nine are more than 1.5 times off.
+`price_flag.json` and `price_flag_linked.csv` (v2026.12.6). Of the 193,598 open-market trades linked to a plan, 19 are `unusual`, 137,619
+`in_line` and 55,960 `not_checked`. Nine of the 19 can be compared with a close, and all nine are more than 1.5 times off.
 The rule misses 43 linked trades that are that far off, so `in_line` and `not_checked` do not mean correct.

@@ -1,0 +1,825 @@
+sign,plan_event_id,insider_name,action,aggregate_shares,amounts,source_url
+no sign,0000004904-24-000046:01,Antonio P. Smyth,adopt,5247,2623; 2624,https://www.sec.gov/Archives/edgar/data/92487/000000490424000046/aep-20240331.htm
+no sign,0000004904-24-000046:02,Greg B. Hall,adopt,6000,3297; 2703,https://www.sec.gov/Archives/edgar/data/92487/000000490424000046/aep-20240331.htm
+no sign,0000006176-07-000019:01,Louis Berkman,modify,666250,10000; 656250,https://www.sec.gov/Archives/edgar/data/6176/000000617607000019/pressrel.htm
+wording of a part or a ceiling,0000008063-16-000016:01,Mark Peabody,adopt,21522,1000; 2000; 18522,https://www.sec.gov/Archives/edgar/data/8063/000000806316000016/a0912168k.htm
+no sign,0000008063-17-000012:01,Robert J. McKenna,adopt,45000,15000; 15000; 15000,https://www.sec.gov/Archives/edgar/data/8063/000000806317000012/mc022317.htm
+wording of a part or a ceiling,0000008063-17-000044:01,Mark Peabody,adopt,19522,1000; 2000; 16522,https://www.sec.gov/Archives/edgar/data/8063/000000806317000044/a8kpeabody11142017.htm
+one amount is the sum of the others,0000008063-18-000016:01,James Kramer,adopt,30000,11800; 3200; 15000,https://www.sec.gov/Archives/edgar/data/8063/000000806318000016/kramer10b52018.htm
+wording of a part or a ceiling,0000009389-17-000022:01,David Taylor,adopt,377919,310840; 67079,https://www.sec.gov/Archives/edgar/data/9389/000000938917000022/8_k.htm
+wording of a part or a ceiling,0000009389-19-000010:01,Scott C. Morrison,adopt,46000,32400; 13600,https://www.sec.gov/Archives/edgar/data/9389/000000938919000010/bll-20190215x8k.htm
+wording of a part or a ceiling,0000009389-19-000050:01,Scott C. Morrison,adopt,132000,41200; 90800,https://www.sec.gov/Archives/edgar/data/9389/000000938919000050/bll-20191206x8k.htm
+wording of a part or a ceiling,0000014195-15-000047:01,David J. Rodgers,adopt,85132,45960; 39172,https://www.sec.gov/Archives/edgar/data/14195/000001419515000047/ex9913.htm
+wording of a part or a ceiling,0000014195-16-000056:01,David J. Rodgers,adopt,76990,41410; 35580,https://www.sec.gov/Archives/edgar/data/14195/000001419516000056/ex99122416.htm
+no sign,0000016918-25-000004:01,William A. Newlands,adopt,108050,12772; 19670; 75608,https://www.sec.gov/Archives/edgar/data/16918/000001691825000004/stz-20241130.htm
+no sign,0000019617-25-000056:01,James Dimon(a),adopt,2.18388e+06,683880; 1500000,https://www.sec.gov/Archives/edgar/data/19617/000001961725000056/jpm-20250121.htm
+one amount is the sum of the others,0000026172-21-000060:01,Jennifer Rumsey,adopt,1180,590; 420; 170,https://www.sec.gov/Archives/edgar/data/26172/000002617221000060/cmi-20211119.htm
+wording of a part or a ceiling,0000026172-21-000060:05,Tracy A. Embree,adopt,55650,54230; 1420,https://www.sec.gov/Archives/edgar/data/26172/000002617221000060/cmi-20211119.htm
+no sign,0000046195-15-000009:07,Wayne Y. Hamano,adopt,6024,4776; 1248,https://www.sec.gov/Archives/edgar/data/46195/000004619515000009/a8-kitem801otherevents0203.htm
+wording of a part or a ceiling,0000047111-25-000061:04,Michele G. Buck,modify,185530,108370; 77160,https://www.sec.gov/Archives/edgar/data/47111/000004711125000061/hsy-20250330.htm
+one amount is a multiple of the other,0000059440-15-000062:01,Bennett S. LeBow,adopt,1.4e+06,100000; 1300000,https://www.sec.gov/Archives/edgar/data/59440/000005944015000062/lebow_10b5x2015.htm
+one amount is a multiple of the other,0000059440-16-000134:01,Bennett S. LeBow,adopt,1.6e+06,100000; 1500000,https://www.sec.gov/Archives/edgar/data/59440/000005944016000134/a8-kxlebow10b5x1plan.htm
+wording of a part or a ceiling,0000065195-06-000031:01,R. Bruce Dewey,adopt,15800,800; 15000,https://www.sec.gov/Archives/edgar/data/65195/000006519506000031/form8-krbdshares060906.htm
+wording of a part or a ceiling,0000065195-06-000045:01,William S. Rafferty,adopt,34360,1200; 33160,https://www.sec.gov/Archives/edgar/data/65195/000006519506000045/ex99-1prwsrshare071806.htm
+no sign,0000066570-20-000009:01,Nishan J. Vartanian,adopt,11239,9929; 1310,https://www.sec.gov/Archives/edgar/data/66570/000006657020000009/a8-knvartanianx10b5x1p.htm
+one amount is the sum of the others,0000072333-07-000121:01,Blake W. Nordstrom,adopt,509506,254753; 3572; 182935; 68246,https://www.sec.gov/Archives/edgar/data/72333/000007233307000121/ni8k053007.txt
+no sign,0000072333-07-000121:04,Michael G. Koppel,adopt,24204,16604; 7600,https://www.sec.gov/Archives/edgar/data/72333/000007233307000121/ni8k053007.txt
+no sign,0000072333-10-000012:01,Peter E. Nordstrom,adopt,90804,20722; 70082,https://www.sec.gov/Archives/edgar/data/72333/000007233310000012/ni8k022610.txt
+no sign,0000072333-10-000078:01,"James F. Nordstrom, Jr.",adopt,14476,1430; 13046,https://www.sec.gov/Archives/edgar/data/72333/000007233310000078/ni8k032910.txt
+no sign,0000072333-10-000078:02,Michael G. Koppel,adopt,36358,16358; 20000,https://www.sec.gov/Archives/edgar/data/72333/000007233310000078/ni8k032910.txt
+no sign,0000072333-11-000016:01,Erik B. Nordstrom,adopt,46763,15615; 31148,https://www.sec.gov/Archives/edgar/data/72333/000007233311000016/ni8k022811.txt
+no sign,0000072333-13-000036:01,Erik B. Nordstrom,adopt,86996,46012; 40984,https://www.sec.gov/Archives/edgar/data/72333/000007233313000036/ni8k03182013.txt
+no sign,0000072333-15-000025:01,Erik B. Nordstrom,adopt,33381,1850; 31531,https://www.sec.gov/Archives/edgar/data/72333/000007233315000025/jwn-03022015x8k.htm
+no sign,0000072333-15-000025:02,Peter E. Nordstrom,adopt,33381,1850; 31531,https://www.sec.gov/Archives/edgar/data/72333/000007233315000025/jwn-03022015x8k.htm
+no sign,0000072333-16-000373:01,Blake W. Nordstrom,adopt,49607,42847; 6760,https://www.sec.gov/Archives/edgar/data/72333/000007233316000373/jwn-08312016x8k.htm
+no sign,0000072333-16-000373:03,Peter E. Nordstrom,adopt,36828,29992; 6836,https://www.sec.gov/Archives/edgar/data/72333/000007233316000373/jwn-08312016x8k.htm
+one amount is a multiple of the other,0000080661-18-000022:02,Susan Patricia Griffith,adopt,56000,50400; 5600,https://www.sec.gov/Archives/edgar/data/80661/000008066118000022/a8-kmarch2018earningsrelea.htm
+one amount is a multiple of the other,0000085535-04-000017:01,Ed Peiker,modify,185000,5000; 180000,https://www.sec.gov/Archives/edgar/data/85535/000008553504000017/form8k_royalgold.htm
+one amount is the sum of the others,0000098720-06-000135:01,Michael J. FitzGerald,adopt,138606,23303; 46000; 69303,https://www.sec.gov/Archives/edgar/data/98720/000009872006000135/f8k_063006.htm
+wording of a part or a ceiling,0000104169-18-000118:01,Gregory S. Foran,adopt,140430,38973; 101457,https://www.sec.gov/Archives/edgar/data/104169/000010416918000118/form8-kx1272018.htm
+one amount is a multiple of the other,0000104169-19-000085:01,Marc E. Lore,adopt,1.105e+06,85000; 1020000,https://www.sec.gov/Archives/edgar/data/104169/000010416919000085/form8-kx11222019.htm
+wording of a part or a ceiling,0000104169-20-000048:01,Marc E. Lore,adopt,875000,90000; 35000; 40000; 710000,https://www.sec.gov/Archives/edgar/data/104169/000010416920000048/form8-kx09142020item801.htm
+wording of a part or a ceiling,0000104169-21-000030:01,C. Douglas McMillon,adopt,252424,9708; 9716; 233000,https://www.sec.gov/Archives/edgar/data/104169/000010416921000030/wmt-20210312.htm
+one amount is a multiple of the other,0000104169-22-000069:01,John Furner,adopt,39375,4375; 35000,https://www.sec.gov/Archives/edgar/data/104169/000010416922000069/wmt-20220817.htm
+wording of a part or a ceiling,0000104169-23-000013:01,C. Douglas McMillon,adopt,252424,9708; 9716; 233000,https://www.sec.gov/Archives/edgar/data/104169/000010416923000013/wmt-20230224.htm
+one amount is a multiple of the other,0000104169-23-000015:01,John Furner,adopt,48125,4375; 43750,https://www.sec.gov/Archives/edgar/data/104169/000010416923000015/wmt-20230306.htm
+no sign,0000104169-23-000022:01,John David Rainey,adopt,10526,8526; 1000; 1000,https://www.sec.gov/Archives/edgar/data/104169/000010416923000022/wmt-20230324.htm
+one amount is a multiple of the other,0000104169-24-000039:01,John Furner,adopt,144375,13125; 131250,https://www.sec.gov/Archives/edgar/data/104169/000010416924000039/wmt-20240228.htm
+wording of a part or a ceiling,0000104169-24-000146:01,John David Rainey,adopt,136000,38000; 2200; 95800,https://www.sec.gov/Archives/edgar/data/104169/000010416924000146/wmt-20240906.htm
+one amount is a multiple of the other,0000104169-24-000173:01,Kathryn McLay,adopt,44000,4000; 40000,https://www.sec.gov/Archives/edgar/data/104169/000010416924000173/wmt-20241122.htm
+one amount is a multiple of the other,0000104169-25-000027:01,John Furner,adopt,170625,13125; 157500,https://www.sec.gov/Archives/edgar/data/104169/000010416925000027/wmt-20250317.htm
+one amount is the sum of the others,0000104169-25-000151:01,Daniel Danker,adopt,219952,6873; 103103; 109976,https://www.sec.gov/Archives/edgar/data/104169/000010416925000151/wmt-20250919.htm
+one amount is a multiple of the other,0000104169-26-000057:01,C. Douglas McMillon,adopt,174744,19416; 155328,https://www.sec.gov/Archives/edgar/data/104169/000010416926000057/wmt-20260310.htm
+wording of a part or a ceiling,0000104169-26-000067:01,Suresh Kumar,adopt,232880,33270; 199610,https://www.sec.gov/Archives/edgar/data/104169/000010416926000067/wmt-20260327.htm
+wording of a part or a ceiling,0000105770-24-000015:02,Eric M. Green,adopt,345728,184864; 160864,https://www.sec.gov/Archives/edgar/data/105770/000010577024000015/wst-20231231.htm
+no sign,0000107140-10-000013:01,William J. Pesce,adopt,530000,400000; 130000,https://www.sec.gov/Archives/edgar/data/107140/000010714010000013/fy108k.htm
+no sign,0000107140-11-000012:02,Gary M. Rinck,adopt,65000,50000; 15000,https://www.sec.gov/Archives/edgar/data/107140/000010714011000012/stockplans8k.htm
+one amount is the sum of the others,0000107140-11-000019:01,Ellis Cousens,adopt,120000,60000; 47250; 12750,https://www.sec.gov/Archives/edgar/data/107140/000010714011000019/fy128k.htm
+one amount is the sum of the others,0000215466-16-000212:01,Peter C. Mitchell,adopt,80000,40000; 10000; 10000; 10000; 10000,https://www.sec.gov/Archives/edgar/data/215466/000021546616000212/otherevents8-k.htm
+one amount is a multiple of the other,0000277595-03-000054:01,"Wm. Michael Warren, Jr.",adopt,120000,4000; 116000,https://www.sec.gov/Archives/edgar/data/277595/000027759503000054/pressrel8k1203.htm
+no sign,0000350698-12-000060:01,Jonathan P. Ferrando,adopt,100000,92000; 8000,https://www.sec.gov/Archives/edgar/data/350698/000035069812000060/a8k081012.htm
+one amount is the sum of the others,0000350698-13-000127:01,Michael J. Stephan,adopt,13782,5604; 1287; 6891,https://www.sec.gov/Archives/edgar/data/350698/000035069813000127/an8k.htm
+one amount is the sum of the others,0000351721-03-000057:01,James P. Calhoun,adopt,120000,60000; 30000; 30000,https://www.sec.gov/Archives/edgar/data/351721/000035172103000057/k8_031403.htm
+no sign,0000351721-03-000057:02,John Erickson,adopt,17500,15000; 2500,https://www.sec.gov/Archives/edgar/data/351721/000035172103000057/k8_031403.htm
+no sign,0000351721-03-000057:03,Stuart Johnson,adopt,21000,12000; 5000; 3000; 1000,https://www.sec.gov/Archives/edgar/data/351721/000035172103000057/k8_031403.htm
+no sign,0000353567-07-000018:01,Jon C. Biro,adopt,70744,50000; 20744,https://www.sec.gov/Archives/edgar/data/353567/000035356707000018/body_8kbiro10b5-1.htm
+no sign,0000353567-07-000022:01,Dario Masutti,adopt,99600,7600; 92000,https://www.sec.gov/Archives/edgar/data/353567/000035356707000022/body-8kmasutti10b51.htm
+no sign,0000355811-18-000048:01,Matt Chiodo,adopt,7000,4000; 3000,https://www.sec.gov/Archives/edgar/data/355811/000035581118000048/a111920188k.htm
+no sign,0000355811-18-000048:02,Neil Boehm,adopt,9606,6920; 2686,https://www.sec.gov/Archives/edgar/data/355811/000035581118000048/a111920188k.htm
+no sign,0000355811-19-000027:01,Neil Boehm,adopt,13640,5640; 8000,https://www.sec.gov/Archives/edgar/data/355811/000035581119000027/a061220198k.htm
+no sign,0000355811-19-000043:03,Steve Downing,adopt,29700,6000; 16200; 7500,https://www.sec.gov/Archives/edgar/data/355811/000035581119000043/rule10b5-1x122320198k.htm
+no sign,0000355811-20-000030:01,Scott Ryan,adopt,5897,1085; 1650; 3162,https://www.sec.gov/Archives/edgar/data/355811/000035581120000030/gntx-20200521.htm
+no sign,0000355811-20-000043:01,Kevin Nash,adopt,39288,6552; 3150; 5666; 13220; 5864; 4836,https://www.sec.gov/Archives/edgar/data/355811/000035581120000043/gntx-20200930.htm
+no sign,0000355811-20-000043:03,Neil Boehm,adopt,22021,2053; 4968; 15000,https://www.sec.gov/Archives/edgar/data/355811/000035581120000043/gntx-20200930.htm
+no sign,0000355811-20-000043:04,Steve Downing,adopt,41188,6300; 6384; 15000; 13504,https://www.sec.gov/Archives/edgar/data/355811/000035581120000043/gntx-20200930.htm
+no sign,0000355811-21-000018:01,Matt Chiodo,adopt,31808,5700; 8000; 5382; 12726,https://www.sec.gov/Archives/edgar/data/355811/000035581121000018/gntx-20210331.htm
+no sign,0000355811-21-000018:02,Scott Ryan,adopt,35724,1820; 8000; 4958; 11722; 4580; 4644,https://www.sec.gov/Archives/edgar/data/355811/000035581121000018/gntx-20210331.htm
+no sign,0000355811-21-000040:01,Neil Boehm,adopt,31716,4500; 8000; 5765; 13451,https://www.sec.gov/Archives/edgar/data/355811/000035581121000040/gntx-20210930.htm
+no sign,0000355811-21-000040:02,Steve Downing,adopt,109381,7560; 31000; 21246; 49575,https://www.sec.gov/Archives/edgar/data/355811/000035581121000040/gntx-20210930.htm
+no sign,0000355811-22-000043:01,Kevin Nash,adopt,25227,5535; 12916; 6776,https://www.sec.gov/Archives/edgar/data/355811/000035581122000043/gntx-20220930.htm
+no sign,0000355811-22-000043:02,Matt Chiodo,adopt,16394,5000; 11394,https://www.sec.gov/Archives/edgar/data/355811/000035581122000043/gntx-20220930.htm
+no sign,0000355811-22-000043:03,Neil Boehm,adopt,21358,6035; 14081; 1242,https://www.sec.gov/Archives/edgar/data/355811/000035581122000043/gntx-20220930.htm
+no sign,0000355811-22-000043:04,Scott Ryan,adopt,18996,4325; 10091; 4580,https://www.sec.gov/Archives/edgar/data/355811/000035581122000043/gntx-20220930.htm
+no sign,0000355811-22-000043:05,Steve Downing,adopt,114038,37000; 17792; 41516; 17730,https://www.sec.gov/Archives/edgar/data/355811/000035581122000043/gntx-20220930.htm
+no sign,0000703360-12-000017:01,Abhijit Talwalkar,adopt,4.2e+06,2000000; 2000000; 200000,https://www.sec.gov/Archives/edgar/data/703360/000070336012000017/form8-k.htm
+one amount is a multiple of the other,0000722830-02-000004:01,David M. Goldenberg,adopt,25000,5000; 20000,https://www.sec.gov/Archives/edgar/data/722830/000072283002000004/mar8k2002.txt
+one amount is a multiple of the other,0000722830-02-000026:01,David M. Goldenberg,adopt,25000,5000; 20000,https://www.sec.gov/Archives/edgar/data/722830/000072283002000026/may308k2002.txt
+no sign,0000768835-14-000052:01,David J. Campisi,adopt,8892,4202; 4690,https://www.sec.gov/Archives/edgar/data/768835/000076883514000052/big-8xkxexectuve10b51x0910.htm
+no sign,0000768835-14-000052:02,Timothy A. Johnson,adopt,17000,9500; 7500,https://www.sec.gov/Archives/edgar/data/768835/000076883514000052/big-8xkxexectuve10b51x0910.htm
+wording of a part or a ceiling,0000789132-14-000177:01,Scott Drake,adopt,300000,80000; 20000; 200000,https://www.sec.gov/Archives/edgar/data/789132/000078913214000177/scottdrake-xform8xkxx10b5x.htm
+wording of a part or a ceiling,0000808461-03-000024:02,Ron Duncan,adopt,665000,230000; 285000; 150000,https://www.sec.gov/Archives/edgar/data/808461/000080846103000024/gci8kexhibit73003.txt
+no sign,0000829224-24-000057:01,Sara Kelly,adopt,19102,4859; 6743; 7500,https://www.sec.gov/Archives/edgar/data/829224/000082922424000057/sbux-20240929.htm
+one amount is a multiple of the other,0000829224-25-000014:01,Brady Brewer,adopt,16500,15000; 1500,https://www.sec.gov/Archives/edgar/data/829224/000082922425000014/sbux-20241229.htm
+one amount is a multiple of the other,0000840256-06-000012:01,Norman Morales,adopt,39000,3000; 36000,https://www.sec.gov/Archives/edgar/data/840256/000084025606000012/norm8-k30106.htm
+one amount is a multiple of the other,0000840256-07-000016:01,Norman Morales,adopt,55000,5000; 50000,https://www.sec.gov/Archives/edgar/data/840256/000084025607000016/normtrading8-k.htm
+no sign,0000845877-03-000032:01,Henry D. Edelman,adopt,145000,60000; 85000,https://www.sec.gov/Archives/edgar/data/845877/000084587703000032/f8k_pr052003.txt
+no sign,0000845877-03-000032:02,Nancy E. Corsiglia,adopt,71000,30000; 41000,https://www.sec.gov/Archives/edgar/data/845877/000084587703000032/f8k_pr052003.txt
+wording of a part or a ceiling,0000859737-19-000017:01,Stephen P. MacMillan,adopt,863984,223996; 639988,https://www.sec.gov/Archives/edgar/data/859737/000085973719000017/a8-kmacmillantradingplan.htm
+one amount is a multiple of the other,0000860731-17-000008:01,Larry D. Leinweber,adopt,252000,216000; 36000,https://www.sec.gov/Archives/edgar/data/860731/000086073117000008/form8-k3152017.htm
+no sign,0000868780-25-000055:01,Donna Long,terminate,6799,1500; 5299,https://www.sec.gov/Archives/edgar/data/868780/000086878025000055/dorm-20250927.htm
+no sign,0000869087-04-000011:01,T. Scott Evans,adopt,50000,10000; 10000; 10000; 10000; 10000,https://www.sec.gov/Archives/edgar/data/869087/000086908704000011/form8k031204.txt
+wording of a part or a ceiling,0000879526-21-000023:01,Brent L. Yeagy,adopt,61392,22032; 39360,https://www.sec.gov/Archives/edgar/data/879526/000087952621000023/wnc-20210301.htm
+wording of a part or a ceiling,0000879526-23-000017:01,Dustin T. Smith,adopt,57316,47063; 7986; 2267,https://www.sec.gov/Archives/edgar/data/879526/000087952623000017/wnc-20230206.htm
+no sign,0000879526-23-000017:02,Kevin J. Page,adopt,43203,36203; 7000,https://www.sec.gov/Archives/edgar/data/879526/000087952623000017/wnc-20230206.htm
+wording of a part or a ceiling,0000879526-23-000017:03,M. Kristin Glazner,adopt,30920,30170; 750,https://www.sec.gov/Archives/edgar/data/879526/000087952623000017/wnc-20230206.htm
+wording of a part or a ceiling,0000879526-23-000017:04,Michael N. Pettit,adopt,35510,35000; 510,https://www.sec.gov/Archives/edgar/data/879526/000087952623000017/wnc-20230206.htm
+one amount is the sum of the others,0000885725-11-000042:01,Joseph M. Fitzgerald,adopt,51000,25500; 15000; 2500; 8000,https://www.sec.gov/Archives/edgar/data/885725/000088572511000042/q22011form10q.htm
+no sign,0000885725-14-000005:02,Michael P. Phalen,adopt,191582,162000; 29582,https://www.sec.gov/Archives/edgar/data/885725/000088572514000005/a2013form10-k.htm
+no sign,0000885725-15-000006:01,David A. Pierce,adopt,112429,17561; 50931; 23236; 20701,https://www.sec.gov/Archives/edgar/data/885725/000088572515000006/a2014form10-k.htm
+no sign,0000885725-15-000006:02,Karen Prange,adopt,51438,19753; 31685,https://www.sec.gov/Archives/edgar/data/885725/000088572515000006/a2014form10-k.htm
+no sign,0000885725-15-000006:03,Michael P. Phalen,adopt,254563,41085; 139773; 32304; 41401,https://www.sec.gov/Archives/edgar/data/885725/000088572515000006/a2014form10-k.htm
+no sign,0000885725-15-000012:01,John Bradley Sorenson,adopt,26675,8735; 17940,https://www.sec.gov/Archives/edgar/data/885725/000088572515000012/q12015form10-q.htm
+no sign,0000885725-15-000024:02,Kevin J. Ballinger,adopt,234381,32819; 189929; 11633,https://www.sec.gov/Archives/edgar/data/885725/000088572515000024/q32015form10-q.htm
+no sign,0000885725-15-000024:03,Timothy A. Pratt,adopt,387878,145545; 205761; 36572,https://www.sec.gov/Archives/edgar/data/885725/000088572515000024/q32015form10-q.htm
+no sign,0000886163-04-000023:01,Martin D. Meglasson,adopt,13719,6859; 6860,https://www.sec.gov/Archives/edgar/data/886163/000088616304000023/ligand1130048k.txt
+no sign,0000886163-04-000025:04,David E. Robinson,adopt,120000,70000; 50000,https://www.sec.gov/Archives/edgar/data/886163/000088616304000025/ligand1213048k.txt
+no sign,0000886163-04-000025:05,David E. Robinson,adopt,70000,35000; 35000,https://www.sec.gov/Archives/edgar/data/886163/000088616304000025/ex99-1.txt
+wording of a part or a ceiling,0000891020-03-002269:01,Burton J. Smith,adopt,203548,2000; 201548,https://www.sec.gov/Archives/edgar/data/949158/000089102003002269/v92910e8vk.htm
+no sign,0000891020-07-000081:10,Steven L. Scott,adopt,6500,1500; 5000,https://www.sec.gov/Archives/edgar/data/949158/000089102007000081/v28681e8vk.htm
+no sign,0000891618-02-005049:01,John W. Thompson,adopt,3.64e+06,240000; 3400000,https://www.sec.gov/Archives/edgar/data/849399/000089161802005049/f85725e10vq.htm
+no sign,0000891618-05-000855:03,Jay K. Trautman,adopt,50000,30000; 20000,https://www.sec.gov/Archives/edgar/data/1061983/000089161805000855/f13412e10vq.htm
+no sign,0000891618-07-000150:01,"David J. Morgans, Jr., Ph.D.",adopt,172500,93500; 79000,https://www.sec.gov/Archives/edgar/data/1061983/000089161807000150/f26813e10vk.htm
+no sign,0000891618-07-000150:03,"James H. Sabry, M.D., Ph.D.",adopt,457254,217254; 240000,https://www.sec.gov/Archives/edgar/data/1061983/000089161807000150/f26813e10vk.htm
+no sign,0000891618-07-000150:04,Robert I. Blum,adopt,258960,111960; 147000,https://www.sec.gov/Archives/edgar/data/1061983/000089161807000150/f26813e10vk.htm
+no sign,0000891618-07-000630:04,Mark A. Culhane,adopt,188750,170000; 18750,https://www.sec.gov/Archives/edgar/data/1400400/000089161807000630/f35259e8vk.htm
+wording of a part or a ceiling,0000893220-08-000266:01,Chris Biedermann,adopt,18000,10000; 8000,https://www.sec.gov/Archives/edgar/data/1046880/000089322008000266/w48302e8vk.htm
+no sign,0000893220-08-000266:03,William V. Carey,adopt,96687,76687; 20000,https://www.sec.gov/Archives/edgar/data/1046880/000089322008000266/w48302e8vk.htm
+wording of a part or a ceiling,0000895345-04-000857:01,Brian D. Garrett,adopt,362482,187241; 175241,https://www.sec.gov/Archives/edgar/data/1035884/000089534504000857/lh8k.txt
+wording of a part or a ceiling,0000895345-04-000857:02,"Frank B. Wyatt, II",adopt,118911,62613; 56298,https://www.sec.gov/Archives/edgar/data/1035884/000089534504000857/lh8k.txt
+wording of a part or a ceiling,0000895345-06-000290:03,James N. Whitson,adopt,20000,15000; 5000,https://www.sec.gov/Archives/edgar/data/1035884/000089534506000290/lh8k_commscope.txt
+wording of a part or a ceiling,0000895345-08-000192:01,Brian D. Garrett,adopt,276150,255000; 21150,https://www.sec.gov/Archives/edgar/data/1035884/000089534508000192/lh8k4_commscope.htm
+wording of a part or a ceiling,0000895345-08-000192:02,Christopher A. Story,adopt,16821,15621; 1200,https://www.sec.gov/Archives/edgar/data/1035884/000089534508000192/lh8k4_commscope.htm
+wording of a part or a ceiling,0000895345-08-000192:03,"Frank B. Wyatt, II",adopt,16700,5900; 10800,https://www.sec.gov/Archives/edgar/data/1035884/000089534508000192/lh8k4_commscope.htm
+wording of a part or a ceiling,0000895345-08-000347:01,Frank M. Drendel,adopt,244100,176300; 67800,https://www.sec.gov/Archives/edgar/data/1035884/000089534508000347/lh8k9_commscope.htm
+wording of a part or a ceiling,0000895345-08-000347:02,Jearld L. Leonhardt,adopt,75900,61200; 14700,https://www.sec.gov/Archives/edgar/data/1035884/000089534508000347/lh8k9_commscope.htm
+wording of a part or a ceiling,0000895345-08-000460:01,James R. Hughes,adopt,14495,4235; 10260,https://www.sec.gov/Archives/edgar/data/1035884/000089534508000460/lh8k2_commscope.htm
+one amount is the sum of the others,0000895663-06-000057:01,William J. Dore',adopt,1.2e+07,6000000; 2000000; 2000000; 2000000,https://www.sec.gov/Archives/edgar/data/895663/000089566306000057/frm8kdore1.htm
+one amount is a multiple of the other,0000896595-02-000193:01,Sidney B. DeBoer,adopt,159000,156000; 3000,https://www.sec.gov/Archives/edgar/data/1023128/000089659502000193/lithia8k91902.htm
+wording of a part or a ceiling,0000896878-14-000184:01,Brad D. Smith,adopt,144999,11666; 133333,https://www.sec.gov/Archives/edgar/data/896878/000089687814000184/fy15q1earnings8kshell.htm
+no sign,0000896878-14-000184:02,H. Tayloe Stansbury,adopt,85050,42899; 41914; 237,https://www.sec.gov/Archives/edgar/data/896878/000089687814000184/fy15q1earnings8kshell.htm
+no sign,0000896878-16-000275:01,R. Neil Williams,adopt,103855,13855; 90000,https://www.sec.gov/Archives/edgar/data/896878/000089687816000275/fy16q4earnings8-kshell.htm
+no sign,0000896878-16-000275:02,Sasan K. Goodarzi,adopt,103061,13061; 90000,https://www.sec.gov/Archives/edgar/data/896878/000089687816000275/fy16q4earnings8-kshell.htm
+no sign,0000896878-16-000314:01,Daniel A. Wernikoff,adopt,85406,10498; 74908,https://www.sec.gov/Archives/edgar/data/896878/000089687816000314/fy17q1earnings8kshell.htm
+no sign,0000896878-16-000314:02,H. Tayloe Stansbury,adopt,200127,133291; 66836,https://www.sec.gov/Archives/edgar/data/896878/000089687816000314/fy17q1earnings8kshell.htm
+no sign,0000896878-17-000047:01,Sasan K. Goodarzi,adopt,163617,90000; 16317; 57300,https://www.sec.gov/Archives/edgar/data/896878/000089687817000047/fy17q3earnings8kshell.htm
+no sign,0000896878-18-000025:01,Daniel A. Wernikoff,adopt,288938,230894; 58044,https://www.sec.gov/Archives/edgar/data/896878/000089687818000025/a8-kshell012318.htm
+no sign,0000896878-18-000025:02,H. Tayloe Stansbury,adopt,77225,65537; 11688,https://www.sec.gov/Archives/edgar/data/896878/000089687818000025/a8-kshell012318.htm
+no sign,0000896878-18-000207:03,Sasan Goodarzi,adopt,85835,9309; 76526,https://www.sec.gov/Archives/edgar/data/896878/000089687818000207/a8-kshell110518.htm
+no sign,0000896878-19-000076:01,Michelle Clatterbuck,adopt,10628,5827; 4801,https://www.sec.gov/Archives/edgar/data/896878/000089687819000076/fy19q3earnings8-kshell.htm
+no sign,0000896878-19-000172:02,James “Alex” Chriss,adopt,46596,21497; 10119; 14980,https://www.sec.gov/Archives/edgar/data/896878/000089687819000172/fy20q1earnings8-kshell.htm
+no sign,0000896878-21-000205:01,Alex Chriss,adopt,63715,32228; 31487,https://www.sec.gov/Archives/edgar/data/896878/000089687821000205/intu-20210824.htm
+no sign,0000896878-21-000205:02,Gregory Johnson,adopt,14843,7888; 6955,https://www.sec.gov/Archives/edgar/data/896878/000089687821000205/intu-20210824.htm
+wording of a part or a ceiling,0000897069-15-000366:01,Patrick J. Ward,adopt,20900,5900; 15000,https://www.sec.gov/Archives/edgar/data/26172/000089706915000366/cg602.htm
+wording of a part or a ceiling,0000897069-16-000921:01,Jill E. Cook,adopt,11961,5790; 6171,https://www.sec.gov/Archives/edgar/data/26172/000089706916000921/cg768.htm
+wording of a part or a ceiling,0000897069-17-000146:02,Patrick J. Ward,adopt,19050,14050; 5000,https://www.sec.gov/Archives/edgar/data/26172/000089706917000146/cg884.htm
+wording of a part or a ceiling,0000897069-17-000146:03,Richard J. Freeland,adopt,22550,14550; 8000,https://www.sec.gov/Archives/edgar/data/26172/000089706917000146/cg884.htm
+one amount is the sum of the others,0000897069-17-000451:01,Mark A. Smith,adopt,1640,820; 484; 336,https://www.sec.gov/Archives/edgar/data/26172/000089706917000451/cg966.htm
+wording of a part or a ceiling,0000897069-17-000451:02,Marya M. Rose,adopt,24740,23540; 1200,https://www.sec.gov/Archives/edgar/data/26172/000089706917000451/cg966.htm
+wording of a part or a ceiling,0000897069-18-000525:01,Jill E. Cook,adopt,5307,4360; 947,https://www.sec.gov/Archives/edgar/data/26172/000089706918000525/cg1152.htm
+wording of a part or a ceiling,0000897069-18-000525:03,Marya M. Rose,adopt,25549,23540; 2009,https://www.sec.gov/Archives/edgar/data/26172/000089706918000525/cg1152.htm
+total is printed,0000897069-18-000525:04,N. Thomas Linebarger,adopt,41190,24830; 16360,https://www.sec.gov/Archives/edgar/data/26172/000089706918000525/cg1152.htm
+no sign,0000897101-06-000253:01,Daniel Starks,adopt,800000,100000; 100000; 100000; 100000; 100000; 100000; 100000; 100000,https://www.sec.gov/Archives/edgar/data/203077/000089710106000253/stjude060500_8k.htm
+no sign,0000897101-07-000300:01,Daniel Starks,adopt,460000,80000; 80000; 100000; 100000; 100000,https://www.sec.gov/Archives/edgar/data/203077/000089710107000300/stjude070375_8k.htm
+one amount is a multiple of the other,0000897101-07-002350:01,W. Robert Ramsdell,adopt,300000,50000; 250000,https://www.sec.gov/Archives/edgar/data/875355/000089710107002350/insignia074627_8k.htm
+one amount is a multiple of the other,0000897101-08-001102:01,W. Robert Ramsdell,adopt,300000,50000; 250000,https://www.sec.gov/Archives/edgar/data/875355/000089710108001102/insignia082179_8k.htm
+wording of a part or a ceiling,0000898430-02-003528:01,"Brooks M. Pennington, III",adopt,498000,279000; 93000; 126000,https://www.sec.gov/Archives/edgar/data/887733/000089843002003528/d8k.htm
+wording of a part or a ceiling,0000898432-18-001070:01,George A. Barrios,adopt,385000,175000; 90000; 120000,https://www.sec.gov/Archives/edgar/data/1091907/000089843218001070/a8-k.htm
+no sign,0000899140-15-000321:01,Kevin J. O’Donnell,adopt,135714,12000; 123714,https://www.sec.gov/Archives/edgar/data/913144/000089914015000321/r031015.htm
+wording of a part or a ceiling,0000902274-13-000045:02,Timothy T. Paige,adopt,33200,25700; 7500,https://www.sec.gov/Archives/edgar/data/902274/000090227413000045/form8-k10.htm
+no sign,0000905729-06-000405:01,Timothy J. O'Donovan,adopt,220000,200000; 20000,https://www.sec.gov/Archives/edgar/data/110471/000090572906000405/www8k_101106.htm
+no sign,0000905729-07-000426:01,Timothy J. O'Donovan,adopt,220000,200000; 20000,https://www.sec.gov/Archives/edgar/data/110471/000090572907000426/www8k_102907.htm
+wording of a part or a ceiling,0000905729-22-000245:01,Douglas Clark,adopt,270000,20000; 250000,https://www.sec.gov/Archives/edgar/data/1711291/000090572922000245/curo8k_121222.htm
+wording of a part or a ceiling,0000908255-02-000060:01,John F. Fiedler,adopt,13000,8000; 5000,https://www.sec.gov/Archives/edgar/data/908255/000090825502000060/itm802.txt
+no sign,0000908255-02-000060:02,John F. Fiedler,adopt,11000,8000; 3000,https://www.sec.gov/Archives/edgar/data/908255/000090825502000060/itm802.txt
+one amount is a multiple of the other,0000909518-06-000279:02,Floyd Warkol,adopt,600000,200000; 400000,https://www.sec.gov/Archives/edgar/data/1004125/000090951806000279/jd3-14ex99_1.txt
+one amount is a multiple of the other,0000909518-06-000283:01,Chairman of the Board and Chief Executive Officer,adopt,600000,200000; 400000,https://www.sec.gov/Archives/edgar/data/1004125/000090951806000283/jd3-15_10k.txt
+no sign,0000909654-08-000476:01,John M. Tsimbinos,adopt,500000,200000; 300000,https://www.sec.gov/Archives/edgar/data/910073/000090965408000476/nycb8kfeb28-08.txt
+no sign,0000910647-05-000184:01,Martin F. Roper,modify,160000,60000; 100000,https://www.sec.gov/Archives/edgar/data/949870/000091064705000184/bbc-8k9.htm
+one amount is a multiple of the other,0000912057-01-007515:01,"Charles E. Johnson, Jr.",adopt,22500,2500; 20000,https://www.sec.gov/Archives/edgar/data/1087831/000091205701007515/a2041143z8-k.htm
+no sign,0000912057-01-517502:01,Ralph Rubio,adopt,8000,4000; 4000,https://www.sec.gov/Archives/edgar/data/1082423/000091205701517502/a2050461z8-k.htm
+one amount is a multiple of the other,0000912057-01-520594:01,Jeff L. O'Dell,adopt,60000,50000; 10000,https://www.sec.gov/Archives/edgar/data/1063527/000091205701520594/a2052427z8-k.txt
+one amount is a multiple of the other,0000912057-02-010738:03,Mark Eric Jones,adopt,12000,2000; 10000,https://www.sec.gov/Archives/edgar/data/890394/000091205702010738/a2073553z10-k.htm
+one amount is a multiple of the other,0000914062-05-000715:01,Steven G. Anderson,adopt,125000,100000; 25000,https://www.sec.gov/Archives/edgar/data/784199/000091406205000715/cry8k113005.txt
+no sign,0000914062-06-000482:01,Virginia C. Lacy,adopt,268000,27000; 116000; 5000; 4000; 96000; 20000,https://www.sec.gov/Archives/edgar/data/784199/000091406206000482/cry8k90606.htm
+no sign,0000915389-11-000028:01,Curtis E. Espeland,adopt,63335,34435; 28900,https://www.sec.gov/Archives/edgar/data/915389/000091538911000028/curteespeland105b_1.htm
+wording of a part or a ceiling,0000921895-04-001629:02,Jamie B. Coulter,adopt,762389,500000; 262389,https://www.sec.gov/Archives/edgar/data/883670/000092189504001629/form8k01657_10152004.htm
+no sign,0000922224-07-000118:01,James H. Miller,adopt,112203,72520; 39683,https://www.sec.gov/Archives/edgar/data/922224/000092222407000118/ppl8k.htm
+no sign,0000922224-08-000069:01,James H. Miller,adopt,132200,72200; 60000,https://www.sec.gov/Archives/edgar/data/922224/000092222408000069/form8k.htm
+no sign,0000922224-08-000133:01,James H. Miller,adopt,109500,70940; 38560,https://www.sec.gov/Archives/edgar/data/922224/000092222408000133/form8k.htm
+no sign,0000927628-15-000113:01,Richard D. Fairbank,adopt,2.25663e+06,594851; 1661780,https://www.sec.gov/Archives/edgar/data/927628/000092762815000113/a8-kdatednovember132015.htm
+no sign,0000927628-20-000250:01,Richard D. Fairbank,adopt,608466,608366; 100,https://www.sec.gov/Archives/edgar/data/927628/000092762820000250/cof-20200812.htm
+no sign,0000929351-13-000037:01,Steve Beeks,adopt,725000,150000; 325000; 100000; 100000; 50000,https://www.sec.gov/Archives/edgar/data/929351/000092935113000037/form8-kbeeks10b5x1plan2013.htm
+no sign,0000929351-14-000040:02,Steve Beeks,adopt,110000,39004; 70996,https://www.sec.gov/Archives/edgar/data/929351/000092935114000040/form8-k10b5x1plansbeeksgol.htm
+no sign,0000929351-15-000035:01,Steve Beeks,adopt,80000,18470; 61530,https://www.sec.gov/Archives/edgar/data/929351/000092935115000035/a8-k10b5x1plansbeeksjuly20.htm
+no sign,0000929351-17-000033:01,Dr. John C. Malone,adopt,1.05e+06,450000; 600000,https://www.sec.gov/Archives/edgar/data/929351/000092935117000033/a8-kjcm10b51december2017.htm
+no sign,0000929351-18-000013:01,Dr. John C. Malone,adopt,333000,106172; 226828,https://www.sec.gov/Archives/edgar/data/929351/000092935118000013/a8-kjcm2nd10b51april2018.htm
+wording of a part or a ceiling,0000930661-02-003176:01,Del Smith,adopt,87750,62625; 12500; 12625,https://www.sec.gov/Archives/edgar/data/897861/000093066102003176/dex991.txt
+one amount is a multiple of the other,0000931763-03-000550:01,M. Stephen Walker,adopt,25000,5000; 20000,https://www.sec.gov/Archives/edgar/data/1169445/000093176303000550/d8k.htm
+no sign,0000931763-03-001763:01,Patrick A. Immel,adopt,23000,4500; 3500; 15000,https://www.sec.gov/Archives/edgar/data/1169445/000093176303001763/d8k.htm
+one amount is the sum of the others,0000931763-03-001857:01,M. Kenny Muscat,adopt,300000,150000; 50000; 50000; 50000,https://www.sec.gov/Archives/edgar/data/1169445/000093176303001857/d8k.htm
+one amount is a multiple of the other,0000936392-08-000449:01,Alexis V. Lukianov,adopt,40000,10000; 30000,https://www.sec.gov/Archives/edgar/data/1142596/000093639208000449/a41704e8vk.htm
+one amount is a multiple of the other,0000936392-08-000449:02,Jeff Rydin,adopt,6000,1000; 5000,https://www.sec.gov/Archives/edgar/data/1142596/000093639208000449/a41704e8vk.htm
+no sign,0000936392-08-000449:03,Kevin C. O’Boyle,adopt,40500,20000; 4000; 16500,https://www.sec.gov/Archives/edgar/data/1142596/000093639208000449/a41704e8vk.htm
+no sign,0000936392-08-000449:04,Patrick Miles,adopt,29500,5000; 17000; 2500; 5000,https://www.sec.gov/Archives/edgar/data/1142596/000093639208000449/a41704e8vk.htm
+one amount is a multiple of the other,0000936392-08-000622:01,Jeff Rydin,adopt,9000,3000; 6000,https://www.sec.gov/Archives/edgar/data/1142596/000093639208000622/a43851e8vk.htm
+one amount is a multiple of the other,0000936392-08-000622:02,Keith Valentine,adopt,15000,5000; 10000,https://www.sec.gov/Archives/edgar/data/1142596/000093639208000622/a43851e8vk.htm
+no sign,0000936392-09-000242:01,Jeff Rydin,adopt,20000,10000; 10000,https://www.sec.gov/Archives/edgar/data/1142596/000093639209000242/a52422e10vq.htm
+wording of a part or a ceiling,0000944868-08-000014:01,Chase Carey,adopt,444751,269751; 150000; 25000,https://www.sec.gov/Archives/edgar/data/944868/000094486808000014/dtvg8k_030408.htm
+one amount is the sum of the others,0000944868-09-000009:01,Chase Carey,adopt,1.52859e+06,764296; 202314; 561982,https://www.sec.gov/Archives/edgar/data/944868/000094486809000009/careytradingplan.htm
+wording of a part or a ceiling,0000944868-09-000022:01,Chase Carey,modify,2.37831e+06,1214013; 764296; 400000,https://www.sec.gov/Archives/edgar/data/944868/000094486809000022/directvgroup8k_062509.htm
+one amount is the sum of the others,0000950116-05-002726:02,Richard Lesser,adopt,88000,44000; 13332; 17334; 13334,https://www.sec.gov/Archives/edgar/data/1042809/000095011605002726/eightk.txt
+no sign,0000950117-01-501636:01,Dwight Merriman,adopt,9000,5000; 4000,https://www.sec.gov/Archives/edgar/data/1049480/000095011701501636/a31619.txt
+no sign,0000950117-02-000680:01,Kevin O'Connor,adopt,35000,15000; 20000,https://www.sec.gov/Archives/edgar/data/1049480/000095011702000680/a32236.txt
+no sign,0000950117-04-002036:01,Edward J. Ludwig,adopt,312000,160000; 152000,https://www.sec.gov/Archives/edgar/data/10795/000095011704002036/a37768.txt
+no sign,0000950117-05-000570:01,Edward J. Ludwig,adopt,351000,180000; 171000,https://www.sec.gov/Archives/edgar/data/10795/000095011705000570/a39231.txt
+no sign,0000950123-02-006929:02,"Leonard S. Schleifer, M.D., Ph.D.",adopt,515000,31000; 484000,https://www.sec.gov/Archives/edgar/data/872589/000095012302006929/y62221e8vk.txt
+no sign,0000950123-03-003381:01,Kevin O’Connor,adopt,35000,15000; 20000,https://www.sec.gov/Archives/edgar/data/1049480/000095012303003381/y84350e10vk.htm
+wording of a part or a ceiling,0000950123-03-007039:01,Lew Frankfort,adopt,1.489e+06,240000; 924000; 325000,https://www.sec.gov/Archives/edgar/data/1116132/000095012303007039/y87470e8vk.txt
+no sign,0000950123-04-003112:01,Kevin O'Connor,adopt,35000,15000; 20000,https://www.sec.gov/Archives/edgar/data/1049480/000095012304003112/y93238e10vk.htm
+no sign,0000950123-04-005260:01,Jeffrey C. Crowe,adopt,395920,329920; 66000,https://www.sec.gov/Archives/edgar/data/853816/000095012304005260/y96752e8vk.htm
+one amount is a multiple of the other,0000950123-04-013609:01,"Axel J. Unterbeck, Ph.D.",adopt,62400,57600; 4800,https://www.sec.gov/Archives/edgar/data/1062216/000095012304013609/y68527e10vq.htm
+one amount is a multiple of the other,0000950123-04-013609:02,Tony Scullion,adopt,245000,210000; 35000,https://www.sec.gov/Archives/edgar/data/1062216/000095012304013609/y68527e10vq.htm
+no sign,0000950123-05-008796:01,David Zwiener,adopt,100000,96190; 3810,https://www.sec.gov/Archives/edgar/data/874766/000095012305008796/y10994e8vk.htm
+no sign,0000950123-06-005971:01,David Lewinter,adopt,53389,48540; 4849,https://www.sec.gov/Archives/edgar/data/1115222/000095012306005971/y20829e8vk.htm
+wording of a part or a ceiling,0000950123-06-006551:06,Jeffrey C. Sprecher,adopt,222037,139790; 82247,https://www.sec.gov/Archives/edgar/data/1174746/000095012306006551/y21419e8vk.htm
+no sign,0000950123-06-009901:01,Hubbell,adopt,1.5e+06,750000; 750000,https://www.sec.gov/Archives/edgar/data/48898/000095012306009901/y23623e10vq.htm
+total is printed,0000950123-07-008204:01,Richard M. McVey,adopt,360000,30000; 330000,https://www.sec.gov/Archives/edgar/data/1278021/000095012307008204/y35704e8vk.htm
+one amount is a multiple of the other,0000950123-09-031356:01,Alexis V. Lukianov,adopt,50000,10000; 40000,https://www.sec.gov/Archives/edgar/data/1142596/000095012309031356/a53335e10vq.htm
+total is printed,0000950123-09-031356:02,Jason Hannon,adopt,25000,20000; 5000,https://www.sec.gov/Archives/edgar/data/1142596/000095012309031356/a53335e10vq.htm
+total is printed,0000950123-09-031356:03,Keith Valentine,adopt,10000,5000; 5000,https://www.sec.gov/Archives/edgar/data/1142596/000095012309031356/a53335e10vq.htm
+total is printed,0000950123-09-031356:05,Patrick Miles,adopt,7500,2500; 5000,https://www.sec.gov/Archives/edgar/data/1142596/000095012309031356/a53335e10vq.htm
+no sign,0000950123-09-039838:01,Walter S. Scott,modify,230024,138007; 92017,https://www.sec.gov/Archives/edgar/data/1208208/000095012309039838/c89835e8vk.htm
+wording of a part or a ceiling,0000950123-09-044215:01,David L. Martin,adopt,874097,49172; 824925,https://www.sec.gov/Archives/edgar/data/1180145/000095012309044215/c53414e8vk.htm
+wording of a part or a ceiling,0000950123-09-044215:02,Robert J. Thatcher,adopt,127938,107403; 20535,https://www.sec.gov/Archives/edgar/data/1180145/000095012309044215/c53414e8vk.htm
+no sign,0000950123-09-045957:01,Brian T. Gladden,adopt,30684,15342; 15342,https://www.sec.gov/Archives/edgar/data/826083/000095012309045957/d69266e8vk.htm
+no sign,0000950123-09-053486:01,Frederick S. Koury,adopt,1.44314e+06,943140; 500000,https://www.sec.gov/Archives/edgar/data/77360/000095012309053486/c54264e8vk.htm
+no sign,0000950123-09-053486:02,John L. Stauch,adopt,1.44314e+06,943140; 500000,https://www.sec.gov/Archives/edgar/data/77360/000095012309053486/c54264e8vk.htm
+no sign,0000950123-09-053486:03,Michael G. Meyer,adopt,1.44314e+06,943140; 500000,https://www.sec.gov/Archives/edgar/data/77360/000095012309053486/c54264e8vk.htm
+no sign,0000950123-09-053486:04,Randall J. Hogan,adopt,1.44314e+06,943140; 500000,https://www.sec.gov/Archives/edgar/data/77360/000095012309053486/c54264e8vk.htm
+no sign,0000950123-09-054237:01,Daniel R. Fishback,adopt,618666,416666; 142000; 60000,https://www.sec.gov/Archives/edgar/data/1400400/000095012309054237/f53862e8vk.htm
+no sign,0000950123-09-056892:03,Jack A. Smith,adopt,78600,24600; 54000,https://www.sec.gov/Archives/edgar/data/1170650/000095012309056892/y80108e10vq.htm
+wording of a part or a ceiling,0000950123-09-059413:01,Eric H. Paulson,adopt,640000,440000; 100000; 100000,https://www.sec.gov/Archives/edgar/data/911650/000095012309059413/c54536e8vk.htm
+one amount is a multiple of the other,0000950123-09-059449:01,Jason Hannon,adopt,8000,2000; 6000,https://www.sec.gov/Archives/edgar/data/1142596/000095012309059449/a54128e10vq.htm
+no sign,0000950123-09-059449:02,Jeff Rydin,adopt,22914,4274; 3000; 3000; 3640; 3000; 3000; 3000,https://www.sec.gov/Archives/edgar/data/1142596/000095012309059449/a54128e10vq.htm
+no sign,0000950123-09-059449:03,Keith Valentine,adopt,10000,5000; 5000,https://www.sec.gov/Archives/edgar/data/1142596/000095012309059449/a54128e10vq.htm
+no sign,0000950123-09-059449:04,Kevin C. O’Boyle,adopt,139294,42977; 13871; 68750; 6848; 6848,https://www.sec.gov/Archives/edgar/data/1142596/000095012309059449/a54128e10vq.htm
+no sign,0000950123-09-071869:02,Scott D. Cook,adopt,1.44e+06,1200000; 240000,https://www.sec.gov/Archives/edgar/data/896878/000095012309071869/f54420e8vk.htm
+one amount is a multiple of the other,0000950123-10-018108:01,Alex Lukianov,adopt,15000,5000; 10000,https://www.sec.gov/Archives/edgar/data/1142596/000095012310018108/a55255e10vk.htm
+one amount is the sum of the others,0000950123-10-030255:01,Robert Butchofsky,adopt,1e+06,500000; 250000; 250000,https://www.sec.gov/Archives/edgar/data/827809/000095012310030255/c98537e8vk.htm
+no sign,0000950123-10-042967:01,Mark A. Culhane,adopt,300000,230000; 70000,https://www.sec.gov/Archives/edgar/data/1400400/000095012310042967/f55689e8vk.htm
+no sign,0000950123-10-042967:04,William R. Phelps,adopt,205000,75000; 130000,https://www.sec.gov/Archives/edgar/data/1400400/000095012310042967/f55689e8vk.htm
+wording of a part or a ceiling,0000950123-10-055637:01,Scott W. Kraus,adopt,88095,49275; 38820,https://www.sec.gov/Archives/edgar/data/1180145/000095012310055637/c58559e8vk.htm
+no sign,0000950123-10-067152:01,Wayne L'Heureux,adopt,121660,10000; 91660; 20000,https://www.sec.gov/Archives/edgar/data/1403568/000095012310067152/c59163e8vk.htm
+"same amount twice, with options",0000950123-10-073251:03,Kenneth J. Pucel,adopt,10000,5000; 5000,https://www.sec.gov/Archives/edgar/data/885725/000095012310073251/b80982e10vq.htm
+no sign,0000950123-10-074433:01,Patrick Miles,adopt,22500,5000; 10000; 2500; 5000,https://www.sec.gov/Archives/edgar/data/1142596/000095012310074433/a56522e10vq.htm
+no sign,0000950123-10-086425:01,George L. Chapman,adopt,47144,20039; 27105,https://www.sec.gov/Archives/edgar/data/766704/000095012310086425/l40687e8vk.htm
+no sign,0000950123-10-097393:01,Daniel R. Fishback,adopt,635750,400000; 173250; 62500,https://www.sec.gov/Archives/edgar/data/1400400/000095012310097393/f57180e8vk.htm
+wording of a part or a ceiling,0000950123-10-101359:01,Alexis Lukianov,adopt,28994,10000; 10000; 8994,https://www.sec.gov/Archives/edgar/data/1142596/000095012310101359/a57161e10vq.htm
+one amount is a multiple of the other,0000950123-10-101359:02,Jason Hannon,adopt,6000,2000; 4000,https://www.sec.gov/Archives/edgar/data/1142596/000095012310101359/a57161e10vq.htm
+wording of a part or a ceiling,0000950123-10-101359:03,Jeffrey Rydin,adopt,6713,1000; 5000; 713,https://www.sec.gov/Archives/edgar/data/1142596/000095012310101359/a57161e10vq.htm
+wording of a part or a ceiling,0000950123-10-101359:04,Keith Valentine,adopt,12015,3000; 7000; 2015,https://www.sec.gov/Archives/edgar/data/1142596/000095012310101359/a57161e10vq.htm
+wording of a part or a ceiling,0000950123-10-110404:04,Yancey L. Spruill,adopt,38683,34683; 4000,https://www.sec.gov/Archives/edgar/data/1208208/000095012310110404/c09182e8vk.htm
+no sign,0000950123-10-112882:01,Charles Cauthen,adopt,26097,4031; 14135; 7931,https://www.sec.gov/Archives/edgar/data/1040719/000095012310112882/c09582e8vk.htm
+no sign,0000950123-10-112882:02,Mark O’Brien,adopt,38507,5504; 21202; 11801,https://www.sec.gov/Archives/edgar/data/1040719/000095012310112882/c09582e8vk.htm
+wording of a part or a ceiling,0000950123-11-000256:01,Scott D. Cook,adopt,2.41836e+06,2018360; 400000,https://www.sec.gov/Archives/edgar/data/896878/000095012311000256/f57730e8vk.htm
+total is printed,0000950123-11-016534:03,Glen D. Stettin,adopt,27524,23476; 4048,https://www.sec.gov/Archives/edgar/data/1170650/000095012311016534/c08682e10vk.htm
+total is printed,0000950123-11-016534:04,Jack A. Smith,adopt,44440,36600; 7840,https://www.sec.gov/Archives/edgar/data/1170650/000095012311016534/c08682e10vk.htm
+no sign,0000950123-11-031556:01,George L. Chapman,adopt,70494,21168; 49326,https://www.sec.gov/Archives/edgar/data/766704/000095012311031556/l42287e8vk.htm
+no sign,0000950123-11-048435:02,Erwin Weiss,adopt,175964,23964; 152000,https://www.sec.gov/Archives/edgar/data/5133/000095012311048435/l42668e8vk.htm
+no sign,0000950123-11-056103:01,Keith J. Ebling,adopt,29397,20960; 8437,https://www.sec.gov/Archives/edgar/data/885721/000095012311056103/c64965e8vk.htm
+no sign,0000950123-11-098916:01,Walter L. Fitzgerald,adopt,27329,17929; 9400,https://www.sec.gov/Archives/edgar/data/1130310/000095012311098916/h85646e8vk.htm
+one amount is the sum of the others,0000950124-06-000438:01,Paula E. Boggs,adopt,143600,71800; 35900; 35900,https://www.sec.gov/Archives/edgar/data/829224/000095012406000438/v16860e8vk.htm
+one amount is the sum of the others,0000950124-06-000517:01,David A. Pace,adopt,60000,30000; 10000; 10000; 10000,https://www.sec.gov/Archives/edgar/data/829224/000095012406000517/v17194e8vk.htm
+total is printed,0000950124-06-006398:01,Carl J. Johnson,adopt,25000,19000; 6000,https://www.sec.gov/Archives/edgar/data/1006195/000095012406006398/p73101e8vk.htm
+one amount is the sum of the others,0000950124-06-007176:01,Barbara Bass,adopt,520000,260000; 43333; 43333; 43333; 43333; 43333; 43335,https://www.sec.gov/Archives/edgar/data/829224/000095012406007176/v25432e8vk.htm
+one amount is the sum of the others,0000950124-06-007176:02,Paula E. Boggs,adopt,244890,122445; 61222; 61223,https://www.sec.gov/Archives/edgar/data/829224/000095012406007176/v25432e8vk.htm
+no sign,0000950124-08-000658:01,Wayne Levin,adopt,164167,100000; 64167,https://www.sec.gov/Archives/edgar/data/929351/000095012408000658/v38117e8vk.htm
+no sign,0000950129-04-004023:01,William E. Rowe,adopt,4.3e+06,1000000; 3300000,https://www.sec.gov/Archives/edgar/data/878522/000095012904004023/h16054e10vq.htm
+no sign,0000950129-05-000545:01,Derek Maetzold,adopt,6800,5000; 1800,https://www.sec.gov/Archives/edgar/data/887023/000095012905000545/h21928exv99w1.htm
+wording of a part or a ceiling,0000950129-06-008054:01,Robert E. Beauchamp,adopt,1.85006e+06,1075028; 475028; 300000,https://www.sec.gov/Archives/edgar/data/835729/000095012906008054/h39172e8vk.htm
+no sign,0000950133-05-000867:01,Dr. Roger Jeffs,adopt,282825,3500; 279325,https://www.sec.gov/Archives/edgar/data/1082554/000095013305000867/w06408e8vk.htm
+one amount is the sum of the others,0000950133-05-005494:01,Anthony A. Caputo,adopt,100000,50000; 25000; 25000,https://www.sec.gov/Archives/edgar/data/850313/000095013305005494/w15394e8vk.htm
+one amount is a multiple of the other,0000950134-02-008619:01,John F. McDonnell,adopt,240000,10000; 230000,https://www.sec.gov/Archives/edgar/data/731502/000095013402008619/d98415e8vk.htm
+one amount is a multiple of the other,0000950134-02-008619:02,Patricia McDonnell,adopt,240000,10000; 230000,https://www.sec.gov/Archives/edgar/data/731502/000095013402008619/d98415e8vk.htm
+one amount is a multiple of the other,0000950134-02-015886:01,Robert N. Baker,adopt,1.125e+06,125000; 1000000,https://www.sec.gov/Archives/edgar/data/1017137/000095013402015886/d02141e8vk.txt
+no sign,0000950134-03-010665:02,Peter Altabef,adopt,119000,30000; 45000; 34000; 10000,https://www.sec.gov/Archives/edgar/data/894253/000095013403010665/d07768exv99w2.txt
+one amount is a multiple of the other,0000950134-04-006566:02,Steven R. Mills,adopt,2100,1950; 150,https://www.sec.gov/Archives/edgar/data/1008554/000095013404006566/f98666exv99w1.txt
+wording of a part or a ceiling,0000950134-04-013558:01,Frank Lin,adopt,4.35e+06,2750000; 1600000,https://www.sec.gov/Archives/edgar/data/859475/000095013404013558/f01702ore10vk.htm
+wording of a part or a ceiling,0000950134-04-013953:01,"Dan W. Denney, Jr.",adopt,144000,102400; 41600,https://www.sec.gov/Archives/edgar/data/1028358/000095013404013953/f01936e8vk.htm
+wording of a part or a ceiling,0000950134-05-017619:01,Frank Lin,adopt,4.35e+06,2750000; 1600000,https://www.sec.gov/Archives/edgar/data/859475/000095013405017619/f12271e10vk.htm
+one amount is a multiple of the other,0000950134-05-018286:01,Jeffrey Lubell,adopt,9.9e+06,300000; 9600000,https://www.sec.gov/Archives/edgar/data/1160858/000095013405018286/v12837e8vk.htm
+no sign,0000950134-06-004705:01,David J. Morgans,adopt,140000,80000; 60000,https://www.sec.gov/Archives/edgar/data/1061983/000095013406004705/f18040e10vk.htm
+no sign,0000950134-06-008500:01,"John S. Marr, Jr.",adopt,230000,200000; 30000,https://www.sec.gov/Archives/edgar/data/860731/000095013406008500/d35627e8vk.htm
+no sign,0000950134-07-000647:01,Scott D. Cook,adopt,2.4e+06,2000000; 400000,https://www.sec.gov/Archives/edgar/data/896878/000095013407000647/f26453e8vk.htm
+one amount is the sum of the others,0000950134-07-004931:01,David A. Pace,adopt,120000,60000; 20000; 20000; 20000,https://www.sec.gov/Archives/edgar/data/829224/000095013407004931/v28077e8vk.htm
+no sign,0000950134-07-010839:01,"James H. Sabry, M.D., Ph.D.",modify,443254,203254; 240000,https://www.sec.gov/Archives/edgar/data/1061983/000095013407010839/f29824e10vq.htm
+no sign,0000950134-07-019883:01,Stephen M. Bennett,adopt,630000,290000; 340000,https://www.sec.gov/Archives/edgar/data/896878/000095013407019883/f33692e8vk.htm
+no sign,0000950134-08-000880:01,Scott D. Cook,adopt,2.4e+06,2000000; 400000,https://www.sec.gov/Archives/edgar/data/896878/000095013408000880/f37238e8vk.htm
+no sign,0000950134-08-003616:01,David W. Cole,adopt,393950,20000; 20000; 18149; 20000; 30000; 30000; 30000; 30000; 30000; 30000; 20000; 27776; 20000; 17500; 20000; 30525,https://www.sec.gov/Archives/edgar/data/941604/000095013408003616/v38507e8vk.htm
+no sign,0000950134-08-003872:01,Richard D. Spurr,adopt,250000,100000; 150000,https://www.sec.gov/Archives/edgar/data/855612/000095013408003872/d54545e8vk.htm
+no sign,0000950134-08-022449:01,Scott D. Cook,adopt,2.4e+06,2000000; 400000,https://www.sec.gov/Archives/edgar/data/896878/000095013408022449/f50905e8vk.htm
+wording of a part or a ceiling,0000950135-03-005823:01,William Rohn,modify,425000,125000; 300000,https://www.sec.gov/Archives/edgar/data/875045/000095013503005823/b48596bie8vk.htm
+wording of a part or a ceiling,0000950135-04-004535:02,William R. Rohn,adopt,377807,125000; 252807,https://www.sec.gov/Archives/edgar/data/875045/000095013504004535/b51890bge8vk.htm
+wording of a part or a ceiling,0000950135-06-004851:01,Colin Angle,adopt,712512,520464; 192048,https://www.sec.gov/Archives/edgar/data/1159167/000095013506004851/b61586ire10vq.htm
+wording of a part or a ceiling,0000950135-06-004851:02,Helen Greiner,adopt,578760,422760; 156000,https://www.sec.gov/Archives/edgar/data/1159167/000095013506004851/b61586ire10vq.htm
+one amount is the sum of the others,0000950135-08-003959:01,"Sudhir Agrawal, D. Phil.",adopt,249998,124999; 46809; 78190,https://www.sec.gov/Archives/edgar/data/861838/000095013508003959/b70262ipe8vk.htm
+no sign,0000950136-07-005090:01,Jesse Sutton,modify,610000,150000; 460000,https://www.sec.gov/Archives/edgar/data/1076682/000095013607005090/file1.htm
+one amount is a multiple of the other,0000950137-02-000553:01,Erwin A. Kelen,adopt,260000,250000; 10000,https://www.sec.gov/Archives/edgar/data/701319/000095013702000553/c67390k2e8-k.txt
+one amount is a multiple of the other,0000950137-02-000553:02,John A. Rollwagen,adopt,55000,50000; 5000,https://www.sec.gov/Archives/edgar/data/701319/000095013702000553/c67390k2e8-k.txt
+no sign,0000950137-04-010053:01,"Donald L. Morton, M.D.",adopt,1.46e+06,1000000; 460000,https://www.sec.gov/Archives/edgar/data/1131907/000095013704010053/a03086e10vq.htm
+one amount is a multiple of the other,0000950137-05-007022:01,William W. Canfield,adopt,120000,90000; 30000,https://www.sec.gov/Archives/edgar/data/917524/000095013705007022/c95778e8vk.htm
+no sign,0000950137-06-001576:01,J. Mark Howell,adopt,136125,112500; 23625,https://www.sec.gov/Archives/edgar/data/918946/000095013706001576/c02362e8vk.txt
+no sign,0000950137-08-007537:01,Dick Hobbs,adopt,11500,6500; 5000,https://www.sec.gov/Archives/edgar/data/310142/000095013708007537/c26853exv99w1.htm
+no sign,0000950137-08-007537:02,John L. Hammond,adopt,35600,22000; 13600,https://www.sec.gov/Archives/edgar/data/310142/000095013708007537/c26853exv99w1.htm
+no sign,0000950137-08-007537:04,Dick Hobbs,adopt,15500,4000; 6500; 5000,https://www.sec.gov/Archives/edgar/data/310142/000095013708007537/c26853e8vk.htm
+wording of a part or a ceiling,0000950138-07-000197:01,Barney Ebsworth,adopt,1.94269e+06,650000; 650000; 642691,https://www.sec.gov/Archives/edgar/data/1113809/000095013807000197/form8k.htm
+one amount is a multiple of the other,0000950142-10-001336:01,Michael A. Leven,adopt,900000,750000; 150000,https://www.sec.gov/Archives/edgar/data/1300514/000095014210001336/form8k_082610.htm
+no sign,0000950142-10-001899:01,Michael A. Leven,adopt,2.1667e+06,1758349; 133349; 125000; 150000,https://www.sec.gov/Archives/edgar/data/1300514/000095014210001899/form8k_122910.htm
+one amount is a multiple of the other,0000950144-02-009560:01,Alain Livernoche,adopt,51000,50000; 1000,https://www.sec.gov/Archives/edgar/data/1097338/000095014402009560/g78296e8vk.htm
+one amount is a multiple of the other,0000950144-02-009560:02,David B. Gould,adopt,149940,149175; 765,https://www.sec.gov/Archives/edgar/data/1097338/000095014402009560/g78296e8vk.htm
+no sign,0000950144-04-011435:01,Craig T. Monaghan,adopt,190000,100000; 90000,https://www.sec.gov/Archives/edgar/data/350698/000095014404011435/g92073e8vk.htm
+wording of a part or a ceiling,0000950144-06-004992:01,Glen R. Gilbert,adopt,134902,20000; 114902,https://www.sec.gov/Archives/edgar/data/315858/000095014406004992/g01577e8vk.htm
+one amount is a multiple of the other,0000950149-01-500284:03,Keith Pratt,adopt,3100,3000; 100,https://www.sec.gov/Archives/edgar/data/898805/000095014901500284/f70206e10-k.txt
+no sign,0000950152-02-007238:01,Courtney P. Jones,adopt,2.01176e+06,70000; 1941761,https://www.sec.gov/Archives/edgar/data/1094808/000095015202007238/l96374ae8vk.txt
+one amount is a multiple of the other,0000950152-04-008789:01,Raymond W. Braun,adopt,73682,63156; 10526,https://www.sec.gov/Archives/edgar/data/766704/000095015204008789/l10809ae8vk.htm
+"same amount twice, with options",0000950152-06-009423:01,Bill L. Purser,adopt,200000,100000; 100000,https://www.sec.gov/Archives/edgar/data/109563/000095015206009423/l23292ae8vk.htm
+no sign,0000950152-07-000878:01,Bill L. Purser,adopt,80780,38593; 42187,https://www.sec.gov/Archives/edgar/data/109563/000095015207000878/l24589ae8vk.htm
+no sign,0000950152-07-002220:01,Raymond W. Braun,adopt,45420,10000; 35420,https://www.sec.gov/Archives/edgar/data/766704/000095015207002220/l25229ae8vk.htm
+no sign,0000950152-07-004526:02,George L. Chapman,adopt,44500,21000; 23500,https://www.sec.gov/Archives/edgar/data/766704/000095015207004526/l26051ae8vk.htm
+no sign,0000950152-07-007765:01,Erwin Weiss,adopt,155000,17000; 138000,https://www.sec.gov/Archives/edgar/data/5133/000095015207007765/l28121ae8vk.htm
+one amount is the sum of the others,0000950152-07-008927:01,David L. Pugh,adopt,320000,160000; 40000; 40000; 40000; 40000,https://www.sec.gov/Archives/edgar/data/109563/000095015207008927/l28828ae8vk.htm
+no sign,0000950152-07-009129:02,Raymond W. Braun,modify,27133,10964; 16169,https://www.sec.gov/Archives/edgar/data/766704/000095015207009129/l28900ae8vk.htm
+wording of a part or a ceiling,0000950152-08-006702:01,Barry W. Sanders,adopt,19200,5000; 10000; 4200,https://www.sec.gov/Archives/edgar/data/825542/000095015208006702/l33007ae8vk.htm
+no sign,0000950153-04-002258:01,Charles R. Mollo,adopt,521911,371911; 150000,https://www.sec.gov/Archives/edgar/data/1075656/000095015304002258/p69802e8vk.htm
+wording of a part or a ceiling,0000950153-04-002258:02,Timothy S. Jeffries,adopt,42000,30000; 12000,https://www.sec.gov/Archives/edgar/data/1075656/000095015304002258/p69802e8vk.htm
+wording of a part or a ceiling,0000950153-05-002134:01,Carl J. Johnson,adopt,25500,5500; 20000,https://www.sec.gov/Archives/edgar/data/1006195/000095015305002134/p71117e8vk.htm
+no sign,0000950159-02-000591:01,Wayne R. Weidner,modify,10012,5012; 5000,https://www.sec.gov/Archives/edgar/data/700733/000095015902000591/npb8k9-23.txt
+"same amount twice, with options",0000950159-03-000672:01,Wayne R. Weidner,adopt,39384,19692; 19692,https://www.sec.gov/Archives/edgar/data/700733/000095015903000672/npb603q.txt
+no sign,0000950159-12-000173:01,David M. Cordani,adopt,15629,12729; 2900,https://www.sec.gov/Archives/edgar/data/701221/000095015912000173/cigna8k.htm
+no sign,0000950159-13-000185:01,David M. Cordani,adopt,82959,59359; 23600,https://www.sec.gov/Archives/edgar/data/701221/000095015913000185/cigna8k.htm
+wording of a part or a ceiling,0000950159-19-000319:01,David M. Cordani,adopt,596682,189610; 200229; 206843,https://www.sec.gov/Archives/edgar/data/1739940/000095015919000319/cigna8k.htm
+no sign,0000950170-23-038036:01,Oprah Winfrey,adopt,3.77081e+06,925780; 2687063; 157968,https://www.sec.gov/Archives/edgar/data/105319/000095017023038036/ww-20230701.htm
+no sign,0000950170-23-038036:02,Oprah Winfrey,terminate,3.01133e+06,916225; 1927608; 167493,https://www.sec.gov/Archives/edgar/data/105319/000095017023038036/ww-20230701.htm
+no sign,0000950170-23-047051:03,Stephen Robertson,adopt,293392,185913; 107479,https://www.sec.gov/Archives/edgar/data/1565687/000095017023047051/inta-20230630.htm
+no sign,0000950170-24-052105:02,Oprah Winfrey,terminate,3.77081e+06,925780; 2687063; 157968,https://www.sec.gov/Archives/edgar/data/105319/000095017024052105/ww-20240330.htm
+no sign,0000950170-24-057050:01,Antonio S. Montecalvo,adopt,282733,32733; 250000,https://www.sec.gov/Archives/edgar/data/1661181/000095017024057050/orgo-20240331.htm
+no sign,0000950170-24-057270:02,Srinivas Vedula,adopt,3063,2467; 596,https://www.sec.gov/Archives/edgar/data/704532/000095017024057270/onto-20240330.htm
+no sign,0000950170-24-119668:03,Srinivas Vedula,adopt,2674,827; 1847,https://www.sec.gov/Archives/edgar/data/704532/000095017024119668/onto-20240928.htm
+wording of a part or a ceiling,0000950170-24-120677:01,Andrew Polovin,modify,176446,115884; 60562,https://www.sec.gov/Archives/edgar/data/1717115/000095017024120677/tem-20240930.htm
+wording of a part or a ceiling,0000950170-24-120677:04,James Rogers,modify,181888,114805; 67083,https://www.sec.gov/Archives/edgar/data/1717115/000095017024120677/tem-20240930.htm
+no sign,0000950170-25-066962:01,Antonio S. Montecalvo,adopt,200000,40708; 159292,https://www.sec.gov/Archives/edgar/data/1661181/000095017025066962/orgo-20250331.htm
+one amount is a multiple of the other,0001001277-03-000094:06,Theodore S. Mason,adopt,39000,36000; 3000,https://www.sec.gov/Archives/edgar/data/1008554/000100127703000094/ex991for030303.txt
+wording of a part or a ceiling,0001003297-15-000096:02,Tony L. Satterthwaite,adopt,24854,21280; 3574,https://www.sec.gov/Archives/edgar/data/26172/000100329715000096/cummins8k3-3.htm
+no sign,0001003950-07-000026:01,Dorrance W. Lamb,adopt,78000,53000; 25000,https://www.sec.gov/Archives/edgar/data/1003950/000100395007000026/lamb10b5plan.htm
+one amount is a multiple of the other,0001011438-02-000584:01,Aram H. Keith,adopt,50000,2000; 48000,https://www.sec.gov/Archives/edgar/data/1080922/000101143802000584/form_8-k.txt
+one amount is a multiple of the other,0001012870-02-002726:02,Keith L. Barnes,adopt,220000,20000; 200000,https://www.sec.gov/Archives/edgar/data/893162/000101287002002726/d10q.htm
+one amount is a multiple of the other,0001012870-02-004348:01,Dr. Yagyensh C. (Buno) Pati,adopt,775000,620000; 155000,https://www.sec.gov/Archives/edgar/data/1091226/000101287002004348/d10q.htm
+one amount is a multiple of the other,0001012870-02-004348:02,Dr. Yao-Ting Wang,adopt,660000,528000; 132000,https://www.sec.gov/Archives/edgar/data/1091226/000101287002004348/d10q.htm
+total is printed,0001019687-10-003695:01,Douglas P. Baker,adopt,400000,100000; 50000; 50000; 100000; 100000,https://www.sec.gov/Archives/edgar/data/891417/000101968710003695/applied_8k-101510.htm
+no sign,0001020569-24-000255:02,Edward Greene,adopt,22034,3915; 18119,https://www.sec.gov/Archives/edgar/data/1020569/000102056924000255/irm-20240930.htm
+no sign,0001024478-20-000029:02,Blake D. Moret,modify,37600,20700; 16900,https://www.sec.gov/Archives/edgar/data/1024478/000102447820000029/a09012020form8-k.htm
+total is printed,0001028734-13-000079:01,Richard Dalton,adopt,33535,16768; 16767,https://www.sec.gov/Archives/edgar/data/1028734/000102873413000079/cobz-20130531x8k.htm
+no sign,0001041061-26-000119:03,Tracy Skeans,adopt,43220,6088; 10472; 26660,https://www.sec.gov/Archives/edgar/data/1041061/000104106126000119/yum-20260331.htm
+no sign,0001041061-26-000160:01,Tracy Skeans,modify,30154,3494; 26660,https://www.sec.gov/Archives/edgar/data/1041061/000104106126000160/yum-20260630.htm
+wording of a part or a ceiling,0001047469-02-005180:01,Bill Rohn,adopt,425000,125000; 300000,https://www.sec.gov/Archives/edgar/data/875045/000104746902005180/a2095200z8-k.htm
+wording of a part or a ceiling,0001047469-03-032458:01,William R. Rohn,adopt,425000,125000; 300000,https://www.sec.gov/Archives/edgar/data/875045/000104746903032458/a2119726z10-ka.htm
+wording of a part or a ceiling,0001047469-04-007262:01,Jeffrey S. Ford,adopt,266571,226571; 40000,https://www.sec.gov/Archives/edgar/data/1097338/000104746904007262/a2130677z8-k.htm
+no sign,0001047469-04-008844:03,"Stephen K. Gartside, Jr.",adopt,144000,60000; 84000,https://www.sec.gov/Archives/edgar/data/1052054/000104746904008844/a2131467z10-k.htm
+wording of a part or a ceiling,0001047469-04-020696:01,Nicholas S. Discombe,adopt,345996,219361; 53000; 65205; 8430,https://www.sec.gov/Archives/edgar/data/1097338/000104746904020696/a2138645z8-k.htm
+wording of a part or a ceiling,0001047469-06-004172:01,Douglas L. Polson,adopt,1300,100; 200; 500; 500,https://www.sec.gov/Archives/edgar/data/1168397/000104746906004172/a2168696z10-ka.htm
+no sign,0001047469-08-003842:01,Michael McGrath,adopt,450000,100000; 350000,https://www.sec.gov/Archives/edgar/data/900017/000104746908003842/a2184244z10-k.htm
+no sign,0001059790-09-000028:01,Dr. John R. Plachetka,adopt,8.225e+06,725000; 7500000,https://www.sec.gov/Archives/edgar/data/1059790/000105979009000028/form8k06052009.htm
+one amount is a multiple of the other,0001068800-03-000520:01,Daniel E. Penni,adopt,650000,50000; 600000,https://www.sec.gov/Archives/edgar/data/924642/000106880003000520/app8k.txt
+one amount is a multiple of the other,0001078782-19-000256:01,Chet Billingsley,adopt,224000,208000; 16000,https://www.sec.gov/Archives/edgar/data/1599117/000107878219000256/f10k123118_10k.htm
+no sign,0001084717-10-000017:01,Daniel Hempy,adopt,49332,36666; 6000; 6666,https://www.sec.gov/Archives/edgar/data/1084717/000108471710000017/pcbk8-k053010.htm
+no sign,0001088825-14-000116:01,Thomas Rogers,adopt,1.7491e+06,749099; 1000000,https://www.sec.gov/Archives/edgar/data/1088825/000108882514000116/a8-kdateddecember122014.htm
+no sign,0001088825-15-000010:01,Thomas Rogers,modify,1.66164e+06,711644; 950000,https://www.sec.gov/Archives/edgar/data/1088825/000108882515000010/a8-kdatedjanuary152015.htm
+no sign,0001100682-26-000157:01,Birgit Girshick,adopt,24814,14000; 10814,https://www.sec.gov/Archives/edgar/data/1100682/000110068226000157/crl-20260926.htm
+one amount is a multiple of the other,0001104659-01-500441:01,Mark Harless,adopt,250000,200000; 50000,https://www.sec.gov/Archives/edgar/data/1063527/000110465901500441/j0652_10q.htm
+one amount is a multiple of the other,0001104659-01-500441:02,Thomas Verburgt,adopt,150000,120000; 30000,https://www.sec.gov/Archives/edgar/data/1063527/000110465901500441/j0652_10q.htm
+one amount is a multiple of the other,0001104659-01-502497:01,Thomas Verburgt,adopt,150000,120000; 30000,https://www.sec.gov/Archives/edgar/data/1063527/000110465901502497/j2340_10q.htm
+one amount is a multiple of the other,0001104659-02-001809:01,Dr. Fu-Chieh Hsu,adopt,550000,540000; 10000,https://www.sec.gov/Archives/edgar/data/890394/000110465902001809/j3778_10q.htm
+one amount is a multiple of the other,0001104659-02-001809:04,Dr. Wingyu Leung,adopt,530000,520000; 10000,https://www.sec.gov/Archives/edgar/data/890394/000110465902001809/j3778_10q.htm
+one amount is a multiple of the other,0001104659-03-003602:01,John F. McDonnell,adopt,540000,20000; 520000,https://www.sec.gov/Archives/edgar/data/731502/000110465903003602/j8147_8k.htm
+one amount is a multiple of the other,0001104659-03-003602:02,Patricia McDonnell,adopt,540000,20000; 520000,https://www.sec.gov/Archives/edgar/data/731502/000110465903003602/j8147_8k.htm
+wording of a part or a ceiling,0001104659-03-019923:01,Nabil Hanna,adopt,463600,150000; 313600,https://www.sec.gov/Archives/edgar/data/875045/000110465903019923/a03-3127_18k.htm
+no sign,0001104659-03-025744:01,George A. Hallenbeck,adopt,360500,353500; 7000,https://www.sec.gov/Archives/edgar/data/1052054/000110465903025744/a03-5270_110q.htm
+no sign,0001104659-04-002424:01,Clay Swain,adopt,103800,100000; 3800,https://www.sec.gov/Archives/edgar/data/1116942/000110465904002424/a04-1852_1ex99d1.htm
+one amount is a multiple of the other,0001104659-04-002424:02,Kenton K. Alder,adopt,297000,286000; 11000,https://www.sec.gov/Archives/edgar/data/1116942/000110465904002424/a04-1852_1ex99d1.htm
+no sign,0001104659-04-002424:03,Shane Whiteside,adopt,103800,100000; 3800,https://www.sec.gov/Archives/edgar/data/1116942/000110465904002424/a04-1852_1ex99d1.htm
+no sign,0001104659-04-002424:04,Stacey M. Peterson,adopt,103800,100000; 3800,https://www.sec.gov/Archives/edgar/data/1116942/000110465904002424/a04-1852_1ex99d1.htm
+no sign,0001104659-04-019348:01,J.R. Beyster,adopt,381278,190639; 190639,https://www.sec.gov/Archives/edgar/data/353394/000110465904019348/a04-6963_18k.htm
+one amount is a multiple of the other,0001104659-04-023317:03,Mark McDade,adopt,500000,400000; 100000,https://www.sec.gov/Archives/edgar/data/882104/000110465904023317/a04-8686_110q.htm
+no sign,0001104659-04-023323:02,Steve Tirado,adopt,543992,90273; 453719,https://www.sec.gov/Archives/edgar/data/1003214/000110465904023323/a04-9165_18k.htm
+one amount is a multiple of the other,0001104659-05-009406:01,David B. Gould,adopt,265000,260000; 5000,https://www.sec.gov/Archives/edgar/data/1097338/000110465905009406/a05-4535_18k.htm
+no sign,0001104659-05-026391:04,Robert W. Lane,adopt,541617,522454; 19163,https://www.sec.gov/Archives/edgar/data/315189/000110465905026391/a05-9939_28k.htm
+no sign,0001104659-05-034034:01,Rhys J. Best,adopt,62000,47000; 15000,https://www.sec.gov/Archives/edgar/data/791348/000110465905034034/a05-12519_28k.htm
+wording of a part or a ceiling,0001104659-05-037778:01,Wingyu Leung,adopt,1.125e+06,600000; 525000,https://www.sec.gov/Archives/edgar/data/890394/000110465905037778/a05-12796_110q.htm
+no sign,0001104659-05-042538:02,Stanley D. Piekos,adopt,77930,61900; 16030,https://www.sec.gov/Archives/edgar/data/1063527/000110465905042538/a05-15751_18k.htm
+no sign,0001104659-06-012260:01,Paul A. Mahon,adopt,31605,10000; 13000; 2500; 3000; 3105,https://www.sec.gov/Archives/edgar/data/1082554/000110465906012260/a06-5792_18k.htm
+one amount is a multiple of the other,0001104659-06-012845:01,Gary G. Brandt,adopt,25000,5000; 20000,https://www.sec.gov/Archives/edgar/data/889423/000110465906012845/a06-6004_18k.htm
+no sign,0001104659-06-015815:01,Jeffery H. Boyd,modify,110258,30258; 20000; 20000; 40000,https://www.sec.gov/Archives/edgar/data/1075531/000110465906015815/a06-2010_28k.htm
+one amount is a multiple of the other,0001104659-06-016513:02,Abraham Rosler,adopt,195000,15000; 180000,https://www.sec.gov/Archives/edgar/data/1274032/000110465906016513/a06-6964_18k.htm
+one amount is a multiple of the other,0001104659-06-016513:04,Jeffrey Klausner,adopt,169000,13000; 156000,https://www.sec.gov/Archives/edgar/data/1274032/000110465906016513/a06-6964_18k.htm
+one amount is a multiple of the other,0001104659-06-016513:06,Joseph Ram,adopt,325000,25000; 300000,https://www.sec.gov/Archives/edgar/data/1274032/000110465906016513/a06-6964_18k.htm
+one amount is a multiple of the other,0001104659-06-017405:01,Paul Sturm,adopt,130000,120000; 10000,https://www.sec.gov/Archives/edgar/data/1289419/000110465906017405/a06-6523_110k.htm
+no sign,0001104659-06-031574:01,Paul A. Mahon,adopt,7593,5093; 2500,https://www.sec.gov/Archives/edgar/data/1082554/000110465906031574/a06-11067_18k.htm
+wording of a part or a ceiling,0001104659-06-035916:01,Darrell Borne,adopt,161250,83750; 77500,https://www.sec.gov/Archives/edgar/data/1106773/000110465906035916/a06-12212_18k.htm
+wording of a part or a ceiling,0001104659-06-035916:02,Patrick Fourteau,adopt,325000,167500; 157500,https://www.sec.gov/Archives/edgar/data/1106773/000110465906035916/a06-12212_18k.htm
+wording of a part or a ceiling,0001104659-06-041960:03,Stuart L. Merkadeau,adopt,28000,18000; 10000,https://www.sec.gov/Archives/edgar/data/1039399/000110465906041960/a06-6153_28k.htm
+no sign,0001104659-06-044634:01,Abbas Mohaddes,adopt,217000,200000; 17000,https://www.sec.gov/Archives/edgar/data/350868/000110465906044634/a06-9767_110k.htm
+one amount is a multiple of the other,0001104659-06-049337:01,Greg R. Meland,adopt,150000,120000; 30000,https://www.sec.gov/Archives/edgar/data/1056923/000110465906049337/a06-16958_18k.htm
+no sign,0001104659-06-051322:01,"Roger Jeffs, Ph.D.",adopt,57333,19111; 19111; 19111,https://www.sec.gov/Archives/edgar/data/1082554/000110465906051322/a06-17165_18k.htm
+wording of a part or a ceiling,0001104659-06-051533:01,Ronald E. Logue,adopt,391600,262400; 129200,https://www.sec.gov/Archives/edgar/data/93751/000110465906051533/a06-15557_110q.htm
+no sign,0001104659-06-056952:02,"Martine Rothblatt, Ph.D.",adopt,948000,2000; 4000; 6000; 8000; 10000; 20000; 898000,https://www.sec.gov/Archives/edgar/data/1082554/000110465906056952/a06-18480_18k.htm
+no sign,0001104659-06-080486:01,Jeffery H. Boyd,modify,103333,83333; 20000,https://www.sec.gov/Archives/edgar/data/1075531/000110465906080486/a06-25185_18k.htm
+no sign,0001104659-06-082186:02,James M. Rallo,adopt,178849,88016; 90833,https://www.sec.gov/Archives/edgar/data/1235468/000110465906082186/a06-25894_28k.htm
+one amount is a multiple of the other,0001104659-07-041710:01,Harold Mosanko,adopt,52000,48000; 4000,https://www.sec.gov/Archives/edgar/data/1028734/000110465907041710/a07-14765_18k.htm
+wording of a part or a ceiling,0001104659-07-047973:01,Darrell Borne,adopt,186833,143500; 43333,https://www.sec.gov/Archives/edgar/data/1106773/000110465907047973/a07-16799_28k.htm
+wording of a part or a ceiling,0001104659-07-047973:03,Leslie Zacks,adopt,88454,38454; 50000,https://www.sec.gov/Archives/edgar/data/1106773/000110465907047973/a07-16799_28k.htm
+wording of a part or a ceiling,0001104659-07-047973:04,Patrick Fourteau,adopt,585250,232750; 352500,https://www.sec.gov/Archives/edgar/data/1106773/000110465907047973/a07-16799_28k.htm
+one amount is a multiple of the other,0001104659-07-058775:01,John Ferrari,adopt,15000,1000; 14000,https://www.sec.gov/Archives/edgar/data/1082554/000110465907058775/a07-20906_18k.htm
+no sign,0001104659-07-058775:02,"Martine A. Rothblatt, Ph.D.",adopt,502407,3200; 499207,https://www.sec.gov/Archives/edgar/data/1082554/000110465907058775/a07-20906_18k.htm
+one amount is a multiple of the other,0001104659-07-063074:02,David Zinberg,adopt,390000,30000; 360000,https://www.sec.gov/Archives/edgar/data/1324105/000110465907063074/a07-22140_18k.htm
+no sign,0001104659-07-066136:01,The Estate of Howard Ross,adopt,924204,869839; 54365,https://www.sec.gov/Archives/edgar/data/1028734/000110465907066136/a07-22995_18k.htm
+one amount is a multiple of the other,0001104659-07-066555:01,Paul Mahon,adopt,20000,5000; 15000,https://www.sec.gov/Archives/edgar/data/1082554/000110465907066555/a07-23032_18k.htm
+no sign,0001104659-07-068607:01,Robert J. Mylod,adopt,152700,2700; 98000; 2000; 50000,https://www.sec.gov/Archives/edgar/data/1075531/000110465907068607/a07-23772_18k.htm
+one amount is a multiple of the other,0001104659-08-011360:01,Greg R. Meland,adopt,390000,360000; 30000,https://www.sec.gov/Archives/edgar/data/1056923/000110465908011360/a08-5967_18k.htm
+no sign,0001104659-08-014340:01,"Roger Jeffs, Ph.D.",adopt,174000,4000; 170000,https://www.sec.gov/Archives/edgar/data/1082554/000110465908014340/a08-6899_18k.htm
+wording of a part or a ceiling,0001104659-08-016225:01,Douglas B. Mackie,adopt,12000,6000; 6000,https://www.sec.gov/Archives/edgar/data/1372020/000110465908016225/a08-7408_18k.htm
+no sign,0001104659-08-017707:01,Jeffery H. Boyd,modify,284704,266666; 18038,https://www.sec.gov/Archives/edgar/data/1075531/000110465908017707/a08-2574_58k.htm
+wording of a part or a ceiling,0001104659-08-036531:01,Kathryn Tunstall,adopt,48300,38300; 10000,https://www.sec.gov/Archives/edgar/data/896778/000110465908036531/a08-15505_18k.htm
+no sign,0001104659-08-039276:02,Nigel Travis,adopt,473420,462920; 10500,https://www.sec.gov/Archives/edgar/data/901491/000110465908039276/a08-16488_18k.htm
+one amount is the sum of the others,0001104659-08-051387:01,John Ferrari,adopt,104000,26000; 26000; 52000,https://www.sec.gov/Archives/edgar/data/1082554/000110465908051387/a08-21029_18k.htm
+no sign,0001104659-08-061728:02,Robert A. Kotick,adopt,1.16838e+07,4941352; 6742424,https://www.sec.gov/Archives/edgar/data/718877/000110465908061728/a08-24825_18k.htm
+one amount is a multiple of the other,0001104659-08-072450:01,Christopher Causey,adopt,25000,1000; 24000,https://www.sec.gov/Archives/edgar/data/1082554/000110465908072450/a08-29017_18k.htm
+one amount is the sum of the others,0001104659-08-072450:02,Christopher Patusky,adopt,16666,5000; 3333; 8333,https://www.sec.gov/Archives/edgar/data/1082554/000110465908072450/a08-29017_18k.htm
+one amount is a multiple of the other,0001104659-08-072450:03,R. Paul Gray,adopt,25000,1000; 24000,https://www.sec.gov/Archives/edgar/data/1082554/000110465908072450/a08-29017_18k.htm
+wording of a part or a ceiling,0001104659-08-072468:05,Philip O. Nolan,adopt,270000,210000; 60000,https://www.sec.gov/Archives/edgar/data/1360555/000110465908072468/a08-28866_18k.htm
+wording of a part or a ceiling,0001104659-08-072468:07,William E. Karlson,adopt,300000,240000; 60000,https://www.sec.gov/Archives/edgar/data/1360555/000110465908072468/a08-28866_18k.htm
+wording of a part or a ceiling,0001104659-09-014231:02,Mark Sieczkarek,adopt,107925,100000; 7925,https://www.sec.gov/Archives/edgar/data/896778/000110465909014231/a09-6778_18k.htm
+no sign,0001104659-09-052078:01,Jeffery H. Boyd,adopt,87499,20833; 16666; 50000,https://www.sec.gov/Archives/edgar/data/1075531/000110465909052078/a09-23914_18k.htm
+wording of a part or a ceiling,0001104659-09-068018:02,Philip O. Nolan,adopt,370000,310000; 60000,https://www.sec.gov/Archives/edgar/data/1360555/000110465909068018/a09-34535_18k.htm
+no sign,0001104659-10-002662:02,Douglas A. Koman,adopt,42648,17648; 25000,https://www.sec.gov/Archives/edgar/data/65270/000110465910002662/a10-2318_18k.htm
+wording of a part or a ceiling,0001104659-10-005198:02,William E. Karlson,adopt,300000,240000; 60000,https://www.sec.gov/Archives/edgar/data/1360555/000110465910005198/a10-3201_18k.htm
+wording of a part or a ceiling,0001104659-10-017833:02,Orazio Buzza,adopt,183691,100384; 83307,https://www.sec.gov/Archives/edgar/data/1426945/000110465910017833/a10-7468_18k.htm
+one amount is a multiple of the other,0001104659-10-029895:01,Joel Slutzky,adopt,104000,96000; 8000,https://www.sec.gov/Archives/edgar/data/350868/000110465910029895/a10-10572_110k.htm
+wording of a part or a ceiling,0001104659-10-031605:01,Mark R. Goldston,adopt,823540,394457; 429083,https://www.sec.gov/Archives/edgar/data/1142701/000110465910031605/a10-11132_18k.htm
+one amount is a multiple of the other,0001104659-10-044377:01,Daniel J. Devine,adopt,522500,20900; 501600,https://www.sec.gov/Archives/edgar/data/1305323/000110465910044377/a10-15848_18k.htm
+wording of a part or a ceiling,0001104659-11-007568:01,Brad T. Sauer,adopt,13213,2252; 10961,https://www.sec.gov/Archives/edgar/data/66740/000110465911007568/a11-5983_38k.htm
+one amount is the sum of the others,0001104659-11-022405:01,Richard Dalton,adopt,60000,30000; 10000; 10000; 10000,https://www.sec.gov/Archives/edgar/data/1028734/000110465911022405/a11-10870_18k.htm
+no sign,0001104659-11-032718:01,James F. Flaherty III,adopt,1.13043e+06,150000; 980429,https://www.sec.gov/Archives/edgar/data/765880/000110465911032718/a11-13726_18k.htm
+no sign,0001104659-11-032718:02,Paul F. Gallagher,adopt,552869,12000; 540869,https://www.sec.gov/Archives/edgar/data/765880/000110465911032718/a11-13726_18k.htm
+no sign,0001104659-11-034234:01,Daniel J. Finnegan,adopt,10802,1728; 9074,https://www.sec.gov/Archives/edgar/data/1075531/000110465911034234/a11-14754_18k.htm
+no sign,0001104659-11-065727:01,Thomas G. Sexton,adopt,8100,3600; 4500,https://www.sec.gov/Archives/edgar/data/866121/000110465911065727/a11-30341_18k.htm
+no sign,0001104659-12-016285:01,Edward J. Henning,adopt,158213,40000; 118213,https://www.sec.gov/Archives/edgar/data/765880/000110465912016285/a12-6667_18k.htm
+no sign,0001104659-12-016285:05,Thomas D. Kirby,adopt,122682,10000; 112682,https://www.sec.gov/Archives/edgar/data/765880/000110465912016285/a12-6667_18k.htm
+wording of a part or a ceiling,0001104659-12-033135:01,Frederick J. Palensky,adopt,92404,59452; 32952,https://www.sec.gov/Archives/edgar/data/66740/000110465912033135/a12-11314_18k.htm
+wording of a part or a ceiling,0001104659-12-043947:01,"William P. Angrick, III",adopt,2.53e+06,2500000; 30000,https://www.sec.gov/Archives/edgar/data/1235468/000110465912043947/a12-14866_18k.htm
+one amount is the sum of the others,0001104659-12-051279:01,Richard Dalton,adopt,60000,30000; 15000; 15000,https://www.sec.gov/Archives/edgar/data/1028734/000110465912051279/a12-17042_18k.htm
+total is printed,0001104659-12-062544:01,Mark S. Howells,adopt,439373,325000; 114373,https://www.sec.gov/Archives/edgar/data/944508/000110465912062544/a12-20668_18k.htm
+wording of a part or a ceiling,0001104659-13-000762:01,Mohan Maheswaran,adopt,104000,54000; 50000,https://www.sec.gov/Archives/edgar/data/88941/000110465913000762/a13-2112_18k.htm
+no sign,0001104659-13-050539:01,Arthur S. Przybyl,adopt,3.01876e+06,1966489; 1052267,https://www.sec.gov/Archives/edgar/data/1023024/000110465913050539/a13-15313_18k.htm
+no sign,0001104659-13-050539:02,Charlotte C. Arnold,adopt,969652,595246; 374406,https://www.sec.gov/Archives/edgar/data/1023024/000110465913050539/a13-15313_18k.htm
+no sign,0001104659-13-084833:01,Sohaib Abbasi,adopt,1.91899e+06,179885; 1339104; 400000,https://www.sec.gov/Archives/edgar/data/1080099/000110465913084833/a13-24324_18k.htm
+one amount is the sum of the others,0001104659-15-026220:01,Mohan Maheswaran,adopt,116000,58000; 48000; 10000,https://www.sec.gov/Archives/edgar/data/88941/000110465915026220/a15-8756_18k.htm
+one amount is a multiple of the other,0001104659-15-079668:01,William H. Lewis,adopt,250000,50000; 200000,https://www.sec.gov/Archives/edgar/data/1104506/000110465915079668/a15-23595_18k.htm
+no sign,0001104659-16-140566:01,Hass Hassan,adopt,7916,3416; 4500,https://www.sec.gov/Archives/edgar/data/865436/000110465916140566/a16-16885_18k.htm
+no sign,0001104659-18-052645:01,Inge G. Thulin,adopt,100550,6824; 93726,https://www.sec.gov/Archives/edgar/data/66740/000110465918052645/a18-19082_18k.htm
+no sign,0001104659-18-055199:01,Kevin Conroy,adopt,467911,163514; 304397,https://www.sec.gov/Archives/edgar/data/1124140/000110465918055199/a18-26057_18k.htm
+no sign,0001104659-21-042578:01,Timothy E. Conver,adopt,500000,350000; 150000,https://www.sec.gov/Archives/edgar/data/1368622/000110465921042578/tm2110841d1_ex99-1.htm
+one amount is a multiple of the other,0001104659-21-113776:01,Milton Werner,adopt,315000,35000; 280000,https://www.sec.gov/Archives/edgar/data/1750149/000110465921113776/tm2127168d1_8k.htm
+one amount is a multiple of the other,0001104659-22-101194:01,Ilan Danieli,adopt,60000,10000; 50000,https://www.sec.gov/Archives/edgar/data/1043961/000110465922101194/tm2226197d2_8k.htm
+one amount is the sum of the others,0001104659-26-061184:01,Eric Smit,terminate,162922,80000; 1461; 81461,https://www.sec.gov/Archives/edgar/data/1066194/000110465926061184/egan-20260331x10q.htm
+one amount is the sum of the others,0001104659-26-121519:01,Kristie Burns,adopt,18278,9139; 5139; 4000,https://www.sec.gov/Archives/edgar/data/1027838/000110465926121519/tm2628679d2_10qa.htm
+wording of a part or a ceiling,0001107332-10-000029:01,Dr. Mark Frohlich,adopt,90948,10201; 80747,https://www.sec.gov/Archives/edgar/data/1107332/000110733210000029/form_8-k.htm
+wording of a part or a ceiling,0001111928-10-000127:02,Timothy P.V. Mammen,adopt,72667,59334; 13333,https://www.sec.gov/Archives/edgar/data/1111928/000111192810000127/ipgp8k.htm
+wording of a part or a ceiling,0001111928-14-000157:02,William Shiner,modify,76414,42038; 34376,https://www.sec.gov/Archives/edgar/data/1111928/000111192814000157/a8-ktradingplans122014.htm
+wording of a part or a ceiling,0001116679-06-001098:01,Alan C. Draper,adopt,2.48834e+06,1735278; 753066,https://www.sec.gov/Archives/edgar/data/1124827/000111667906001098/uti8k-033006.htm
+no sign,0001125282-01-500910:01,Richard D. Forman,adopt,38500,13500; 25000,https://www.sec.gov/Archives/edgar/data/1091284/000112528201500910/b312152_8k.txt
+wording of a part or a ceiling,0001135711-09-000004:01,several of our executive officers and one board member,adopt,208600,8600; 200000,https://www.sec.gov/Archives/edgar/data/1135711/000113571109000004/n10k.htm
+no sign,0001136893-17-000011:01,Woody Woodall,adopt,70667,44000; 26667,https://www.sec.gov/Archives/edgar/data/1136893/000113689317000011/a8-kwoodall10b5x1plan2017.htm
+no sign,0001140361-07-016628:01,Aaron D. Todd,adopt,288300,150000; 138300,https://www.sec.gov/Archives/edgar/data/816159/000114036107016628/form8k.htm
+no sign,0001140361-11-017641:01,William P. Utt,adopt,82214,34518; 47696,https://www.sec.gov/Archives/edgar/data/1357615/000114036111017641/form8k.htm
+wording of a part or a ceiling,0001140361-11-029290:01,Paul J. Sarvadi,adopt,320182,256091; 64091,https://www.sec.gov/Archives/edgar/data/1000753/000114036111029290/form8k.htm
+wording of a part or a ceiling,0001140361-11-056605:01,Paul J. Sarvadi,adopt,188182,154091; 34091,https://www.sec.gov/Archives/edgar/data/1000753/000114036111056605/form8k.htm
+wording of a part or a ceiling,0001140361-12-029472:01,Paul J. Sarvadi,adopt,162682,128591; 34091,https://www.sec.gov/Archives/edgar/data/1000753/000114036112029472/form8k.htm
+wording of a part or a ceiling,0001141391-15-000013:01,Ajay Banga,adopt,99870,35000; 64870,https://www.sec.gov/Archives/edgar/data/1141391/000114139115000013/form8-kre10b5x1planxfebrua.htm
+wording of a part or a ceiling,0001141391-15-000036:01,Martina Hund-Mejean,adopt,76865,11985; 64880,https://www.sec.gov/Archives/edgar/data/1141391/000114139115000036/a8-krehundxmejean10b5x1pla.htm
+no sign,0001144204-05-029185:06,Dennis Trausch,adopt,6000,1500; 4500,https://www.sec.gov/Archives/edgar/data/892907/000114420405029185/v025927_8k.htm
+wording of a part or a ceiling,0001144204-05-039147:01,Steve Racoosin,adopt,215000,15000; 200000,https://www.sec.gov/Archives/edgar/data/890447/000114420405039147/v031120_8k.txt
+one amount is a multiple of the other,0001144204-06-032225:01,Michael S. Weiss,adopt,1e+06,200000; 800000,https://www.sec.gov/Archives/edgar/data/1114220/000114420406032225/v049600_8k.htm
+one amount is the sum of the others,0001144204-06-051436:02,"Eli Pines, Ph.D.",adopt,719828,126580; 233334; 359914,https://www.sec.gov/Archives/edgar/data/889428/000114420406051436/v059753_8k.txt
+no sign,0001144204-07-024009:02,Ralph Rubio,adopt,22000,10000; 12000,https://www.sec.gov/Archives/edgar/data/1082423/000114420407024009/v074267_10q.htm
+no sign,0001144204-07-032331:03,Meigan Putnam,adopt,337956,125000; 212956,https://www.sec.gov/Archives/edgar/data/1063254/000114420407032331/v078673_8k.htm
+no sign,0001144204-07-032331:04,Neil Underwood,adopt,189313,82835; 106478,https://www.sec.gov/Archives/edgar/data/1063254/000114420407032331/v078673_8k.htm
+wording of a part or a ceiling,0001144204-07-045616:01,Richard G. Rawson,adopt,679048,429524; 249524,https://www.sec.gov/Archives/edgar/data/1000753/000114420407045616/v085854.htm
+no sign,0001144204-08-024551:01,Thomas P. Rosato,adopt,568268,273398; 294870,https://www.sec.gov/Archives/edgar/data/1320760/000114420408024551/v111315_10k-a.htm
+no sign,0001144204-08-045207:01,Herbert L. Henkel,adopt,700000,600000; 100000,https://www.sec.gov/Archives/edgar/data/1160497/000114420408045207/v122708_8k.htm
+wording of a part or a ceiling,0001144204-08-051041:01,Richard G. Rawson,adopt,569330,381665; 187665,https://www.sec.gov/Archives/edgar/data/1000753/000114420408051041/v125467_8k.htm
+one amount is a multiple of the other,0001144204-09-000990:01,Steven Van der Velden,adopt,60000,15000; 45000,https://www.sec.gov/Archives/edgar/data/1084384/000114420409000990/v136553_8k.htm
+one amount is the sum of the others,0001144204-09-048746:01,Joseph C. Hayden,adopt,1.16e+06,580000; 400000; 120000; 60000,https://www.sec.gov/Archives/edgar/data/879911/000114420409048746/v160352_8k.htm
+one amount is a multiple of the other,0001144204-10-047199:01,Harry B. Crockett,modify,600000,500000; 100000,https://www.sec.gov/Archives/edgar/data/1084226/000114420410047199/v195504_8k.htm
+wording of a part or a ceiling,0001144204-11-007035:01,T. Riggs Eckelberry,adopt,1.8511e+06,5000; 1846096,https://www.sec.gov/Archives/edgar/data/1419793/000114420411007035/v210071_8k.htm
+no sign,0001144204-11-017986:01,Randall M. Griffin,adopt,1.1e+06,500000; 600000,https://www.sec.gov/Archives/edgar/data/1487101/000114420411017986/v214787_8k.htm
+wording of a part or a ceiling,0001144204-16-086537:01,Employee,adopt,120000,40000; 40000; 40000,https://www.sec.gov/Archives/edgar/data/910329/000114420416086537/v433667_ex99-1.htm
+no sign,0001144204-17-050954:01,Leonard M. Tannenbaum,adopt,536148,437799; 98349,https://www.sec.gov/Archives/edgar/data/1611988/000114420417050954/v476267_8k.htm
+one amount is a multiple of the other,0001157523-04-007970:01,Douglas B. Otto,adopt,1.25e+06,250000; 1000000,https://www.sec.gov/Archives/edgar/data/910521/000115752304007970/a4705683ex991.txt
+wording of a part or a ceiling,0001157523-12-003555:02,Charles H. Turner,adopt,278000,148000; 130000,https://www.sec.gov/Archives/edgar/data/278130/000115752312003555/a50332354.htm
+wording of a part or a ceiling,0001157523-13-000113:01,Charles H. Turner,adopt,218000,118000; 100000,https://www.sec.gov/Archives/edgar/data/278130/000115752313000113/a50529149.htm
+wording of a part or a ceiling,0001157523-13-002322:01,Charles H. Turner,adopt,126000,70000; 56000,https://www.sec.gov/Archives/edgar/data/278130/000115752313002322/a50624334.htm
+no sign,0001157523-13-004485:01,Michael J. Kasbar,adopt,220645,180000; 13828; 26817,https://www.sec.gov/Archives/edgar/data/789460/000115752313004485/a50713013.htm
+wording of a part or a ceiling,0001157523-14-000115:01,Charles H. Turner,adopt,143000,79000; 64000,https://www.sec.gov/Archives/edgar/data/278130/000115752314000115/a50785050.htm
+wording of a part or a ceiling,0001157523-14-002861:01,Charles H. Turner,adopt,48000,33000; 15000,https://www.sec.gov/Archives/edgar/data/278130/000115752314002861/a50907459.htm
+one amount is a multiple of the other,0001167966-05-000331:01,Douglas P. Baker,adopt,300000,100000; 200000,https://www.sec.gov/Archives/edgar/data/891417/000116796605000331/t5166_8k.htm
+one amount is a multiple of the other,0001169232-04-003401:01,David P. Meyers,adopt,72000,48000; 24000,https://www.sec.gov/Archives/edgar/data/727008/000116923204003401/d59962_8-k.txt
+no sign,0001169232-04-005897:01,Gad Riesenfeld,modify,233916,154583; 79333,https://www.sec.gov/Archives/edgar/data/713275/000116923204005897/d61441_8k.htm
+wording of a part or a ceiling,0001170918-09-000233:01,César M. Garcia,adopt,75000,15000; 60000,https://www.sec.gov/Archives/edgar/data/319240/000117091809000233/fm8k-061209.htm
+wording of a part or a ceiling,0001171843-08-000466:01,J. Victor Chatigny,adopt,120000,80000; 25000; 15000,https://www.sec.gov/Archives/edgar/data/778734/000117184308000466/f8k_062708.htm
+wording of a part or a ceiling,0001180145-16-000083:03,Paul Koehn,adopt,94256,90256; 4000,https://www.sec.gov/Archives/edgar/data/1180145/000118014516000083/a8-k6116.htm
+one amount is a multiple of the other,0001181431-05-001371:01,Joe L. Barnes,adopt,2600,200; 2400,https://www.sec.gov/Archives/edgar/data/834408/000118143105001371/rrd63851.htm
+wording of a part or a ceiling,0001181431-06-033862:01,"Clifton H. Morris, Jr.",adopt,2.27e+06,1420000; 850000,https://www.sec.gov/Archives/edgar/data/804269/000118143106033862/rrd120061.htm
+wording of a part or a ceiling,0001181431-06-033862:02,Daniel E. Berce,adopt,2.42e+06,1420000; 1000000,https://www.sec.gov/Archives/edgar/data/804269/000118143106033862/rrd120061.htm
+no sign,0001181431-07-022340:01,Nicholas Csendes,adopt,300000,50000; 250000,https://www.sec.gov/Archives/edgar/data/849433/000118143107022340/rrd153023.htm
+no sign,0001181431-07-022340:02,Thomas A.N. Miller,adopt,300000,50000; 250000,https://www.sec.gov/Archives/edgar/data/849433/000118143107022340/rrd153023.htm
+no sign,0001181431-07-022340:03,Zoltan Cendes,adopt,300000,50000; 250000,https://www.sec.gov/Archives/edgar/data/849433/000118143107022340/rrd153023.htm
+no sign,0001181431-07-077123:01,Scott J. Branch,modify,38250,8250; 30000,https://www.sec.gov/Archives/edgar/data/913760/000118143107077123/rrd183430.htm
+no sign,0001181431-07-078056:01,Sean M. O'Connor,adopt,75583,50583; 25000,https://www.sec.gov/Archives/edgar/data/913760/000118143107078056/rrd185168.htm
+no sign,0001181431-09-040828:01,Scott J. Branch,adopt,32333,12333; 20000,https://www.sec.gov/Archives/edgar/data/913760/000118143109040828/rrd251345.htm
+no sign,0001181431-09-043970:01,Sean M. O'Connor,adopt,95833,20833; 75000,https://www.sec.gov/Archives/edgar/data/913760/000118143109043970/rrd253080.htm
+no sign,0001181431-11-059167:01,Barry L. McCabe,adopt,70000,25000; 45000,https://www.sec.gov/Archives/edgar/data/1011570/000118143111059167/rrd327300.htm
+no sign,0001193125-03-009899:01,Robert J. Hennessey,adopt,866250,630000; 157500; 78750,https://www.sec.gov/Archives/edgar/data/356830/000119312503009899/d8k.htm
+one amount is a multiple of the other,0001193125-03-042131:01,Monte Zweben,adopt,900000,180000; 720000,https://www.sec.gov/Archives/edgar/data/1077814/000119312503042131/d8k.htm
+wording of a part or a ceiling,0001193125-03-088290:04,Michael J. Hall,adopt,264000,156000; 108000,https://www.sec.gov/Archives/edgar/data/866273/000119312503088290/d8k.htm
+one amount is a multiple of the other,0001193125-04-027170:01,M. Stephen Walker,adopt,27125,5425; 21700,https://www.sec.gov/Archives/edgar/data/1169445/000119312504027170/d8k.htm
+no sign,0001193125-04-074079:01,David M. Doyle,adopt,4.786e+06,1500000; 3286000,https://www.sec.gov/Archives/edgar/data/1088033/000119312504074079/d10ka.htm
+one amount is a multiple of the other,0001193125-04-096197:01,Wayne R. Peterson,adopt,65000,5000; 60000,https://www.sec.gov/Archives/edgar/data/1014041/000119312504096197/d8k.htm
+wording of a part or a ceiling,0001193125-04-115029:01,John D. Poe,adopt,1.5e+06,1000000; 500000,https://www.sec.gov/Archives/edgar/data/88941/000119312504115029/d8k.htm
+one amount is a multiple of the other,0001193125-04-151186:01,Monte Zweben,modify,900000,180000; 720000,https://www.sec.gov/Archives/edgar/data/1077814/000119312504151186/d8k.htm
+no sign,0001193125-04-156320:04,Graham J. Siddall,adopt,697937,200000; 497937,https://www.sec.gov/Archives/edgar/data/893162/000119312504156320/d10q.htm
+no sign,0001193125-04-196820:01,Richard D. Fairbank,adopt,7.216e+06,3600000; 1400000; 316000; 1900000,https://www.sec.gov/Archives/edgar/data/927628/000119312504196820/dex991.htm
+no sign,0001193125-04-217647:03,Thomas Lee,adopt,92500,22500; 70000,https://www.sec.gov/Archives/edgar/data/830916/000119312504217647/dex991.htm
+wording of a part or a ceiling,0001193125-05-008054:01,J. Brett Harvey,adopt,244600,240000; 4600,https://www.sec.gov/Archives/edgar/data/1070412/000119312505008054/dex991.htm
+one amount is a multiple of the other,0001193125-05-081725:01,John D. Fruth,adopt,1.25e+06,250000; 1000000,https://www.sec.gov/Archives/edgar/data/711404/000119312505081725/d8k.htm
+no sign,0001193125-05-100992:01,Each of our executive officers,adopt,720360,33000; 140000; 547360,https://www.sec.gov/Archives/edgar/data/1135711/000119312505100992/d10q.htm
+no sign,0001193125-05-121653:01,Dr. Gary Patou,adopt,480060,327060; 153000,https://www.sec.gov/Archives/edgar/data/356830/000119312505121653/d8k.htm
+one amount is a multiple of the other,0001193125-05-162936:01,Peter Christothoulou,adopt,340000,85000; 255000,https://www.sec.gov/Archives/edgar/data/1224133/000119312505162936/d8k.htm
+one amount is a multiple of the other,0001193125-05-165203:01,Ming Hsieh,adopt,1.25e+06,1000000; 250000,https://www.sec.gov/Archives/edgar/data/1289434/000119312505165203/d10q.htm
+wording of a part or a ceiling,0001193125-05-171090:02,James M. Denny,modify,105000,40000; 30000; 20000; 15000,https://www.sec.gov/Archives/edgar/data/882095/000119312505171090/dex991.htm
+total is printed,0001193125-05-228628:01,"N.W. Jasper, Jr.",adopt,543750,192500; 118750; 92500; 70000; 70000,https://www.sec.gov/Archives/edgar/data/1308547/000119312505228628/d8k.htm
+one amount is a multiple of the other,0001193125-06-058168:01,Alvin Murstein,adopt,105000,90000; 15000,https://www.sec.gov/Archives/edgar/data/1000209/000119312506058168/d8k.htm
+no sign,0001193125-06-088116:01,John D. Fruth,modify,1.60424e+06,250000; 1354235,https://www.sec.gov/Archives/edgar/data/711404/000119312506088116/d8k.htm
+wording of a part or a ceiling,0001193125-06-206656:01,W. David Romoser,adopt,148000,34000; 114000,https://www.sec.gov/Archives/edgar/data/91142/000119312506206656/d8k.htm
+no sign,0001193125-06-230097:01,"John B. Kilroy, Sr.",adopt,340000,150000; 190000,https://www.sec.gov/Archives/edgar/data/1025996/000119312506230097/d8k.htm
+no sign,0001193125-06-245340:01,Gary R. Hedrick,adopt,415858,100000; 200000; 115858,https://www.sec.gov/Archives/edgar/data/31978/000119312506245340/d8k.htm
+wording of a part or a ceiling,0001193125-06-250718:01,Thomas Lee,adopt,66685,55435; 11250,https://www.sec.gov/Archives/edgar/data/830916/000119312506250718/dex991.htm
+no sign,0001193125-06-259006:01,"John B. Kilroy, Sr.",adopt,75000,50000; 25000,https://www.sec.gov/Archives/edgar/data/1025996/000119312506259006/d8k.htm
+no sign,0001193125-07-037148:01,Arthur H. Nardin,adopt,13200,6400; 6800,https://www.sec.gov/Archives/edgar/data/1170650/000119312507037148/d10k.htm
+no sign,0001193125-07-037148:02,Jack A. Smith,adopt,22700,7500; 15200,https://www.sec.gov/Archives/edgar/data/1170650/000119312507037148/d10k.htm
+no sign,0001193125-07-037148:03,Kenneth O. Klepper,adopt,104650,100350; 4300,https://www.sec.gov/Archives/edgar/data/1170650/000119312507037148/d10k.htm
+one amount is a multiple of the other,0001193125-07-037148:04,Robert Epstein,adopt,31200,10400; 20800,https://www.sec.gov/Archives/edgar/data/1170650/000119312507037148/d10k.htm
+no sign,0001193125-07-039388:01,Gary R. Hedrick,adopt,85345,50000; 35345,https://www.sec.gov/Archives/edgar/data/31978/000119312507039388/d8k.htm
+no sign,0001193125-07-052037:01,Christine King,adopt,462599,50000; 262599; 150000,https://www.sec.gov/Archives/edgar/data/1161963/000119312507052037/d8k.htm
+no sign,0001193125-07-052037:02,Jon Stoner,adopt,45000,30000; 15000,https://www.sec.gov/Archives/edgar/data/1161963/000119312507052037/d8k.htm
+no sign,0001193125-07-094932:01,Timothy M. Ring,adopt,550000,500000; 50000,https://www.sec.gov/Archives/edgar/data/9892/000119312507094932/d8k.htm
+no sign,0001193125-07-099582:01,"David B. Snow, Jr.",adopt,522100,317100; 205000,https://www.sec.gov/Archives/edgar/data/1170650/000119312507099582/d10q.htm
+no sign,0001193125-07-099582:02,Jack A. Smith,adopt,34045,8410; 25635,https://www.sec.gov/Archives/edgar/data/1170650/000119312507099582/d10q.htm
+no sign,0001193125-07-115719:01,Tansukh V. Ganatra,adopt,2e+06,1000000; 1000000,https://www.sec.gov/Archives/edgar/data/1372041/000119312507115719/d10q.htm
+one amount is a multiple of the other,0001193125-07-119706:02,Steven W. Alesio,adopt,200000,160000; 40000,https://www.sec.gov/Archives/edgar/data/1115222/000119312507119706/d8k.htm
+one amount is the sum of the others,0001193125-07-164177:01,Arthur H. Nardin,adopt,42800,21400; 14200; 7200,https://www.sec.gov/Archives/edgar/data/1170650/000119312507164177/d10q.htm
+no sign,0001193125-07-164177:02,"David B. Snow, Jr.",adopt,522800,205700; 317100,https://www.sec.gov/Archives/edgar/data/1170650/000119312507164177/d10q.htm
+no sign,0001193125-07-164177:04,Karin Princivalle,adopt,10000,6000; 4000,https://www.sec.gov/Archives/edgar/data/1170650/000119312507164177/d10q.htm
+one amount is a multiple of the other,0001193125-07-166145:01,unspecified,adopt,4.00025e+06,250; 4000000,https://www.sec.gov/Archives/edgar/data/86104/000119312507166145/d10q.htm
+no sign,0001193125-07-170479:02,Steve Burd,adopt,2.08e+06,120000; 1260000; 700000,https://www.sec.gov/Archives/edgar/data/86144/000119312507170479/d8k.htm
+wording of a part or a ceiling,0001193125-07-183377:01,Chris A. McWilton,adopt,230173,40500; 138413; 51260,https://www.sec.gov/Archives/edgar/data/1141391/000119312507183377/d8k.htm
+wording of a part or a ceiling,0001193125-07-183377:02,Michael Michl,adopt,230173,40500; 138413; 51260,https://www.sec.gov/Archives/edgar/data/1141391/000119312507183377/d8k.htm
+wording of a part or a ceiling,0001193125-07-183377:03,Noah Hanft,adopt,230173,40500; 138413; 51260,https://www.sec.gov/Archives/edgar/data/1141391/000119312507183377/d8k.htm
+wording of a part or a ceiling,0001193125-07-183377:04,Robert Selander,adopt,230173,40500; 138413; 51260,https://www.sec.gov/Archives/edgar/data/1141391/000119312507183377/d8k.htm
+wording of a part or a ceiling,0001193125-07-183377:05,Tara Maguire,adopt,230173,40500; 138413; 51260,https://www.sec.gov/Archives/edgar/data/1141391/000119312507183377/d8k.htm
+wording of a part or a ceiling,0001193125-07-183377:06,W. Roy Dunbar,adopt,230173,40500; 138413; 51260,https://www.sec.gov/Archives/edgar/data/1141391/000119312507183377/d8k.htm
+one amount is a multiple of the other,0001193125-07-185313:01,Marc Benioff,adopt,2.6e+06,2500000; 100000,https://www.sec.gov/Archives/edgar/data/1108524/000119312507185313/d8k.htm
+wording of a part or a ceiling,0001193125-07-189022:01,Joe Tucci,adopt,900000,440000; 400000; 60000,https://www.sec.gov/Archives/edgar/data/790070/000119312507189022/d8k.htm
+no sign,0001193125-07-227149:02,James A. Firestone,adopt,302563,182357; 120206,https://www.sec.gov/Archives/edgar/data/108772/000119312507227149/d10q.htm
+no sign,0001193125-07-242166:01,Joe Tucci,adopt,1.17086e+06,281549; 889316,https://www.sec.gov/Archives/edgar/data/790070/000119312507242166/d8k.htm
+wording of a part or a ceiling,0001193125-07-242466:01,Michael W. Michl,adopt,19841,16572; 3269,https://www.sec.gov/Archives/edgar/data/1141391/000119312507242466/d8k.htm
+wording of a part or a ceiling,0001193125-07-263841:01,Reza Meshgin,adopt,71900,61900; 10000,https://www.sec.gov/Archives/edgar/data/830916/000119312507263841/dex991.htm
+wording of a part or a ceiling,0001193125-07-263959:01,Adam K. Kablanian,adopt,1.6e+06,600000; 1000000,https://www.sec.gov/Archives/edgar/data/1050776/000119312507263959/d8k.htm
+one amount is the sum of the others,0001193125-08-080831:01,Dr. Gary L. Allee,adopt,114818,57409; 17409; 40000,https://www.sec.gov/Archives/edgar/data/1053650/000119312508080831/d8k.htm
+one amount is a multiple of the other,0001193125-08-088851:01,Al Baldocchi,adopt,2200,200; 2000,https://www.sec.gov/Archives/edgar/data/1058090/000119312508088851/d10q.htm
+wording of a part or a ceiling,0001193125-08-104173:02,Robert W. Selander,adopt,116150,20000; 96150,https://www.sec.gov/Archives/edgar/data/1141391/000119312508104173/d8k.htm
+wording of a part or a ceiling,0001193125-08-129583:01,Dean Taylor,adopt,431000,218000; 213000,https://www.sec.gov/Archives/edgar/data/98222/000119312508129583/d8k.htm
+no sign,0001193125-08-137504:01,John T. Chambers,adopt,7.2e+06,6000000; 1200000,https://www.sec.gov/Archives/edgar/data/858877/000119312508137504/d8k.htm
+one amount is a multiple of the other,0001193125-08-156509:01,Monty Moran,adopt,48000,8000; 40000,https://www.sec.gov/Archives/edgar/data/1058090/000119312508156509/d10q.htm
+wording of a part or a ceiling,0001193125-08-185527:01,Edmond S. Thomas,adopt,150000,75000; 75000,https://www.sec.gov/Archives/edgar/data/863456/000119312508185527/d8k.htm
+one amount is the sum of the others,0001193125-08-185527:02,Steven H. Benrubi,adopt,60000,30000; 15000; 15000,https://www.sec.gov/Archives/edgar/data/863456/000119312508185527/d8k.htm
+wording of a part or a ceiling,0001193125-08-188514:02,John Wasson,adopt,129404,20000; 109404,https://www.sec.gov/Archives/edgar/data/1362004/000119312508188514/d8k.htm
+one amount is a multiple of the other,0001193125-08-195844:01,Deepak Chopra,adopt,125000,100000; 25000,https://www.sec.gov/Archives/edgar/data/1039065/000119312508195844/d8k.htm
+"same amount twice, with options",0001193125-09-053907:01,Craig R. Smith,adopt,100000,50000; 50000,https://www.sec.gov/Archives/edgar/data/75252/000119312509053907/d8k.htm
+one amount is a multiple of the other,0001193125-09-087072:01,David Blair,adopt,735000,682500; 52500,https://www.sec.gov/Archives/edgar/data/1090403/000119312509087072/d8k.htm
+no sign,0001193125-09-124274:03,Ellen Brothers,adopt,88500,26000; 62500,https://www.sec.gov/Archives/edgar/data/63276/000119312509124274/d8k.htm
+no sign,0001193125-09-124274:07,Robert Normile,adopt,100000,25000; 75000,https://www.sec.gov/Archives/edgar/data/63276/000119312509124274/d8k.htm
+wording of a part or a ceiling,0001193125-09-165498:01,James R. Hughes,adopt,7412,1868; 5544,https://www.sec.gov/Archives/edgar/data/1035884/000119312509165498/d8k.htm
+wording of a part or a ceiling,0001193125-09-174613:01,Robert W. Selander,adopt,96788,48713; 48075,https://www.sec.gov/Archives/edgar/data/1141391/000119312509174613/d8k.htm
+one amount is a multiple of the other,0001193125-09-184075:01,Edmond S. Thomas,adopt,600000,150000; 450000,https://www.sec.gov/Archives/edgar/data/863456/000119312509184075/d8k.htm
+wording of a part or a ceiling,0001193125-09-187044:02,J. Michael Walsh,adopt,127000,100000; 27000,https://www.sec.gov/Archives/edgar/data/1318084/000119312509187044/dex991.htm
+no sign,0001193125-09-204408:01,Erwin Weiss,adopt,169000,17000; 152000,https://www.sec.gov/Archives/edgar/data/5133/000119312509204408/d8k.htm
+no sign,0001193125-09-214832:01,Jack Hartung,adopt,28000,18000; 10000,https://www.sec.gov/Archives/edgar/data/1058090/000119312509214832/d10q.htm
+wording of a part or a ceiling,0001193125-09-232928:01,Chris A. McWilton,adopt,76499,28900; 29585; 18014,https://www.sec.gov/Archives/edgar/data/1141391/000119312509232928/d8k.htm
+wording of a part or a ceiling,0001193125-09-232928:02,Gary Flood,adopt,76499,28900; 29585; 18014,https://www.sec.gov/Archives/edgar/data/1141391/000119312509232928/d8k.htm
+wording of a part or a ceiling,0001193125-09-232928:03,Noah J. Hanft,adopt,76499,28900; 29585; 18014,https://www.sec.gov/Archives/edgar/data/1141391/000119312509232928/d8k.htm
+wording of a part or a ceiling,0001193125-09-232928:04,Robert W. Selander,adopt,76499,28900; 29585; 18014,https://www.sec.gov/Archives/edgar/data/1141391/000119312509232928/d8k.htm
+wording of a part or a ceiling,0001193125-10-042952:01,Jearld L. Leonhardt,adopt,125906,114100; 11806,https://www.sec.gov/Archives/edgar/data/1035884/000119312510042952/d8k.htm
+wording of a part or a ceiling,0001193125-10-096827:01,Ray Dolby,adopt,1.1e+06,600000; 500000,https://www.sec.gov/Archives/edgar/data/1308547/000119312510096827/d8k.htm
+no sign,0001193125-10-120238:01,Arunas A. Chesonis,adopt,2.575e+06,2000000; 575000,https://www.sec.gov/Archives/edgar/data/1372041/000119312510120238/d8k.htm
+no sign,0001193125-10-130300:02,John V. Faraci,adopt,322000,285000; 37000,https://www.sec.gov/Archives/edgar/data/51434/000119312510130300/d8k.htm
+no sign,0001193125-10-145005:01,John V. Faraci,modify,400000,285000; 115000,https://www.sec.gov/Archives/edgar/data/51434/000119312510145005/d8k.htm
+one amount is the sum of the others,0001193125-10-165087:01,Paula E. Boggs,adopt,338036,169018; 84509; 84509,https://www.sec.gov/Archives/edgar/data/829224/000119312510165087/d8k.htm
+no sign,0001193125-10-200764:01,Dean Taylor,adopt,197518,100000; 97518,https://www.sec.gov/Archives/edgar/data/98222/000119312510200764/d8k.htm
+one amount is a multiple of the other,0001193125-10-208177:01,Vincent C. Smith,adopt,4.097e+06,4080000; 17000,https://www.sec.gov/Archives/edgar/data/1088033/000119312510208177/d8k.htm
+no sign,0001193125-10-223919:01,"Robert L. Roe, M.D.",adopt,576883,126883; 450000,https://www.sec.gov/Archives/edgar/data/1088856/000119312510223919/d8k.htm
+total is printed,0001193125-10-264687:01,Kevin A. Plank,adopt,1.25e+06,1125000; 125000,https://www.sec.gov/Archives/edgar/data/1336917/000119312510264687/d8k.htm
+one amount is a multiple of the other,0001193125-10-274731:01,J. Scott Plank,adopt,400000,375000; 25000,https://www.sec.gov/Archives/edgar/data/1336917/000119312510274731/d8k.htm
+no sign,0001193125-11-036734:01,Glen E. Tullman,adopt,675000,575000; 100000,https://www.sec.gov/Archives/edgar/data/1124804/000119312511036734/d8k.htm
+no sign,0001193125-11-036734:02,Lee Shapiro,adopt,675000,575000; 100000,https://www.sec.gov/Archives/edgar/data/1124804/000119312511036734/d8k.htm
+no sign,0001193125-11-036734:03,William J. Davis,adopt,675000,575000; 100000,https://www.sec.gov/Archives/edgar/data/1124804/000119312511036734/d8k.htm
+no sign,0001193125-11-075007:01,Lon M. Bohannon,adopt,60000,50000; 5000; 5000,https://www.sec.gov/Archives/edgar/data/711377/000119312511075007/d8ka.htm
+one amount is the sum of the others,0001193125-11-079904:01,Dr. Gary Allee,adopt,93416,46708; 16708; 30000,https://www.sec.gov/Archives/edgar/data/1053650/000119312511079904/d8k.htm
+wording of a part or a ceiling,0001193125-11-137198:01,Carol L. Roberts,adopt,56449,37699; 18750,https://www.sec.gov/Archives/edgar/data/51434/000119312511137198/d8k.htm
+no sign,0001193125-11-158496:02,Bryan G. Stockton,adopt,125000,75000; 50000,https://www.sec.gov/Archives/edgar/data/63276/000119312511158496/d8k.htm
+no sign,0001193125-11-158496:04,Geoff Massingberd,adopt,96000,30000; 32000; 34000,https://www.sec.gov/Archives/edgar/data/63276/000119312511158496/d8k.htm
+no sign,0001193125-11-158496:06,Robert Normile,adopt,79702,50000; 29702,https://www.sec.gov/Archives/edgar/data/63276/000119312511158496/d8k.htm
+no sign,0001193125-11-214408:01,Douglas Rommel,adopt,18570,5570; 13000,https://www.sec.gov/Archives/edgar/data/5133/000119312511214408/d8k.htm
+one amount is the sum of the others,0001193125-11-219772:02,Michael J. Stephan,adopt,17046,7417; 1106; 8523,https://www.sec.gov/Archives/edgar/data/350698/000119312511219772/d8k.htm
+one amount is the sum of the others,0001193125-11-234207:01,Paula E. Boggs,adopt,298772,149386; 70149; 79237,https://www.sec.gov/Archives/edgar/data/829224/000119312511234207/d8k.htm
+no sign,0001193125-11-252435:01,Jeffrey H. Miller,adopt,22325,1100; 21225,https://www.sec.gov/Archives/edgar/data/766704/000119312511252435/d234769d8k.htm
+no sign,0001193125-11-260065:01,Gary B. Moore,adopt,300000,200000; 100000,https://www.sec.gov/Archives/edgar/data/858877/000119312511260065/d238369d8k.htm
+no sign,0001193125-11-311462:01,George L. Chapman,adopt,57241,26897; 27478; 2866,https://www.sec.gov/Archives/edgar/data/766704/000119312511311462/d255237d8k.htm
+no sign,0001193125-11-326018:01,J. Scott Plank,adopt,402926,377926; 25000,https://www.sec.gov/Archives/edgar/data/1336917/000119312511326018/d263548d8k.htm
+one amount is a multiple of the other,0001193125-11-326018:02,Kevin A. Plank,adopt,600000,540000; 60000,https://www.sec.gov/Archives/edgar/data/1336917/000119312511326018/d263548d8k.htm
+no sign,0001193125-11-338122:01,"Robert L. Roe, M.D.",adopt,694511,32007; 662504,https://www.sec.gov/Archives/edgar/data/1088856/000119312511338122/d267454d8k.htm
+no sign,0001193125-11-343995:01,Blair Christie,adopt,54268,17333; 36935,https://www.sec.gov/Archives/edgar/data/858877/000119312511343995/d270043d8k.htm
+wording of a part or a ceiling,0001193125-12-023150:03,Scott D. Cook,adopt,880000,800000; 80000,https://www.sec.gov/Archives/edgar/data/896878/000119312512023150/d290002d8k.htm
+no sign,0001193125-12-076756:01,"H. Lawrence Culp, Jr.",adopt,1.83545e+06,1159452; 676000,https://www.sec.gov/Archives/edgar/data/313616/000119312512076756/d257309d10k.htm
+no sign,0001193125-12-094602:03,Geoff Massingberd,adopt,66000,15000; 34000; 17000,https://www.sec.gov/Archives/edgar/data/63276/000119312512094602/d308393d8k.htm
+wording of a part or a ceiling,0001193125-12-094776:01,E. Mark Rajkowski,adopt,87490,75160; 12330,https://www.sec.gov/Archives/edgar/data/1159297/000119312512094776/d308762d8k.htm
+no sign,0001193125-12-105822:01,John V. Faraci,adopt,198000,70000; 37500; 37500; 53000,https://www.sec.gov/Archives/edgar/data/51434/000119312512105822/d315407d8k.htm
+no sign,0001193125-12-105822:02,Mark S. Sutton,adopt,31491,10491; 6000; 7500; 7500,https://www.sec.gov/Archives/edgar/data/51434/000119312512105822/d315407d8k.htm
+no sign,0001193125-12-105822:03,Tommy S. Joseph,adopt,26364,12664; 6200; 7500,https://www.sec.gov/Archives/edgar/data/51434/000119312512105822/d315407d8k.htm
+no sign,0001193125-12-124088:01,George L. Chapman,adopt,82124,24476; 57648,https://www.sec.gov/Archives/edgar/data/766704/000119312512124088/d318885d8k.htm
+one amount is a multiple of the other,0001193125-12-167521:01,John H. Marmaduke,adopt,200000,8000; 192000,https://www.sec.gov/Archives/edgar/data/1054579/000119312512167521/d336623d8k.htm
+no sign,0001193125-12-385073:01,David L. Martin,adopt,854135,119135; 735000,https://www.sec.gov/Archives/edgar/data/1180145/000119312512385073/d407249d8k.htm
+no sign,0001193125-12-396875:01,Blair Christie,adopt,214245,153500; 60745,https://www.sec.gov/Archives/edgar/data/858877/000119312512396875/d413605d8k.htm
+no sign,0001193125-12-478997:02,George L. Chapman,adopt,84689,26527; 56631; 1531,https://www.sec.gov/Archives/edgar/data/766704/000119312512478997/d442810d8k.htm
+no sign,0001193125-12-478997:03,Jeffrey H. Miller,adopt,39604,3600; 24679; 2214; 9111,https://www.sec.gov/Archives/edgar/data/766704/000119312512478997/d442810d8k.htm
+wording of a part or a ceiling,0001193125-12-504929:01,Sam Yau,adopt,33000,25000; 8000,https://www.sec.gov/Archives/edgar/data/830916/000119312512504929/d456239d8k.htm
+no sign,0001193125-12-508424:03,Robert W. Lloyd,adopt,73750,30000; 43750,https://www.sec.gov/Archives/edgar/data/858877/000119312512508424/d455956d8k.htm
+no sign,0001193125-12-513130:02,John T. Chambers,adopt,2.8e+06,1300000; 1500000,https://www.sec.gov/Archives/edgar/data/858877/000119312512513130/d457983d8k.htm
+wording of a part or a ceiling,0001193125-13-077094:01,Ajay Banga,adopt,31064,1500; 29564,https://www.sec.gov/Archives/edgar/data/1141391/000119312513077094/d491013d8k.htm
+no sign,0001193125-13-087272:01,Bryan G. Stockton,adopt,150000,100000; 50000,https://www.sec.gov/Archives/edgar/data/63276/000119312513087272/d494893d8k.htm
+no sign,0001193125-13-096326:01,George L. Chapman,adopt,84004,35952; 48052,https://www.sec.gov/Archives/edgar/data/766704/000119312513096326/d494072d8k.htm
+no sign,0001193125-13-127015:01,Robert W. Lloyd,adopt,1.07743e+06,879117; 198313,https://www.sec.gov/Archives/edgar/data/858877/000119312513127015/d510437d8k.htm
+no sign,0001193125-13-219838:01,Richard D. Fairbank,adopt,1.476e+06,360000; 566000; 550000,https://www.sec.gov/Archives/edgar/data/927628/000119312513219838/d539094d8k.htm
+no sign,0001193125-13-237937:01,Guy F. Jaquier,adopt,95550,79550; 16000,https://www.sec.gov/Archives/edgar/data/1045609/000119312513237937/d544997d8k.htm
+no sign,0001193125-13-242926:01,Alan Kaye,adopt,98485,28125; 70360,https://www.sec.gov/Archives/edgar/data/63276/000119312513242926/d547189d8k.htm
+no sign,0001193125-13-242926:02,Bryan G. Stockton,adopt,100000,50000; 50000,https://www.sec.gov/Archives/edgar/data/63276/000119312513242926/d547189d8k.htm
+no sign,0001193125-13-256194:01,Pankaj Patel,adopt,445000,340000; 105000,https://www.sec.gov/Archives/edgar/data/858877/000119312513256194/d555360d8k.htm
+no sign,0001193125-13-269064:01,Blair Christie,adopt,320772,275000; 45772,https://www.sec.gov/Archives/edgar/data/858877/000119312513269064/d558471d8k.htm
+no sign,0001193125-13-338312:01,Jonathan Steinberg,adopt,4.8e+06,3000000; 1800000,https://www.sec.gov/Archives/edgar/data/880631/000119312513338312/d585155d8k.htm
+wording of a part or a ceiling,0001193125-13-366557:03,Marc Eisenberg,adopt,397930,280003; 117927,https://www.sec.gov/Archives/edgar/data/1361983/000119312513366557/d597694d8k.htm
+no sign,0001193125-13-374874:01,Eric C. Ibele,adopt,11569,3900; 7669,https://www.sec.gov/Archives/edgar/data/766704/000119312513374874/d601438d8k.htm
+no sign,0001193125-13-374874:02,Jeffrey H. Miller,adopt,18394,3600; 14794,https://www.sec.gov/Archives/edgar/data/766704/000119312513374874/d601438d8k.htm
+no sign,0001193125-13-483099:01,Charles Robbins,adopt,556473,288667; 265025; 2781,https://www.sec.gov/Archives/edgar/data/858877/000119312513483099/d649096d8k.htm
+no sign,0001193125-13-483099:02,Gary B. Moore,adopt,688883,275000; 413883,https://www.sec.gov/Archives/edgar/data/858877/000119312513483099/d649096d8k.htm
+wording of a part or a ceiling,0001193125-14-060841:01,Ajay Banga,adopt,104870,40000; 64870,https://www.sec.gov/Archives/edgar/data/1141391/000119312514060841/d678395d8k.htm
+no sign,0001193125-14-062556:01,James S. Kramer,adopt,30000,6000; 6000; 3000; 3000; 3000; 3000; 3000; 3000,https://www.sec.gov/Archives/edgar/data/8063/000119312514062556/d682594d8k.htm
+no sign,0001193125-14-093805:01,Blair Christie,modify,409083,345000; 64083,https://www.sec.gov/Archives/edgar/data/858877/000119312514093805/d691189d8k.htm
+no sign,0001193125-14-112367:06,Robert Thatcher,adopt,164324,97315; 67009,https://www.sec.gov/Archives/edgar/data/1180145/000119312514112367/d695958d8k.htm
+wording of a part or a ceiling,0001193125-14-211279:01,Martina Hund-Mejean,adopt,103419,31059; 72360,https://www.sec.gov/Archives/edgar/data/1141391/000119312514211279/d732410d8k.htm
+no sign,0001193125-14-225710:01,David C. Burney,adopt,24000,4000; 4000; 4000; 4000; 4000; 4000,https://www.sec.gov/Archives/edgar/data/8063/000119312514225710/d739665d8k.htm
+one amount is a multiple of the other,0001193125-14-259242:01,Scott A. Estes,adopt,21000,18000; 3000,https://www.sec.gov/Archives/edgar/data/766704/000119312514259242/d749145d8k.htm
+one amount is a multiple of the other,0001193125-14-315859:01,James J. Owens,adopt,9000,1800; 7200,https://www.sec.gov/Archives/edgar/data/39368/000119312514315859/d775325d8k.htm
+no sign,0001193125-14-353210:02,John T. Chambers,adopt,1.8e+06,1300000; 500000,https://www.sec.gov/Archives/edgar/data/858877/000119312514353210/d795416d8k.htm
+no sign,0001193125-14-418603:01,Erin C. Ibele,adopt,12794,4400; 8394,https://www.sec.gov/Archives/edgar/data/766704/000119312514418603/d823113d8k.htm
+no sign,0001193125-14-418603:02,Jeffrey H. Miller,adopt,37265,4259; 33006,https://www.sec.gov/Archives/edgar/data/766704/000119312514418603/d823113d8k.htm
+no sign,0001193125-14-447039:03,Robert W. Lloyd,adopt,1.73039e+06,850000; 880388,https://www.sec.gov/Archives/edgar/data/858877/000119312514447039/d839358d8k.htm
+no sign,0001193125-14-448735:01,"Charles J. Herman, Jr.",adopt,32372,12000; 20372,https://www.sec.gov/Archives/edgar/data/766704/000119312514448735/d840605d8k.htm
+no sign,0001193125-14-448754:01,Gary B. Moore,adopt,1.10191e+06,350000; 751909,https://www.sec.gov/Archives/edgar/data/858877/000119312514448754/d840270d8k.htm
+no sign,0001193125-14-450629:01,Robert A. Feeser,adopt,51655,47085; 4570,https://www.sec.gov/Archives/edgar/data/1159297/000119312514450629/d841675d8k.htm
+no sign,0001193125-15-068581:01,James S. Kramer,adopt,26680,4550; 3100; 6000; 6000; 4030; 3000,https://www.sec.gov/Archives/edgar/data/8063/000119312515068581/d879802d8k.htm
+no sign,0001193125-15-074917:01,Robert J. McKenna,adopt,24000,6000; 6000; 6000; 6000,https://www.sec.gov/Archives/edgar/data/8063/000119312515074917/d883778d8k.htm
+no sign,0001193125-15-098638:01,Charles Robbins,adopt,420225,42000; 378225,https://www.sec.gov/Archives/edgar/data/858877/000119312515098638/d893496d8k.htm
+no sign,0001193125-15-103369:01,Mark Chandler,adopt,78250,72000; 6250,https://www.sec.gov/Archives/edgar/data/858877/000119312515103369/d892825d8k.htm
+no sign,0001193125-15-116185:01,Scott A. Estes,adopt,26816,22985; 3831,https://www.sec.gov/Archives/edgar/data/766704/000119312515116185/d903062d8k.htm
+wording of a part or a ceiling,0001193125-15-200166:01,Mark Peabody,adopt,27000,2000; 5000; 20000,https://www.sec.gov/Archives/edgar/data/8063/000119312515200166/d932828d8k.htm
+no sign,0001193125-15-227387:01,Charles Robbins,modify,132000,42000; 90000,https://www.sec.gov/Archives/edgar/data/858877/000119312515227387/d945296d8k.htm
+no sign,0001193125-15-227387:02,John T. Chambers,adopt,2.275e+06,1775000; 500000,https://www.sec.gov/Archives/edgar/data/858877/000119312515227387/d945296d8k.htm
+no sign,0001193125-15-302296:01,Robert C. Schassler,adopt,26102,3211; 22891,https://www.sec.gov/Archives/edgar/data/68505/000119312515302296/d91036d8k.htm
+no sign,0001193125-16-478442:01,John T. Chambers,modify,2.775e+06,1775000; 1000000,https://www.sec.gov/Archives/edgar/data/858877/000119312516478442/d148095d8k.htm
+no sign,0001193125-16-481968:01,Robert J. McKenna,adopt,30000,15000; 15000,https://www.sec.gov/Archives/edgar/data/8063/000119312516481968/d125344d8k.htm
+no sign,0001193125-16-633145:01,Mark Chandler,adopt,235261,75073; 160188,https://www.sec.gov/Archives/edgar/data/858877/000119312516633145/d200582d8k.htm
+no sign,0001193125-17-065683:02,Robert Normile,adopt,29125,28125; 1000,https://www.sec.gov/Archives/edgar/data/63276/000119312517065683/d343389d8k.htm
+one amount is the sum of the others,0001193125-17-361678:01,Mohan Maheswaran,adopt,174000,87000; 44000; 43000,https://www.sec.gov/Archives/edgar/data/88941/000119312517361678/d504373d8k.htm
+no sign,0001193125-19-078344:01,Daniel G. Pekofske,adopt,4785,1227; 3558,https://www.sec.gov/Archives/edgar/data/68505/000119312519078344/d725881d8k.htm
+no sign,0001193125-19-314680:01,Oprah Winfrey,adopt,4.3e+06,2900000; 1400000,https://www.sec.gov/Archives/edgar/data/105319/000119312519314680/d849846dex991.htm
+no sign,0001193125-20-071696:01,Daniel G. Pekofske,adopt,5182,1295; 3887,https://www.sec.gov/Archives/edgar/data/68505/000119312520071696/d858788d8k.htm
+one amount is a multiple of the other,0001193125-20-170525:01,Steve Hoffman,adopt,2.5e+06,2000000; 500000,https://www.sec.gov/Archives/edgar/data/1537917/000119312520170525/d947077d8k.htm
+no sign,0001193125-20-296104:01,Gregory Q. Brown,adopt,519887,48489; 471398,https://www.sec.gov/Archives/edgar/data/68505/000119312520296104/d97863d8k.htm
+one amount is a multiple of the other,0001193125-21-077851:01,Patrizio Vinciarelli,adopt,310000,10000; 300000,https://www.sec.gov/Archives/edgar/data/751978/000119312521077851/d149499d8k.htm
+no sign,0001193125-21-081385:01,Daniel G. Pekofske,adopt,5860,1176; 4684,https://www.sec.gov/Archives/edgar/data/68505/000119312521081385/d156789d8k.htm
+one amount is a multiple of the other,0001193125-21-195132:01,Steve Hoffman,adopt,6.25e+06,5000000; 1250000,https://www.sec.gov/Archives/edgar/data/1537917/000119312521195132/d141141d8k.htm
+no sign,0001193125-21-357320:01,Gregory Q. Brown,adopt,1.06923e+06,281731; 787498,https://www.sec.gov/Archives/edgar/data/68505/000119312521357320/d267775d8k.htm
+no sign,0001193125-22-307518:02,Gary Bowman,modify,80000,30000; 50000,https://www.sec.gov/Archives/edgar/data/1847590/000119312522307518/d79921d8k.htm
+wording of a part or a ceiling,0001193125-23-053802:01,Blake D. Moret,adopt,30155,23600; 1700; 4855,https://www.sec.gov/Archives/edgar/data/1024478/000119312523053802/d453536d8k.htm
+no sign,0001193125-24-037988:02,Rachel Ruggeri,adopt,7144,4979; 2165,https://www.sec.gov/Archives/edgar/data/829224/000119312524037988/d789711d10qa.htm
+no sign,0001193125-24-183778:01,"Howard G. Welgus, M.D.",adopt,120000,93386; 26614,https://www.sec.gov/Archives/edgar/data/1787306/000119312524183778/d691902d10qa.htm
+no sign,0001193125-24-196975:01,Eyal C. Attar,adopt,46040,9478; 36562,https://www.sec.gov/Archives/edgar/data/1817229/000119312524196975/d877835d10qa.htm
+wording of a part or a ceiling,0001193125-26-076511:01,Allan Dicks,modify,151642,89142; 62500,https://www.sec.gov/Archives/edgar/data/1643615/000119312526076511/meg-20251231.htm
+no sign,0001193125-26-336707:01,Loïc Vincent,adopt,26299,21715; 4584,https://www.sec.gov/Archives/edgar/data/1703647/000119312526336707/krro-20260630.htm
+total is printed,0001213900-26-059112:02,Joshua Hexter,adopt,167000,117000; 50000,https://www.sec.gov/Archives/edgar/data/1176309/000121390026059112/ea0290983-10q_oramed.htm
+wording of a part or a ceiling,0001213900-26-089153:01,Quang X. Pham,modify,177212,137356; 39856,https://www.sec.gov/Archives/edgar/data/1937993/000121390026089153/ea0301223-10q_cadrenal.htm
+one amount is the sum of the others,0001262039-23-000038:03,Michael Xie,modify,300000,100000; 150000; 50000,https://www.sec.gov/Archives/edgar/data/1262039/000126203923000038/ftnt-20230930.htm
+one amount is a multiple of the other,0001275287-06-004835:01,Stanley Dempsey,adopt,97500,7500; 90000,https://www.sec.gov/Archives/edgar/data/85535/000127528706004835/rg7227.htm
+one amount is a multiple of the other,0001275287-06-004835:02,Stanley Dempsey,adopt,97500,90000; 7500,https://www.sec.gov/Archives/edgar/data/85535/000127528706004835/rg7227ex991.htm
+no sign,0001297067-11-000007:01,James E. Wade,adopt,7244,3844; 3400,https://www.sec.gov/Archives/edgar/data/1297067/000129706711000007/form8-k.htm
+wording of a part or a ceiling,0001299933-05-001827:01,David J. Dzuricky,adopt,37000,28000; 9000,https://www.sec.gov/Archives/edgar/data/78460/000129993305001827/htm_4237.htm
+no sign,0001299933-05-002701:01,Gregory T. Swienton,adopt,610000,60000; 550000,https://www.sec.gov/Archives/edgar/data/85961/000129993305002701/htm_5104.htm
+no sign,0001299933-05-005534:01,Ralph Cruz,adopt,2.2e+06,1750000; 450000,https://www.sec.gov/Archives/edgar/data/1111559/000129993305005534/exhibit1.htm
+no sign,0001299933-05-005534:03,William Cruz,adopt,2.2e+06,1750000; 450000,https://www.sec.gov/Archives/edgar/data/1111559/000129993305005534/exhibit1.htm
+one amount is a multiple of the other,0001299933-06-007873:01,Anil Kamath,adopt,28000,2000; 26000,https://www.sec.gov/Archives/edgar/data/1113513/000129993306007873/htm_16801.htm
+one amount is a multiple of the other,0001299933-06-007873:02,Henry Nouri,adopt,28000,2000; 26000,https://www.sec.gov/Archives/edgar/data/1113513/000129993306007873/htm_16801.htm
+one amount is a multiple of the other,0001299933-06-007873:03,Michael Nouri,adopt,28000,2000; 26000,https://www.sec.gov/Archives/edgar/data/1113513/000129993306007873/htm_16801.htm
+one amount is a multiple of the other,0001299933-06-007873:04,Thomas Furr,adopt,28000,2000; 26000,https://www.sec.gov/Archives/edgar/data/1113513/000129993306007873/htm_16801.htm
+no sign,0001299933-08-002900:08,Steven L. Scott,adopt,6600,1600; 5000,https://www.sec.gov/Archives/edgar/data/949158/000129993308002900/htm_27571.htm
+no sign,0001299933-08-005149:01,Daniel R. Fishback,adopt,608000,480000; 80000; 24000; 24000,https://www.sec.gov/Archives/edgar/data/1400400/000129993308005149/htm_29773.htm
+wording of a part or a ceiling,0001299933-09-000631:01,Daniel R. Fishback,modify,902291,342291; 560000,https://www.sec.gov/Archives/edgar/data/1400400/000129993309000631/htm_31247.htm
+no sign,0001299933-10-002039:01,Gregory T. Swienton,adopt,325000,150000; 175000,https://www.sec.gov/Archives/edgar/data/85961/000129993310002039/htm_37692.htm
+wording of a part or a ceiling,0001299933-10-002381:01,Gary L. McArthur,adopt,15413,11600; 3813,https://www.sec.gov/Archives/edgar/data/202058/000129993310002381/htm_38035.htm
+no sign,0001299933-11-001514:01,Gregory T. Swienton,adopt,268750,93750; 175000,https://www.sec.gov/Archives/edgar/data/85961/000129993311001514/htm_41760.htm
+no sign,0001299933-12-002525:01,Richard M. Beyer,adopt,2.96917e+06,407139; 2562027,https://www.sec.gov/Archives/edgar/data/1392522/000129993312002525/htm_46412.htm
+wording of a part or a ceiling,0001299933-13-000253:01,Alan Campbell,adopt,797306,531538; 265768,https://www.sec.gov/Archives/edgar/data/1392522/000129993313000253/htm_47052.htm
+total is printed,0001336917-12-000008:01,Kevin A. Plank,adopt,1.3e+06,1170000; 130000,https://www.sec.gov/Archives/edgar/data/1336917/000133691712000008/a8-knovember132012.htm
+one amount is a multiple of the other,0001336917-13-000035:01,Kevin A. Plank,adopt,1.25e+06,1125000; 125000,https://www.sec.gov/Archives/edgar/data/1336917/000133691713000035/november2620138-k.htm
+one amount is a multiple of the other,0001336917-14-000025:01,Kevin A. Plank,modify,1.8e+06,1620000; 180000,https://www.sec.gov/Archives/edgar/data/1336917/000133691714000025/may3020148-k.htm
+no sign,0001336917-15-000048:01,Kevin A. Plank,adopt,2.75e+06,1125000; 125000; 1350000; 150000,https://www.sec.gov/Archives/edgar/data/1336917/000133691715000048/november320158-k.htm
+no sign,0001336917-16-000104:01,Kevin A. Plank,adopt,2.075e+06,1875000; 200000,https://www.sec.gov/Archives/edgar/data/1336917/000133691716000104/september22016form8-k.htm
+one amount is a multiple of the other,0001341004-12-000914:01,Selim A. Bassoul,modify,600000,100000; 500000,https://www.sec.gov/Archives/edgar/data/769520/000134100412000914/form8-k.htm
+wording of a part or a ceiling,0001341004-14-000338:01,Robert I. Thompson,adopt,759583,585000; 174583,https://www.sec.gov/Archives/edgar/data/84129/000134100414000338/form8-k.htm
+wording of a part or a ceiling,0001362310-07-001109:01,John Pisaris,adopt,73179,63179; 10000,https://www.sec.gov/Archives/edgar/data/1094808/000136231007001109/c70673e8vk.htm
+one amount is a multiple of the other,0001362310-08-005041:01,Margaret A Williams,adopt,78300,26100; 52200,https://www.sec.gov/Archives/edgar/data/949158/000136231008005041/c75157e8vk.htm
+no sign,0001371285-25-000052:01,Margi Tooth,adopt,42294,2294; 40000,https://www.sec.gov/Archives/edgar/data/1371285/000137128525000052/trup-20241231.htm
+no sign,0001371285-25-000187:03,Margi Tooth,terminate,42294,2294; 40000,https://www.sec.gov/Archives/edgar/data/1371285/000137128525000187/trup-20250630.htm
+one amount is a multiple of the other,0001381197-20-000063:03,Thomas Peterffy,adopt,1.002e+07,10000000; 20000,https://www.sec.gov/Archives/edgar/data/1381197/000138119720000063/ibkr-20201030x8k.htm
+one amount is the sum of the others,0001381668-13-000047:01,Marc A. Stefanski,modify,144000,30000; 42000; 72000,https://www.sec.gov/Archives/edgar/data/1381668/000138166813000047/stefanskitradingamendment0.htm
+wording of a part or a ceiling,0001402829-09-000021:01,J. Michael Pearson,adopt,217789,38416; 179373,https://www.sec.gov/Archives/edgar/data/1402829/000140282909000021/may182009_8k.htm
+wording of a part or a ceiling,0001402829-09-000021:02,Mark R. Stauffer,adopt,93633,60000; 33633,https://www.sec.gov/Archives/edgar/data/1402829/000140282909000021/may182009_8k.htm
+no sign,0001410578-12-000035:01,James Foster,adopt,105000,60000; 45000,https://www.sec.gov/Archives/edgar/data/1005010/000141057812000035/a12-6364_18k.htm
+total is printed,0001410578-12-000035:02,Peter L. Wilson,adopt,25000,15000; 10000,https://www.sec.gov/Archives/edgar/data/1005010/000141057812000035/a12-6364_18k.htm
+total is printed,0001410578-12-000035:03,Tord B. Lendau,adopt,25000,15000; 10000,https://www.sec.gov/Archives/edgar/data/1005010/000141057812000035/a12-6364_18k.htm
+wording of a part or a ceiling,0001410939-21-000051:01,Glenn P. Sblendorio,adopt,225000,100000; 125000,https://www.sec.gov/Archives/edgar/data/1410939/000141093921000051/isee-20210930.htm
+no sign,0001417398-25-000162:01,J. Michael Whitted,adopt,195120,138968; 56152,https://www.sec.gov/Archives/edgar/data/1417398/000141739825000162/hi-20250331.htm
+no sign,0001418819-26-000052:02,Kathleen Morgan,adopt,83144,21358; 61786,https://www.sec.gov/Archives/edgar/data/1418819/000141881926000052/irdm-20260930.htm
+one amount is a multiple of the other,0001423542-15-000023:01,Rick Alden,adopt,325000,25000; 300000,https://www.sec.gov/Archives/edgar/data/1423542/000142354215000023/form8-k9415.htm
+one amount is a multiple of the other,0001423542-15-000023:02,Rick Alden,adopt,2.025e+06,37500; 1987500,https://www.sec.gov/Archives/edgar/data/1423542/000142354215000023/form8-k9415.htm
+wording of a part or a ceiling,0001437749-21-007227:03,Mark Le Doux,adopt,320000,120000; 100000; 20000; 80000,https://www.sec.gov/Archives/edgar/data/787253/000143774921007227/ex_237038.htm
+wording of a part or a ceiling,0001437749-23-020699:02,Kenny G. Rocker,adopt,14099,9919; 4180,https://www.sec.gov/Archives/edgar/data/100885/000143774923020699/unp20230630_10q.htm
+wording of a part or a ceiling,0001438133-26-000049:01,Mark Novara,adopt,13950,6469; 7481,https://www.sec.gov/Archives/edgar/data/1438133/000143813326000049/tndm-20260331.htm
+no sign,0001441816-25-000181:02,Dwight Merriman,adopt,1.332e+06,232000; 1100000,https://www.sec.gov/Archives/edgar/data/1441816/000144181625000181/mdb-20250731.htm
+one amount is a multiple of the other,0001445305-11-003467:01,Philip Barrett,modify,40000,36000; 4000,https://www.sec.gov/Archives/edgar/data/820738/000144530511003467/november11.htm
+one amount is a multiple of the other,0001445305-15-000076:01,Joseph H. Howell,adopt,216000,24000; 192000,https://www.sec.gov/Archives/edgar/data/1445305/000144530515000076/workivaform8-k11x05x2015.htm
+one amount is a multiple of the other,0001445305-18-000131:01,Jeffrey Trom,adopt,320000,20000; 300000,https://www.sec.gov/Archives/edgar/data/1445305/000144530518000131/q32018workivaform8-k.htm
+one amount is a multiple of the other,0001445305-18-000131:02,Martin Vanderploeg,adopt,400000,25000; 375000,https://www.sec.gov/Archives/edgar/data/1445305/000144530518000131/q32018workivaform8-k.htm
+no sign,0001467623-22-000034:01,Andrew Houston,adopt,3.13045e+06,1600000; 1530451,https://www.sec.gov/Archives/edgar/data/1467623/000146762322000034/dbx-20220701.htm
+wording of a part or a ceiling,0001469367-24-000092:04,Lynn Jurich,terminate,995988,145988; 850000,https://www.sec.gov/Archives/edgar/data/1469367/000146936724000092/run-20240331.htm
+wording of a part or a ceiling,0001486800-14-000072:02,Miles Lasater,adopt,200000,100000; 100000,https://www.sec.gov/Archives/edgar/data/1486800/000148680014000072/form8-k.htm
+total is printed,0001493152-19-002075:01,Christopher J. Reed,adopt,1.05e+06,800000; 250000,https://www.sec.gov/Archives/edgar/data/1140215/000149315219002075/form8-ka.htm
+no sign,0001493152-24-019459:01,Joseph Vazzano,adopt,62281,14979; 47302,https://www.sec.gov/Archives/edgar/data/318306/000149315224019459/form10-q.htm
+no sign,0001493152-24-019459:03,Vishwas Seshadri,adopt,180710,20000; 2700; 23280; 134730,https://www.sec.gov/Archives/edgar/data/318306/000149315224019459/form10-q.htm
+no sign,0001493152-25-023547:01,Chris Chumas,adopt,75000,15000; 15000; 15000; 15000; 15000,https://www.sec.gov/Archives/edgar/data/1862463/000149315225023547/form10-q.htm
+no sign,0001493152-26-002848:01,John W. Randall,adopt,70000,50000; 20000,https://www.sec.gov/Archives/edgar/data/1898766/000149315226002848/form10-k.htm
+no sign,0001493152-26-023186:01,William Alessi,terminate,2.48462e+06,934616; 139784; 610216; 200000; 200000; 200000; 200000,https://www.sec.gov/Archives/edgar/data/1862463/000149315226023186/form10-q.htm
+one amount is the sum of the others,0001500435-24-000154:02,Nicholas Woodman,adopt,9.6e+06,644848; 4155152; 4800000,https://www.sec.gov/Archives/edgar/data/1500435/000150043524000154/gpro-20240930.htm
+no sign,0001502749-12-000020:01,Robert M. Clements,adopt,595000,375000; 220000,https://www.sec.gov/Archives/edgar/data/1502749/000150274912000020/form8-kfor10b5x1plans11302.htm
+no sign,0001502749-14-000036:01,Robert M. Clements,adopt,400000,225000; 175000,https://www.sec.gov/Archives/edgar/data/1502749/000150274914000036/form8-kforaugust201410b5x1.htm
+one amount is a multiple of the other,0001521951-16-000121:01,Corey A. Chambas,adopt,54420,40815; 13605,https://www.sec.gov/Archives/edgar/data/1521951/000152195116000121/a052316form8k.htm
+one amount is a multiple of the other,0001521951-17-000015:01,Corey A. Chambas,adopt,40815,27210; 13605,https://www.sec.gov/Archives/edgar/data/1521951/000152195117000015/a020317chambas10b5-1plan8k.htm
+no sign,0001558370-25-001869:06,Steve Chapman,modify,552277,395452; 156825,https://www.sec.gov/Archives/edgar/data/1604821/000155837025001869/ntra-20241231x10k.htm
+no sign,0001558370-25-011242:01,Chun K. Hong,terminate,1.64865e+06,1423900; 224750,https://www.sec.gov/Archives/edgar/data/1282631/000155837025011242/nlst-20250628x10q.htm
+no sign,0001564590-18-023211:01,Hamid R. Moghadam,adopt,155424,77712; 77712,https://www.sec.gov/Archives/edgar/data/1045609/000156459018023211/pld-8k_20180914.htm
+no sign,0001568651-26-000040:01,Mario Schlosser,adopt,1.075e+06,660000; 415000,https://www.sec.gov/Archives/edgar/data/1568651/000156865126000040/oscr-20260331.htm
+no sign,0001617640-26-000039:05,Lloyd D. Frink,terminate,400000,200000; 200000,https://www.sec.gov/Archives/edgar/data/1617640/000161764026000039/z-20260331.htm
+no sign,0001628280-22-023833:01,Roger A. Krone,adopt,242461,141171; 101290,https://www.sec.gov/Archives/edgar/data/1336920/000162828022023833/ldos-20220826.htm
+one amount is a multiple of the other,0001628280-22-030094:01,Robin Frew,adopt,1.352e+07,520000; 13000000,https://www.sec.gov/Archives/edgar/data/1576914/000162828022030094/mixt-20221116.htm
+no sign,0001628280-24-012358:02,"David Rodman, M.D.",adopt,55470,10034; 45436,https://www.sec.gov/Archives/edgar/data/1933414/000162828024012358/mlys-20231231.htm
+no sign,0001628280-25-014154:07,"Suresh Durgam, M.D.",adopt,40237,29220; 11017,https://www.sec.gov/Archives/edgar/data/1567514/000162828025014154/itci-20241231.htm
+no sign,0001628280-25-029093:01,Jeff Liaw,adopt,411116,22616; 388500,https://www.sec.gov/Archives/edgar/data/900075/000162828025029093/cprt-20250430.htm
+no sign,0001628280-25-048785:02,Alane P. Barnes,modify,490371,123100; 19770; 347501,https://www.sec.gov/Archives/edgar/data/882796/000162828025048785/bcrx-20250930.htm
+no sign,0001628280-25-054549:03,William J. Brennan,modify,800378,300378; 500000,https://www.sec.gov/Archives/edgar/data/1807794/000162828025054549/crdo-20251101.htm
+no sign,0001628280-26-032888:01,James L. Dolan,adopt,223293,189613; 33680,https://www.sec.gov/Archives/edgar/data/1636519/000162828026032888/msgs-20260331.htm
+"same amount twice, with options",0001628280-26-049300:02,Richard Gelfond,adopt,713514,356757; 356757,https://www.sec.gov/Archives/edgar/data/921582/000162828026049300/imax-20260630.htm
+total is printed,0001628280-26-053348:02,Dylan Field,terminate,1e+06,750000; 250000,https://www.sec.gov/Archives/edgar/data/1579878/000162828026053348/fig-20260630.htm
+wording of a part or a ceiling,0001628280-26-070997:01,Cary L. Majors,adopt,29943,5231; 24712,https://www.sec.gov/Archives/edgar/data/1757898/000162828026070997/ste-20260930.htm
+wording of a part or a ceiling,0001636422-26-000125:01,Benjamin Landry,adopt,360416,283729; 71687; 5000,https://www.sec.gov/Archives/edgar/data/1636422/000163642226000125/hcat-20260930.htm
+no sign,0001645070-23-000078:03,Lou Paglia,adopt,140000,100000; 40000,https://www.sec.gov/Archives/edgar/data/1645070/000164507023000078/ster-20230630.htm
+no sign,0001645070-23-000078:04,Peter Walker,adopt,272292,200000; 72292,https://www.sec.gov/Archives/edgar/data/1645070/000164507023000078/ster-20230630.htm
+no sign,0001645070-23-000078:05,Peter Walker,terminate,251992,179700; 72292,https://www.sec.gov/Archives/edgar/data/1645070/000164507023000078/ster-20230630.htm
+no sign,0001645070-23-000078:06,Steven Barnett,adopt,122505,100000; 22505,https://www.sec.gov/Archives/edgar/data/1645070/000164507023000078/ster-20230630.htm
+no sign,0001645113-23-000044:01,Kinyip Gabriel Leung,adopt,88272,18136; 70136,https://www.sec.gov/Archives/edgar/data/1645113/000164511323000044/nvcr-20230630.htm
+no sign,0001645113-23-000044:02,Uri Weinberg,adopt,130333,37474; 92859,https://www.sec.gov/Archives/edgar/data/1645113/000164511323000044/nvcr-20230630.htm
+wording of a part or a ceiling,0001654954-21-012392:01,Ann Marie Cotter,adopt,1.51637e+07,8061842; 7101842,https://www.sec.gov/Archives/edgar/data/1684144/000165495421012392/zom_8k.htm
+wording of a part or a ceiling,0001676238-25-000134:02,Jon Hyman,terminate,439179,390000; 49179,https://www.sec.gov/Archives/edgar/data/1676238/000167623825000134/brze-20250731.htm
+no sign,0001682852-22-000033:03,Stephane Bancel,modify,4.62716e+06,4587155; 40000,https://www.sec.gov/Archives/edgar/data/1682852/000168285222000033/mrna-20220524.htm
+no sign,0001682852-22-000033:04,Stephane Bancel,terminate,13000,4000; 9000,https://www.sec.gov/Archives/edgar/data/1682852/000168285222000033/a991blogpostentitledstocko.htm
+one amount is the sum of the others,0001707753-26-000018:01,Navam Welihinda,terminate,54752,27376; 21106; 6270,https://www.sec.gov/Archives/edgar/data/1707753/000170775326000018/estc-20260430.htm
+wording of a part or a ceiling,0001711291-23-000025:01,Chad Faulkner,adopt,136000,20000; 16000; 100000,https://www.sec.gov/Archives/edgar/data/1711291/000171129123000025/curo-20230315.htm
+one amount is the sum of the others,0001713683-23-000113:01,Amit Sinha,adopt,184000,46000; 46000; 92000,https://www.sec.gov/Archives/edgar/data/1713683/000171368323000113/zs-20230731.htm
+no sign,0001713683-23-000113:03,Robert Schlossman,adopt,52745,13642; 39103,https://www.sec.gov/Archives/edgar/data/1713683/000171368323000113/zs-20230731.htm
+no sign,0001722482-24-000163:01,Steven Eck,adopt,113383,70459; 42924,https://www.sec.gov/Archives/edgar/data/1722482/000172248224000163/avtr-20240930.htm
+"same amount twice, with options",0001722684-24-000021:02,Michele Allen,adopt,65484,32742; 32742,https://www.sec.gov/Archives/edgar/data/1722684/000172268424000021/wh-20240930.htm
+no sign,0001739940-26-000006:02,Jamie Kates,adopt,2465,170; 281; 2014,https://www.sec.gov/Archives/edgar/data/1739940/000173994026000006/ci-20251231.htm
+one amount is a multiple of the other,0001767258-20-000050:01,Ryan L. Pape,adopt,72000,64000; 8000,https://www.sec.gov/Archives/edgar/data/1767258/000176725820000050/a8k81820rp.htm
+one amount is the sum of the others,0001767258-20-000052:04,Richard K. Crumly,adopt,1.65e+06,825000; 600000; 225000,https://www.sec.gov/Archives/edgar/data/1767258/000176725820000052/a8k8182010dir.htm
+no sign,0001770787-24-000073:01,Serge Saxonov,adopt,171600,35600; 136000,https://www.sec.gov/Archives/edgar/data/1770787/000177078724000073/txg-20240930.htm
+no sign,0001828105-26-000051:02,Laura Boettcher,adopt,21414,3265; 18149,https://www.sec.gov/Archives/edgar/data/1828105/000182810526000051/hippo-20260930.htm
+no sign,0001840856-25-000022:03,James M. Hom,adopt,909879,750000; 159879,https://www.sec.gov/Archives/edgar/data/1840856/000184085625000022/soun-20250930.htm
+"same amount twice, with options",0001990354-25-000012:01,Eric Lee (Ric) Sinclair III,adopt,900324,450162; 450162,https://www.sec.gov/Archives/edgar/data/1990354/000199035425000012/way-20250630.htm
+no sign,0001997350-26-000015:01,Nancy Hasley,modify,1.08713e+06,277132; 810000,https://www.sec.gov/Archives/edgar/data/1997350/000199735026000015/arx-20260630.htm

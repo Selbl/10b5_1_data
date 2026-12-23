@@ -23,6 +23,8 @@ On the controls Opus matched both values in 57 of 60, found no matching plan in 
 - **Brackets are read as a minus sign.** 44 rows have a negative total; 38 of them are in `apply`.
 - **The tagged date is another date**: the first trade, the end of the quarter, the adoption of a plan that has now ended.
 
+The first and third are fixed in the reader from v2026.12.6 on.
+
 ## Where Opus is not to be trusted
 
 Opus and Haiku make the same mistake, so their agreement is not proof. Both add up every amount in the passage, even when one is part of
@@ -30,7 +32,7 @@ the other ("up to 75,000 shares, including up to 50,100 RSUs"), is a gift, or is
 rows are of this kind, and there the released value is usually right. `advise_shares` holds back a sum when the words between the
 amounts suggest it, when the amounts sit in neighbouring table columns, and when the tags split one plan over several rows.
 
-Rows with no tag have only Haiku's total, so the same double counting can be there with nothing to contradict it. Not measured.
+Rows with no tag have only Haiku's total, so the same double counting can be there with nothing to contradict it. A sample puts it at about 260 rows: [text_double_counting](../text_double_counting/README.md).
 
 The rules were written after reading the filings' text for all 89 dates, the changes to a single amount, and most of the sums, so no
 error rate from that reading is independent.
@@ -45,10 +47,11 @@ to be corrected by hand. Every date was read again in the filing. The result is 
 
 - `accepted`: 387 plan rows. The adoption dates of 14 ended plans, which had been
   matched to the wrong plan or left empty, are included.
-- `pending`: 24 rows that wait for the maintainer. 22 were found by looking for
+- 24 more rows, proposed separately. 22 were found by looking for
   the same date mistakes in the other plan rows from 2023 on; two are from this
   reading. They are rows that are not plans or repeat another row, years that look
-  like typing errors, and start or end dates stored as adoption dates. A build
-  ignores them.
+  like typing errors, and start or end dates stored as adoption dates.
+  The maintainer accepted them. 23 are applied; C0479 (Dossett) is still `pending`, because the filing shows
+  the row to remove is a plan of its own.
 - Kim Rivers's termination (`0001754195-26-000069:01`) keeps its date. The later
   date is only a plan to terminate, and it falls after the filing.

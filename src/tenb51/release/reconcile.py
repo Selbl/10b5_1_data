@@ -44,6 +44,7 @@ from tenb51.fetch.form4 import not_adoption_dates, plan_made_date
 from tenb51.schema import make_insider_id, make_plan_id, normalize_name
 
 from .context import ended_plan_dates, is_buyback, notes, read_context, says_when
+from .corrections import DELETE, Correction, same_value
 from .eightk_source import has_eightk
 from .matching import (
     _SUFFIX,
@@ -119,6 +120,7 @@ class ReconcileStats:
     trades_superseded: int = 0
     eightk_plan_events: int = 0
     group_names_flagged: int = 0
+    corrected_early: set[str] = field(default_factory=set)
     company_plans_dropped: int = 0
     footnote_dates_from_rule: int = 0
     eightk_set_aside: int = 0
@@ -608,7 +610,9 @@ EIGHTK_FILINGS = """
     FROM eightk_documents GROUP BY accession"""
 
 
-def build_plans(con, tables: set[str], stats: ReconcileStats) -> tuple[list[dict], list[dict]]:
+def build_plans(
+    con, tables: set[str], stats: ReconcileStats, corrections: list[Correction] = ()
+) -> tuple[list[dict], list[dict]]:
     """Return (plan events, filings) as dicts in public-schema shape."""
     fcols = _wh_columns(con, "filings") if "filings" in tables else set()
     filings = (
@@ -759,6 +763,7 @@ def build_plans(con, tables: set[str], stats: ReconcileStats) -> tuple[list[dict
     events = kept
     unsure, checks = _unsure_8ks(con), _failed_checks(con, tables)
     events, stats.duplicate_events_dropped = collapse_repeats(events)
+    stats.corrected_early = _correct_plans(events, corrections)
     for e in events:
         e["notes"] = notes(e)
         e["review_reason"] = _review_reason(e, unsure, checks)
@@ -979,14 +984,96 @@ def _review_reason(e: dict, unsure: set[tuple], checks: dict[tuple, set[str]]) -
             why.add("not_one_person")
         elif surname_only(name) or len(normalize_name(name).split()) < 2:
             why.add("surname_only")
+    if why and why <= e.get("settled", set()):  # a reviewed correction answered every question
+        e["needs_review"] = False
+        return None
+    why -= e.get("settled", set())
     return ";".join(r for r in REVIEW_REASONS if r in why) or "other_check"
+
+
+# Fields that decide a plan's ID, its repeats and its notes, and the review reasons a correction of each one settles
+EARLY = {
+    "action_date": {"dates_differ", "date_not_in_text", "date_after_filing", "termination_after_filing"},
+    "adoption_date": set(),
+    "aggregate_shares": {"shares_differ", "shares_rescaled"},
+}
+
+
+def _correct_plans(events: list[dict], corrections: list[Correction]) -> set[str]:
+    """Put accepted corrections of dates and shares in, and drop removed rows, before plans get their IDs.
+
+    A removed row can then no longer give its plan ID or date to another row. Returns the correction IDs used.
+
+    ``corrections.apply_corrections`` runs later on the finished table and records them; a correction whose
+    ``old_value`` is not found here is left for it to report.
+    """
+    by_id = {e["plan_event_id"]: e for e in events}
+    used: set[str] = set()
+    removed: set[str] = set()
+    for c in corrections:
+        e = by_id.get(c.key)
+        if c.status != "accepted" or c.table != "plans" or e is None:
+            continue
+        if c.field == DELETE:
+            removed.add(c.key)
+            used.add(c.correction_id)
+            continue
+        if c.field not in EARLY:
+            continue
+        if c.field == "adoption_date":
+            if e["action"] == "terminate":  # which plan was ended; on an adoption it follows from action_date
+                e["ended_dates"] = (dt.date.fromisoformat(c.new_value) if c.new_value else None, None)
+                e["ended_corrected"] = True
+                used.add(c.correction_id)
+            continue
+        now = e[c.field]
+        kind = "number" if c.field == "aggregate_shares" else "date"
+        if c.old_value and not same_value("" if now is None else str(now), c.old_value, kind):
+            continue
+        if not c.new_value:
+            e[c.field] = None
+        else:
+            e[c.field] = float(c.new_value) if kind == "number" else dt.date.fromisoformat(c.new_value)
+        e["corrected"] = True
+        e.setdefault("settled", set()).update(EARLY[c.field])
+        if c.field == "action_date" and e.get("termination_after_filing"):
+            e["termination_after_filing"] = bool(
+                e["action_date"] and e["filing_date"] and e["action_date"] > e["filing_date"]
+            )
+        used.add(c.correction_id)
+    events[:] = [e for e in events if e["plan_event_id"] not in removed]
+    for e in events:
+        if e["possible_repeat_of"] in removed:
+            e["possible_repeat_of"] = None
+    # A corrected row can turn out to repeat another filing's row. Repeats were folded before; mark this one.
+    first: dict[tuple, dict] = {}
+    for e in sorted(events, key=lambda e: (e["filing_date"] or dt.date.max, e["plan_event_id"])):
+        if e["action_date"]:
+            key = (
+                e["issuer_cik"],
+                e["insider_id"],
+                e["action"],
+                e["action_date"],
+                e["aggregate_shares"],
+                e["arrangement_type"],
+            )
+            same = first.setdefault(key, e)
+            fixed = e.get("settled") or same.get("settled")
+            if fixed and same["filing_accession"] != e["filing_accession"] and not e["possible_repeat_of"]:
+                e["possible_repeat_of"] = same["plan_event_id"]
+    return used
+
+
+def _ended_by(e: dict) -> dt.date | None:
+    """The day a plan had ended by: its termination or, when that has no date, the filing."""
+    return e["action_date"] or e["filing_date"]
 
 
 def _read_ended_plans(con, tables: set[str], events: list[dict]) -> None:
     """Set ``ended_dates`` on terminations: when the filing says the plan was adopted and last amended."""
     ends = defaultdict(list)
     for e in events:
-        if e["action"] == "terminate" and e["action_date"]:
+        if e["action"] == "terminate" and _ended_by(e) and not e.get("ended_corrected"):
             ends[e["filing_accession"]].append(e)
     queues = (["wh.llm_queue"] if "llm_queue" in tables else []) + (
         ["eightk_queue"] if has_eightk(con) else []
@@ -1002,7 +1089,7 @@ def _read_ended_plans(con, tables: set[str], events: list[dict]) -> None:
         ).fetchall()
         for acc, text in rows:
             for e in ends[acc]:
-                e["ended_dates"] = ended_plan_dates(text, e["insider_name"], e["action_date"], names[acc])
+                e["ended_dates"] = ended_plan_dates(text, e["insider_name"], _ended_by(e), names[acc])
 
 
 def _dated_plan(cands: list[dict], dates: Iterable[dt.date | None]) -> dict | None:
@@ -1040,24 +1127,32 @@ def _assign_plan_ids(events: list[dict], stats: ReconcileStats) -> None:
                 adoptions[(e["issuer_cik"], e["insider_id"])].append(e)
     ended: set[str] = set()
     unknown: set[tuple] = set()  # plans the filings date but the data does not have
-    for e in ordered:
+    # Terminations whose filing dates the ended plan choose first, so that no guess takes their plan.
+    for e in sorted(ordered, key=lambda e: not any(e.get("ended_dates") or ())):
         if e["action"] != "terminate":
             continue
-        end = e["action_date"]
         cands = [
             a
             for a in adoptions.get((e["issuer_cik"], e["insider_id"]), [])
             if a["arrangement_type"] in (e["arrangement_type"], "unknown")
             or e["arrangement_type"] == "unknown"
             # a plan adopted that same day is the one that replaces the plan ended
-            if a["action_date"] is None or end is None or a["action_date"] < end
+            if a["action_date"] is None or a["action_date"] < (_ended_by(e) or dt.date.max)
         ]
         adopted, amended = e.get("ended_dates") or (None, None)
         named = _dated_plan(cands, (amended, adopted))
         # Of two terminations on one day, the filing's date is for one of them.
-        if named and named["plan_id"] not in ended:
+        # the date is for this one: a reviewed correction, or a filing that gives no day for the end
+        sure = e.get("ended_corrected") or not e["action_date"]
+        if named and (sure or named["plan_id"] not in ended):
             cands = [named]
-        elif adopted and not named and (key := (e["issuer_cik"], e["insider_id"], adopted)) not in unknown:
+        elif e.get("ended_corrected") and not adopted:
+            cands = []  # the filing does not say when the ended plan was adopted, and the guess was wrong
+        elif (
+            adopted
+            and not named
+            and ((key := (e["issuer_cik"], e["insider_id"], adopted)) not in unknown or sure)
+        ):
             unknown.add(key)
             # An adoption without a date is this plan if it was reported in the months after that day.
             undated = [
@@ -1601,7 +1696,7 @@ def _create_insiders(con) -> None:
     )
 
 
-def reconcile(con: duckdb.DuckDBPyConnection) -> ReconcileStats:
+def reconcile(con: duckdb.DuckDBPyConnection, corrections: list[Correction] = ()) -> ReconcileStats:
     """Create filings, plans and trades in ``main`` from the warehouse attached as ``wh``."""
     stats = ReconcileStats()
     tables = _wh_tables(con)
@@ -1609,7 +1704,7 @@ def reconcile(con: duckdb.DuckDBPyConnection) -> ReconcileStats:
         if t not in tables:
             stats.notes.append(f"warehouse has no {t} table")
 
-    events, filings = build_plans(con, tables, stats)
+    events, filings = build_plans(con, tables, stats, corrections)
     n_by_acc: dict[str, int] = defaultdict(int)
     for e in events:
         n_by_acc[e["filing_accession"]] += 1

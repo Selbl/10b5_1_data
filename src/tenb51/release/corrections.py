@@ -173,11 +173,11 @@ def apply_corrections(
             report.missing_row.append(c.correction_id)
             continue
         current = row[0] or ""
-        if _same(current, c.new_value, TABLES[c.table].column(c.field).type):
+        if same_value(current, c.new_value, TABLES[c.table].column(c.field).type):
             report.already_applied.append(c.correction_id)
             _mark(con, c, where, params)
             continue
-        if c.old_value and not _same(current, c.old_value, TABLES[c.table].column(c.field).type):
+        if c.old_value and not same_value(current, c.old_value, TABLES[c.table].column(c.field).type):
             report.stale.append((c.correction_id, f"expected {c.old_value!r}, found {current!r}"))
             continue
         col_type = TABLES[c.table].column(c.field).type
@@ -210,7 +210,7 @@ def _sql_type(t: str) -> str:
     return DUCKDB_TYPES[t]
 
 
-def _same(a: str, b: str, col_type: str) -> bool:
+def same_value(a: str, b: str, col_type: str) -> bool:
     a, b = (a or "").strip(), (b or "").strip()
     if col_type == "boolean":
         return (

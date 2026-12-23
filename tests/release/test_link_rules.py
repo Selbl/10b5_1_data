@@ -7,11 +7,13 @@ import pytest
 
 from tenb51.fetch.form4 import plan_made_date
 from tenb51.release.context import ended_plan_dates, is_buyback
+from tenb51.release.corrections import Correction
 from tenb51.release.reconcile import (
     ReconcileStats,
     _assign_insiders,
     _assign_plan_ids,
     _check_prices,
+    _correct_plans,
     _create_links,
     _is_company,
     _review_reason,
@@ -197,3 +199,79 @@ def test_review_reason():
     assert _review_reason(row, set(), {}) == "other_check"
     assert _review_reason(row | {"insider_name": "Mr. Doe"}, set(), {}) == "surname_only"
     assert _review_reason(row | {"needs_review": False}, set(), checks) is None
+
+
+def fix(i, key, field, old, new, status="accepted"):
+    return Correction(f"C{i}", status, "plans", str(key), field, old, new)
+
+
+def test_a_corrected_date_decides_which_plan_was_ended():
+    events = [event(1, "adopt", date(2024, 6, 3)), event(2, "adopt", D), event(3, "terminate", D)]
+    for e in events:
+        e.update(possible_repeat_of=None, why=["dates_differ"], needs_review=True, xbrl_llm_agree=False, insider_name="Jane Doe", passage_sha256="p")  # fmt: skip
+    later = date(2025, 7, 30)
+    fixes = [fix(1, 3, "action_date", str(D), str(later)), fix(2, 3, "adoption_date", "2024-06-03", str(D)),
+             fix(3, 1, "action_date", "2020-01-01", "2020-01-02"), fix(4, 1, "aggregate_shares", "", "5", "pending")]  # fmt: skip
+    assert _correct_plans(events, fixes) == {"C1", "C2"}  # 3 is stale, 4 waits
+    _assign_plan_ids(events, ReconcileStats())
+    assert events[2]["plan_id"] == events[1]["plan_id"] != events[0]["plan_id"]
+    assert events[2]["adoption_date"] == D and events[2]["action_date"] == later
+    assert _review_reason(events[2], set(), {}) is None and not events[2]["needs_review"]
+    assert _review_reason(events[0], set(), {}) == "dates_differ" and events[0]["needs_review"]
+
+
+def test_a_corrected_row_that_repeats_another_is_marked():
+    a, b = event(1, "adopt", D, 5), event(2, "adopt", date(2025, 1, 1), 5) | {"filing_accession": "b"}
+    for e in (a, b):
+        e["possible_repeat_of"] = None
+    _correct_plans([a, b], [fix(1, 2, "action_date", "2025-01-01", str(D))])
+    assert b["possible_repeat_of"] == "1" and a["possible_repeat_of"] is None
+
+
+def test_an_undated_termination_ends_a_plan_adopted_before_the_filing():
+    old, new, end = (
+        event(1, "adopt", date(2024, 6, 3)),
+        event(2, "adopt", date(2026, 9, 9)),
+        event(3, "terminate", None),
+    )
+    _assign_plan_ids([old, new, end], ReconcileStats())
+    assert end["plan_id"] == old["plan_id"]
+
+
+def test_a_stated_date_is_not_lost_to_an_earlier_guess():
+    old, new = event(1, "adopt", date(2024, 1, 2)), event(2, "adopt", date(2024, 6, 3))
+    guess, stated = event(3, "terminate", None), event(4, "terminate", D)
+    stated["ended_dates"] = (date(2024, 6, 3), None)
+    _assign_plan_ids([old, new, guess, stated], ReconcileStats())
+    assert stated["plan_id"] == new["plan_id"] and guess["plan_id"] == old["plan_id"]
+
+
+def test_ended_date_after_intended_to_satisfy():
+    said = "On July 15, 2025, Jane Doe terminated a Rule 10b5-1 trading arrangement intended to satisfy the affirmative defense of Rule 10b5-1(c) that was adopted on May 20, 2022."
+    assert ended_plan_dates(said, "Jane Doe", date(2025, 7, 15)) == (date(2022, 5, 20), None)
+    said = "Jane Doe terminated a trading plan on July 15, 2025. The plan, which was adopted on August 28, 2024 and was to expire soon, covered shares."
+    assert ended_plan_dates(said, "Jane Doe", date(2025, 7, 15)) == (date(2024, 8, 28), None)
+
+
+def test_a_removed_row_gives_nothing_to_the_others():
+    real, false, end = (
+        event(1, "adopt", date(2024, 6, 3)),
+        event(2, "adopt", date(2025, 1, 1)),
+        event(3, "terminate", D),
+    )
+    copy = event(4, "adopt", date(2024, 6, 3)) | {"possible_repeat_of": "2"}
+    for e in (real, false, end):
+        e["possible_repeat_of"] = None
+    events = [real, false, end, copy]
+    assert _correct_plans(events, [fix(1, 2, "__delete__", "", "")]) == {"C1"}
+    assert events == [real, end, copy] and copy["possible_repeat_of"] is None
+    _assign_plan_ids(events, ReconcileStats())
+    assert end["plan_id"] == real["plan_id"]
+
+
+def test_a_date_can_be_corrected_to_unknown():
+    e = event(1, "adopt", D) | {"possible_repeat_of": None}
+    fixes = [fix(1, 1, "action_date", str(D), ""), fix(2, 1, "adoption_date", str(D), "")]
+    assert "C1" in _correct_plans([e], fixes)
+    _assign_plan_ids([e], ReconcileStats())
+    assert e["action_date"] is None and e["adoption_date"] is None
