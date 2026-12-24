@@ -79,7 +79,18 @@ push_results() { # push_results <message> <path>...
   if git diff --cached --quiet; then echo "nothing to push"; return 0; fi
   git commit --quiet -m "$message"
   for i in 1 2 3 4; do
-    git pull --rebase --quiet origin main && git push --quiet origin main && return 0
+    if git pull --rebase --quiet origin main; then
+      git push --quiet origin main && return 0
+    elif [[ -d .git/rebase-merge || -d .git/rebase-apply ]]; then
+      # GitHub fetched a week again while it was read here. Take its version and save the answers
+      # once more: they are in the cache, so only passages new to the week are read.
+      git rebase --abort
+      git diff --name-only origin/main...HEAD | grep -qv '^pipeline/' && { echo "conflict outside pipeline/"; return 1; }
+      git reset --quiet --hard origin/main
+      read_new
+      git add -- "$@"
+      git diff --cached --quiet || git commit --quiet -m "$message"
+    fi
     sleep $((i * 15))
   done
   echo "push failed"

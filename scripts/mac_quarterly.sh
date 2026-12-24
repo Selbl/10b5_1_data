@@ -26,6 +26,7 @@ if [[ -z ${TENB51_USER_AGENT:-} ]]; then
 fi
 back_up
 read_new
+push_results "New filings read on the Mac" pipeline/batches pipeline/8k/results
 # The SEC's bulk Form 4 data sets replace the weekly Form 4 rows of their quarter. This loads every
 # ended quarter not loaded yet; one not posted yet keeps its weekly rows until next time.
 10b5 fetch insider-datasets --pending
@@ -42,5 +43,5 @@ eightk=(--eightk $eightk_paid); trusts=(--trusts $trusts_paid)
 mkdir -p pipeline/status
 print -r -- "{\"quarter\": \"$quarter\", \"version\": \"$version\", \"built_at\": \"$(date -u +%FT%TZ)\"}" >$record
 push_results "Dataset $version built on the Mac (not published)" \
-  pipeline/status pipeline/trusts pipeline/batches pipeline/8k/results
+  pipeline/status pipeline/trusts
 tell "Dataset $version is built and waiting for your review. Nothing was published."
