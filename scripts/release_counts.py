@@ -101,7 +101,7 @@ c.execute(f"create view all_trades as {both}")
 if "other_trades" in tables:
     run(
         "7a2_two_files_of_trades_by_code",
-        "select transaction_code, (select count(*) from trades t where t.transaction_code is not distinct from a.transaction_code) trades, count(*) - trades other_trades from all_trades a group by 1 order by count(*) desc",
+        "select transaction_code, count(*) filter (where f = 1) trades, count(*) filter (where f = 2) other_trades from (select transaction_code, 1 f from trades union all select transaction_code, 2 from other_trades) group by 1 order by count(*) desc, 1",
     )
     run(
         "7a3_why_a_row_is_in_trades",
