@@ -131,7 +131,8 @@ def dictionary_cmd(out):
     "draft_id",
     type=int,
     default=None,
-    help="Deposition ID of an unpublished draft: replace its files and details, keep its reserved DOI.",
+    help="Deposition ID of an unpublished draft: send the files that changed, update its details and "
+    "keep its reserved DOI. Also continues an upload that stopped.",
 )
 @click.option("--sandbox", is_flag=True, help="Use sandbox.zenodo.org.")
 @click.option(
@@ -142,11 +143,21 @@ def dictionary_cmd(out):
 def zenodo_cmd(release_dir, metadata, previous_id, draft_id, sandbox, publish):
     """Upload a built release to Zenodo as a new version (draft by default). Needs ZENODO_TOKEN."""
     import json
+    import sys
 
     from .zenodo import Zenodo, ZenodoError
 
+    live = sys.stdout.isatty()  # a line that rewrites itself makes a mess of a log file
+
+    def log(line: str) -> None:
+        click.echo(("\r\033[K" if live else "") + line)
+
+    def progress(text: str) -> None:
+        if live:
+            click.echo("\r\033[K" + text, nl=False)
+
     try:
-        res = Zenodo(sandbox=sandbox).archive(
+        res = Zenodo(sandbox=sandbox, log=log, progress=progress).archive(
             release_dir, json.loads(metadata.read_text()), previous_id, publish, draft_id
         )
     except ZenodoError as e:

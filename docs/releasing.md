@@ -25,8 +25,8 @@ less dist/releases/v2026.12/RELEASE_NOTES.md
 #    Later releases: --previous <deposition id of the last version>.
 10b5 release zenodo dist/releases/v2026.12 --previous 1234567
 #    Prints the draft link and its reserved DOI. Review the draft on zenodo.org.
-#    Built a newer version before publishing? --draft <deposition id> replaces the draft's
-#    files and details and keeps its DOI.
+#    Built a newer version before publishing, or the upload stopped? --draft <deposition id>
+#    sends only the files that differ, updates the details and keeps the DOI.
 
 # 3. Tag the code and create the GitHub release with the files and the DOI line.
 git tag v2026.12 && git push origin v2026.12
