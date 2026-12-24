@@ -14,6 +14,18 @@
   "filed_from": "2026-10-26",
   "filed_to": "2026-11-01",
   "queue_tagged": true,
-  "results": {},
-  "status": "queued"
+  "results": {
+    "ollama__qwen3.6-35b-a3b-q8_0": {
+      "llm_runs": 825,
+      "model": "qwen3.6:35b-a3b-q8_0",
+      "passages": 825,
+      "passages_ok": 825,
+      "plan_records": 534,
+      "prompt_version": "2026-12-22.1",
+      "provider": "ollama",
+      "review_flags": 76,
+      "tagged_at": "2026-12-24 16:14:25+00:00"
+    }
+  },
+  "status": "done"
 }
