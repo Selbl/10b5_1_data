@@ -1,19 +1,19 @@
 {
-  "release": "v2026.12.9",
+  "release": "v2026.12.11",
   "linked_to_plan": {
-    "open_market_trades": 193618,
-    "from_april_2007": 178642,
-    "checked": 70823,
+    "open_market_trades": 193885,
+    "from_april_2007": 178909,
+    "checked": 70887,
     "within_5pct": 0.93093,
-    "within_10pct": 0.98605,
+    "within_10pct": 0.98606,
     "within_25pct": 0.9986,
     "off_by_more_than_2x": 44,
     "placebo_60_days_later": {
-      "checked": 33618,
-      "within_5pct": 0.18871,
-      "within_10pct": 0.34957,
-      "within_25pct": 0.6755,
-      "off_by_more_than_2x": 2917
+      "checked": 33648,
+      "within_5pct": 0.18869,
+      "within_10pct": 0.34953,
+      "within_25pct": 0.67529,
+      "off_by_more_than_2x": 2918
     },
     "by_year": {
       "2007": [
@@ -81,15 +81,15 @@
         0.9957
       ],
       "2023": [
-        2959,
-        0.9986
+        2972,
+        0.9987
       ],
       "2024": [
-        16600,
-        0.9816
+        16640,
+        0.9817
       ],
       "2025": [
-        17801,
+        17812,
         0.9846
       ],
       "2026": [

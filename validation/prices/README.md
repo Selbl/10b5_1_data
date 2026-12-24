@@ -1,4 +1,4 @@
-# Price checks (same-day comparison v2026.12.3, closing prices v2026.12.9)
+# Price checks (same-day comparison v2026.12.3, closing prices v2026.12.11)
 
 Open-market (P and S), non-derivative, priced trades. Amended rows and joint-filer copies are left out.
 
@@ -38,9 +38,9 @@ trading day's close; on a sample, that alignment gave the smallest differences.
 
 | | All | Linked to a plan |
 |---|---|---|
-| Trades | 3,433,109 | 193,618 |
-| From April 2007 | 2,922,246 | 178,642 |
-| Checked | 1,340,198 | 70,823 |
+| Trades | 3,433,109 | 193,885 |
+| From April 2007 | 2,922,246 | 178,909 |
+| Checked | 1,340,198 | 70,887 |
 | Within 5% of the close | 91.7% | 93.1% |
 | Within 10% | 96.8% | 98.6% |
 | Within 25% | 98.9% | 99.9% |
