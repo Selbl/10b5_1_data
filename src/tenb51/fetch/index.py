@@ -7,6 +7,8 @@ from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
+import requests
+
 from tenb51.fetch.edgar import (
     EdgarClient,
     daily_master_index_url,
@@ -56,6 +58,13 @@ def quarters_between(start: date, end: date) -> Iterator[tuple[int, int]]:
         y, q = (y + 1, 1) if q == 4 else (y, q + 1)
 
 
+def _has_daily_index(client: EdgarClient, d: date) -> bool:
+    """Whether EDGAR's own listing of the quarter has that day's index."""
+    url = daily_master_index_url(d)
+    listing = client.get_json(f"{url.rsplit('/', 1)[0]}/index.json", use_cache=False)
+    return url.rsplit("/", 1)[1] in {f["name"] for f in listing["directory"]["item"]}
+
+
 def discover(
     client: EdgarClient,
     start: date,
@@ -77,6 +86,10 @@ def discover(
                 try:
                     text = client.get_text(daily_master_index_url(d))
                 except FileNotFoundError:  # holidays have no index
+                    text = ""
+                except requests.HTTPError:  # EDGAR answers 403, not 404, for most missing files
+                    if _has_daily_index(client, d):
+                        raise
                     text = ""
                 for e in parse_master_index(text):
                     if e.form in wanted:

@@ -29,6 +29,7 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import click
+import requests
 from pydantic import BaseModel
 
 from tenb51.schema import ExtractionRun, Filing, PlanRecord, QueueItem, Trade
@@ -353,13 +354,20 @@ def fetch_cmd(batch_id, missing_since, max_minutes, root, queue_tagged, no_form4
     weeks = missing_weeks(root, missing_since) if missing_since else [batch_id or last_full_week()]
     # the newest first: what is new matters more than closing an old gap
     weeks, t0 = sorted(weeks, reverse=True), time.monotonic()
-    client = _client()
+    client, failed = _client(), []
     for n, week in enumerate(weeks):
         if n and max_minutes and time.monotonic() - t0 > max_minutes * 60:
             click.echo(f"stopped after {max_minutes:g} minutes; left for the next run: {' '.join(weeks[n:])}")
             break
-        manifest = build_batch(client, week, root, queue_tagged=queue_tagged, form4=not no_form4, limit=limit)
-        click.echo(json.dumps(manifest, indent=2, default=str))
+        try:
+            m = build_batch(client, week, root, queue_tagged=queue_tagged, form4=not no_form4, limit=limit)
+        except (RuntimeError, requests.RequestException) as e:  # one week must not stop the others
+            failed.append(week)
+            click.echo(f"{week}: not fetched: {e}", err=True)
+            continue
+        click.echo(json.dumps(m, indent=2, default=str))
+    if failed:
+        raise click.ClickException(f"not fetched, tried again by the next run: {' '.join(failed)}")
 
 
 @batch.command("drain")

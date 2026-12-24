@@ -1,6 +1,9 @@
 from datetime import date
 
-from tenb51.fetch.index import filing_from_submission, parse_master_index, quarters_between
+import pytest
+import requests
+
+from tenb51.fetch.index import discover, filing_from_submission, parse_master_index, quarters_between
 
 
 def test_parse_master_index(fixtures):
@@ -37,3 +40,23 @@ def test_parse_date_inside_phrase():
     assert parse_date("Sept. 3, 2024") == date(2024, 9, 3)
     assert parse_date("between May 1, 2024 and June 2, 2024") is None  # two dates: ambiguous
     assert parse_date("marks 5 2024") is None
+
+
+def test_a_holiday_is_skipped_but_a_refused_index_is_an_error():
+    class Client:
+        listed = ["master.20261125.idx", "master.20261127.idx"]
+
+        def get_text(self, url):
+            if "20261126" in url:  # Thanksgiving: EDGAR answers 403 for a file that does not exist
+                raise requests.HTTPError("403")
+            return "-----\n1|Acme|10-Q|20261125|edgar/data/1/0000000001-26-000001.txt\n"
+
+        def get_json(self, url, **kw):
+            assert url.endswith("/daily-index/2026/QTR4/index.json")
+            return {"directory": {"item": [{"name": n} for n in self.listed]}}
+
+    client = Client()
+    assert len(discover(client, date(2026, 11, 25), date(2026, 11, 27), daily=True)) == 1
+    client.listed = [*client.listed, "master.20261126.idx"]
+    with pytest.raises(requests.HTTPError):
+        discover(client, date(2026, 11, 25), date(2026, 11, 27), daily=True)
