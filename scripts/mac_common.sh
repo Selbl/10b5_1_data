@@ -11,6 +11,11 @@ tell() { # a macOS notification; the text is ours, never from a filing
   osascript -e "display notification \"$1\" with title \"10b5-1 dataset\"" >/dev/null 2>&1 || true
 }
 
+lock_is_live() { # the job that took the lock still runs; after a restart its pid may be another program's
+  local pid=$(cat data/job.lock/pid 2>/dev/null)
+  [[ -n $pid ]] && ps -o command= -p $pid 2>/dev/null | grep -q 'mac_[a-z]*\.sh'
+}
+
 start_job() { # start_job <name>: log, lock, keep the Mac awake, back the warehouse up
   job=$1
   mkdir -p data/logs data/backup
@@ -20,9 +25,9 @@ start_job() { # start_job <name>: log, lock, keep the Mac awake, back the wareho
   # one job at a time: the warehouse takes one writer
   local waited=0
   until mkdir data/job.lock 2>/dev/null; do
-    if ! kill -0 "$(cat data/job.lock/pid 2>/dev/null)" 2>/dev/null; then
+    if ! lock_is_live; then
       sleep 5 # another job may be about to write its pid
-      kill -0 "$(cat data/job.lock/pid 2>/dev/null)" 2>/dev/null || rm -rf data/job.lock
+      lock_is_live || rm -rf data/job.lock
       continue
     fi
     ((waited += 60)); ((waited > 43200)) && { echo "another job has run for 12 hours"; exit 1; }
@@ -57,6 +62,25 @@ back_up() { # a copy-on-write clone: instant, and takes space only as the origin
   backup=data/backup/warehouse.before_$job.duckdb
   rm -f $backup
   cp -c data/warehouse.duckdb $backup
+}
+
+take_main() { # the newest main. What a run cut off half-way left behind must not block it.
+  # The Mac was shut down during a run: the answers it saved but did not push are set aside. They
+  # are also in the cache, so the week is saved again without asking the model twice.
+  if [[ -n $(git status --porcelain -- pipeline) ]]; then
+    echo "setting aside what an interrupted run left in pipeline/ (git stash list)"
+    git stash push --quiet --include-untracked -m "interrupted run, found $(date '+%F %T')" -- pipeline
+  fi
+  git pull --rebase --quiet origin main && return 0
+  # A push that failed last time, and GitHub has fetched the same week again since.
+  [[ -d .git/rebase-merge || -d .git/rebase-apply ]] || return 1 # no network, say
+  git rebase --abort
+  if git diff --name-only origin/main...HEAD | grep -qv '^pipeline/'; then
+    echo "conflict outside pipeline/"
+    return 1
+  fi
+  git branch -f unpushed-answers
+  git reset --quiet --hard origin/main
 }
 
 start_model() {

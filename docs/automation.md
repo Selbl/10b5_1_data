@@ -28,6 +28,9 @@ published:** a quarterly build stays in `dist/releases/` of the scheduled clone 
 - A failed Mac job shows a macOS notification and writes to `data/logs/weekly.log` or `quarterly.log`.
 - If the Mac has been off or failing for nine days, the Schedule check fails and sends an email.
 
+A run cut off half-way, because the Mac was shut down, is picked up by the next one: answers saved but not
+pushed go to `git stash`, and the week is saved again from the answer cache.
+
 A job that fails is tried again the next day. The Mac has to be switched on and logged in; if it
 sleeps at 09:00, the job runs when it wakes, and the job keeps the Mac awake while it works.
 

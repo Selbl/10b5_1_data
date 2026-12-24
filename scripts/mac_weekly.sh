@@ -9,7 +9,7 @@ source .venv/bin/activate
 source scripts/mac_common.sh
 start_job weekly
 
-git pull --rebase --quiet origin main
+take_main
 found=0; 10b5 batch pending || found=$?
 ((found == 3)) && exit 0 # nothing new
 ((found == 0)) || exit $found

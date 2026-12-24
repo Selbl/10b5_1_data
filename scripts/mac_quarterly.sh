@@ -15,7 +15,7 @@ record=pipeline/status/quarterly-$quarter.json
 version=${1:-v$(date +%Y.%m)}
 start_job quarterly
 
-git pull --rebase --quiet origin main
+take_main
 if [[ -z ${1:-} && -f $record ]]; then
   echo "$quarter is built already"
   exit 0
