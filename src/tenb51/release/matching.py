@@ -115,9 +115,15 @@ _GROUP = re.compile(
 )
 
 
+# a title alone, "President and Chief Executive Officer": no person is named
+_TITLE = r"(?:chief|executive|operating|financial|legal|medical|senior|vice|general|corporate|president|officer|counsel|secretary|director|chairman|chairwoman|chair|member|treasurer|board|ceo|cfo|coo)"
+_ONLY_TITLE = re.compile(rf"^{_TITLE}(?:\s+(?:and|of|the|our|{_TITLE}))*$")
+
+
 def is_group(name: str) -> bool:
     """True for a group or an unnamed role ("certain of our executive officers", "one director")."""
-    return bool(_GROUP.search(normalize_name(name or "")))
+    name = normalize_name(name or "")
+    return bool(_GROUP.search(name) or _ONLY_TITLE.search(name))
 
 
 _RELATIVE = re.compile(

@@ -17,6 +17,13 @@ period, and `errors.csv` there lists every error found.
 - The sample shows no difference between forms or between the years before and after the 2023 amendments. The ranges are wide, so a small
   difference could exist.
 
+These rates are for v2026.12.10. In v2026.12.11 the errors found were corrected and the rules for terminations changed. A
+[fresh sample of 100 terminations](../validation/terminations_v2026.12.11/README.md) then had something wrong or missing in 21% (11 to 35),
+and something wrong in 11% (4 to 23). Adoptions were not sampled again. What is left in terminations:
+
+- Some scheduled end dates and share counts that the filing gives are still empty. `plan_id` leads to the adoption, which often has them.
+- Terminations read from text have more errors than tagged ones, 27 of 50 against 4 of 25 outside the older 8-Ks.
+
 A second list, [`causes.csv`](../validation/final_check_v2026.12.10/causes.csv), has the 464 corrections made in v2026.12.10. There 324 were errors in
 tags, because that search compared tags with text. It shows what the search looked for, not how common each cause is.
 

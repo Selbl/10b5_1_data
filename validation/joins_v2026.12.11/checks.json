@@ -1,0 +1,1534 @@
+{
+ "release": "v2026.12.11",
+ "checks": [
+  {
+   "group": "keys",
+   "check": "filings: accession is unique",
+   "breaches": 0,
+   "of": 340809,
+   "examples": []
+  },
+  {
+   "group": "keys",
+   "check": "filings: required columns are filled",
+   "breaches": 0,
+   "of": 340809,
+   "examples": []
+  },
+  {
+   "group": "keys",
+   "check": "plans: plan_event_id is unique",
+   "breaches": 0,
+   "of": 30387,
+   "examples": []
+  },
+  {
+   "group": "keys",
+   "check": "plans: required columns are filled",
+   "breaches": 0,
+   "of": 30387,
+   "examples": []
+  },
+  {
+   "group": "keys",
+   "check": "trades: trade_id is unique",
+   "breaches": 0,
+   "of": 1517836,
+   "examples": []
+  },
+  {
+   "group": "keys",
+   "check": "trades: required columns are filled",
+   "breaches": 0,
+   "of": 1517836,
+   "examples": []
+  },
+  {
+   "group": "keys",
+   "check": "other_trades: trade_id is unique",
+   "breaches": 0,
+   "of": 9931257,
+   "examples": []
+  },
+  {
+   "group": "keys",
+   "check": "other_trades: required columns are filled",
+   "breaches": 0,
+   "of": 9931257,
+   "examples": []
+  },
+  {
+   "group": "keys",
+   "check": "plan_trade_links: plan_id, trade_id is unique",
+   "breaches": 0,
+   "of": 263405,
+   "examples": []
+  },
+  {
+   "group": "keys",
+   "check": "plan_trade_links: required columns are filled",
+   "breaches": 0,
+   "of": 263405,
+   "examples": []
+  },
+  {
+   "group": "keys",
+   "check": "insiders: insider_id is unique",
+   "breaches": 0,
+   "of": 227303,
+   "examples": []
+  },
+  {
+   "group": "keys",
+   "check": "insiders: required columns are filled",
+   "breaches": 0,
+   "of": 227303,
+   "examples": []
+  },
+  {
+   "group": "keys",
+   "check": "insider_companies: insider_id, issuer_cik is unique",
+   "breaches": 0,
+   "of": 357326,
+   "examples": []
+  },
+  {
+   "group": "keys",
+   "check": "insider_companies: required columns are filled",
+   "breaches": 0,
+   "of": 357326,
+   "examples": []
+  },
+  {
+   "group": "keys",
+   "check": "footnote_plans: insider_id, issuer_cik, adoption_date is unique",
+   "breaches": 0,
+   "of": 48629,
+   "examples": []
+  },
+  {
+   "group": "keys",
+   "check": "footnote_plans: required columns are filled",
+   "breaches": 0,
+   "of": 48629,
+   "examples": []
+  },
+  {
+   "group": "links between tables",
+   "check": "plans.(filing_accession) is in filings",
+   "breaches": 0,
+   "of": 30387,
+   "examples": []
+  },
+  {
+   "group": "links between tables",
+   "check": "plans.(insider_id) is in insiders",
+   "breaches": 0,
+   "of": 30387,
+   "examples": []
+  },
+  {
+   "group": "links between tables",
+   "check": "plans.(insider_id, issuer_cik) is in insider_companies",
+   "breaches": 0,
+   "of": 30387,
+   "examples": []
+  },
+  {
+   "group": "links between tables",
+   "check": "plans.(possible_repeat_of) is in plans",
+   "breaches": 0,
+   "of": 2457,
+   "examples": []
+  },
+  {
+   "group": "links between tables",
+   "check": "trades.(insider_id) is in insiders",
+   "breaches": 0,
+   "of": 1517836,
+   "examples": []
+  },
+  {
+   "group": "links between tables",
+   "check": "trades.(insider_id, issuer_cik) is in insider_companies",
+   "breaches": 0,
+   "of": 1517836,
+   "examples": []
+  },
+  {
+   "group": "links between tables",
+   "check": "other_trades.(insider_id) is in insiders",
+   "breaches": 0,
+   "of": 9931257,
+   "examples": []
+  },
+  {
+   "group": "links between tables",
+   "check": "other_trades.(insider_id, issuer_cik) is in insider_companies",
+   "breaches": 0,
+   "of": 9931257,
+   "examples": []
+  },
+  {
+   "group": "links between tables",
+   "check": "plan_trade_links.(plan_id) is in plans",
+   "breaches": 0,
+   "of": 263405,
+   "examples": []
+  },
+  {
+   "group": "links between tables",
+   "check": "plan_trade_links.(trade_id) is in trades",
+   "breaches": 0,
+   "of": 263405,
+   "examples": []
+  },
+  {
+   "group": "links between tables",
+   "check": "footnote_plans.(insider_id) is in insiders",
+   "breaches": 0,
+   "of": 48629,
+   "examples": []
+  },
+  {
+   "group": "links between tables",
+   "check": "footnote_plans.(insider_id, issuer_cik) is in insider_companies",
+   "breaches": 0,
+   "of": 48629,
+   "examples": []
+  },
+  {
+   "group": "links between tables",
+   "check": "footnote_plans.(plan_id) is in plans",
+   "breaches": 0,
+   "of": 10337,
+   "examples": []
+  },
+  {
+   "group": "links between tables",
+   "check": "insider_companies.(insider_id) is in insiders",
+   "breaches": 0,
+   "of": 357326,
+   "examples": []
+  },
+  {
+   "group": "links between tables",
+   "check": "filings.(superseded_by) is in filings",
+   "breaches": 0,
+   "of": 910,
+   "examples": []
+  },
+  {
+   "group": "links between tables",
+   "check": "plans.repeat_accessions are in filings",
+   "breaches": 0,
+   "of": 1235,
+   "examples": []
+  },
+  {
+   "group": "links between tables",
+   "check": "a trade linked to a plan has its Form 4 in filings",
+   "breaches": 0,
+   "of": 58631,
+   "examples": []
+  },
+  {
+   "group": "links between tables",
+   "check": "every insider is used in plans or a trades file",
+   "breaches": 0,
+   "of": 227303,
+   "examples": []
+  },
+  {
+   "group": "links between tables",
+   "check": "every listed 8-K and Form 4 is used",
+   "breaches": 0,
+   "of": 225996,
+   "examples": []
+  },
+  {
+   "group": "two files of trades",
+   "check": "no trade_id is in both",
+   "breaches": 0,
+   "of": 11449093,
+   "examples": []
+  },
+  {
+   "group": "two files of trades",
+   "check": "every row of trades has a sign of a plan",
+   "breaches": 0,
+   "of": 1517836,
+   "examples": []
+  },
+  {
+   "group": "two files of trades",
+   "check": "no row of other_trades has one",
+   "breaches": 0,
+   "of": 9931257,
+   "examples": []
+  },
+  {
+   "group": "same fact twice",
+   "check": "plan and its filing: same company, form and date",
+   "breaches": 0,
+   "of": 30387,
+   "examples": []
+  },
+  {
+   "group": "same fact twice",
+   "check": "trade and its filing: same company, form and date",
+   "breaches": 0,
+   "of": 890805,
+   "examples": []
+  },
+  {
+   "group": "same fact twice",
+   "check": "a trade's Form 4 is one company's",
+   "breaches": 0,
+   "of": 4044263,
+   "examples": []
+  },
+  {
+   "group": "same fact twice",
+   "check": "no plan comes from a filing an amendment replaced",
+   "breaches": 0,
+   "of": 30387,
+   "examples": []
+  },
+  {
+   "group": "same fact twice",
+   "check": "plans: insider_id is cik:<insider_cik>",
+   "breaches": 0,
+   "of": 30387,
+   "examples": []
+  },
+  {
+   "group": "same fact twice",
+   "check": "all_trades: insider_id is cik:<insider_cik>",
+   "breaches": 0,
+   "of": 11449093,
+   "examples": []
+  },
+  {
+   "group": "same fact twice",
+   "check": "footnote_plans: insider_id is cik:<insider_cik>",
+   "breaches": 0,
+   "of": 48629,
+   "examples": []
+  },
+  {
+   "group": "same fact twice",
+   "check": "insiders.n_plan_events is the number of plan rows",
+   "breaches": 0,
+   "of": 227303,
+   "examples": []
+  },
+  {
+   "group": "same fact twice",
+   "check": "insiders.n_trades is the number of trade rows",
+   "breaches": 0,
+   "of": 227303,
+   "examples": []
+  },
+  {
+   "group": "same fact twice",
+   "check": "filings.n_plan_events is the number of plan rows",
+   "breaches": 0,
+   "of": 340809,
+   "examples": []
+  },
+  {
+   "group": "same fact twice",
+   "check": "plans.n_trades_linked is the number of links",
+   "breaches": 0,
+   "of": 27572,
+   "examples": []
+  },
+  {
+   "group": "same fact twice",
+   "check": "plans.n_filings_disclosing counts the filing and its repeats",
+   "breaches": 0,
+   "of": 30387,
+   "examples": []
+  },
+  {
+   "group": "same fact twice",
+   "check": "a plan_id has one company, insider and type",
+   "breaches": 29,
+   "of": 28609,
+   "examples": [
+    {
+     "plan_id": "749cd860896de403",
+     "a": "1",
+     "b": "1",
+     "c": "2"
+    },
+    {
+     "plan_id": "1d7f83fc5c9ee6da",
+     "a": "1",
+     "b": "1",
+     "c": "2"
+    },
+    {
+     "plan_id": "f3b8d95413de6f07",
+     "a": "1",
+     "b": "1",
+     "c": "2"
+    },
+    {
+     "plan_id": "637ce5bbe79daf1a",
+     "a": "1",
+     "b": "1",
+     "c": "2"
+    },
+    {
+     "plan_id": "8cb3621b348d96e0",
+     "a": "1",
+     "b": "1",
+     "c": "2"
+    }
+   ]
+  },
+  {
+   "group": "same fact twice",
+   "check": "a plan_id has one adoption row",
+   "breaches": 0,
+   "of": 27572,
+   "examples": []
+  },
+  {
+   "group": "same fact twice",
+   "check": "a termination has its adoption's date, if both have one",
+   "breaches": 0,
+   "of": 1723,
+   "examples": []
+  },
+  {
+   "group": "same fact twice",
+   "check": "footnote_plans.plan_id: same insider, company and date",
+   "breaches": 0,
+   "of": 10337,
+   "examples": []
+  },
+  {
+   "group": "linked trades",
+   "check": "same company and insider",
+   "breaches": 0,
+   "of": 263405,
+   "examples": []
+  },
+  {
+   "group": "linked trades",
+   "check": "trade not replaced by a 4/A",
+   "breaches": 0,
+   "of": 263405,
+   "examples": []
+  },
+  {
+   "group": "linked trades",
+   "check": "footnote_date: trade on or after adoption",
+   "breaches": 22,
+   "of": 199820,
+   "examples": [
+    {
+     "link_method": "footnote_date",
+     "issuer_name": "EnerSys",
+     "insider_name": "Michael T. Philion",
+     "ad": "2008-02-22",
+     "ed": "2008-08-22",
+     "dir": "sale",
+     "transaction_date": "2008-02-07",
+     "code": "M",
+     "way": "A",
+     "shares": "200.0",
+     "plan_filing": "0001181431-08-014431",
+     "form4": "0001181431-08-030593"
+    },
+    {
+     "link_method": "footnote_date",
+     "issuer_name": "REDDY ICE HOLDINGS INC",
+     "insider_name": "Steven J. Janusek",
+     "ad": "2008-11-21",
+     "ed": "2009-11-26",
+     "dir": "purchase",
+     "transaction_date": "2008-01-22",
+     "code": "P",
+     "way": "A",
+     "shares": "4050.0",
+     "plan_filing": "0001104659-08-072985",
+     "form4": "0001179110-09-001469"
+    },
+    {
+     "link_method": "footnote_date",
+     "issuer_name": "Dorman Products, Inc.",
+     "insider_name": "Richard N. Berman",
+     "ad": "2010-12-10",
+     "ed": "2011-12-09",
+     "dir": "sale",
+     "transaction_date": "2010-10-14",
+     "code": "S",
+     "way": "D",
+     "shares": "8800.0",
+     "plan_filing": "0001193125-10-278857",
+     "form4": "0001209191-10-060693"
+    },
+    {
+     "link_method": "footnote_date",
+     "issuer_name": "WILLIAMS COMPANIES INC",
+     "insider_name": "Donald R. Chappel",
+     "ad": "2008-06-13",
+     "dir": "sale",
+     "transaction_date": "2008-03-14",
+     "code": "S",
+     "way": "D",
+     "shares": "25000.0",
+     "plan_filing": "0000950134-08-011511",
+     "form4": "0001209191-08-042568"
+    },
+    {
+     "link_method": "footnote_date",
+     "issuer_name": "TELEDYNE TECHNOLOGIES INC",
+     "insider_name": "John T. Kuelbs",
+     "ad": "2011-08-22",
+     "dir": "sale",
+     "transaction_date": "2001-09-29",
+     "code": "S",
+     "way": "D",
+     "shares": "15300.0",
+     "plan_filing": "0001193125-11-230323",
+     "form4": "0001209191-11-049366"
+    }
+   ]
+  },
+  {
+   "group": "linked trades",
+   "check": "footnote_date: trade not after a disclosed termination",
+   "breaches": 101,
+   "of": 199820,
+   "examples": [
+    {
+     "link_method": "footnote_date",
+     "issuer_name": "Rigetti Computing, Inc.",
+     "insider_name": "Ray Johnson",
+     "ad": "2025-03-12",
+     "ed": "2027-06-10",
+     "td": "2026-03-09",
+     "dir": "sale",
+     "transaction_date": "2026-06-22",
+     "code": "S",
+     "way": "D",
+     "shares": "84944.0",
+     "plan_filing": "0001104659-26-058641",
+     "form4": "0001123292-26-000916"
+    },
+    {
+     "link_method": "footnote_date",
+     "issuer_name": "ON24 INC.",
+     "insider_name": "James Blackie",
+     "ad": "2023-09-14",
+     "ed": "2024-12-31",
+     "td": "2024-05-06",
+     "dir": "sale",
+     "transaction_date": "2024-12-03",
+     "code": "S",
+     "way": "D",
+     "shares": "1389.0",
+     "plan_filing": "0001110611-23-000033",
+     "form4": "0001562180-24-008162"
+    },
+    {
+     "link_method": "footnote_date",
+     "issuer_name": "ON24 INC.",
+     "insider_name": "James Blackie",
+     "ad": "2023-09-14",
+     "ed": "2024-12-31",
+     "td": "2024-05-06",
+     "dir": "sale",
+     "transaction_date": "2024-06-03",
+     "code": "S",
+     "way": "D",
+     "shares": "1298.0",
+     "plan_filing": "0001110611-23-000033",
+     "form4": "0001562180-24-004715"
+    },
+    {
+     "link_method": "footnote_date",
+     "issuer_name": "Live Oak Bancshares, Inc.",
+     "insider_name": "James S. Mahan III",
+     "ad": "2025-08-27",
+     "ed": "2026-09-15",
+     "td": "2026-08-28",
+     "dir": "sale",
+     "transaction_date": "2026-09-03",
+     "code": "S",
+     "way": "D",
+     "shares": "10000.0",
+     "plan_filing": "0001462120-25-000106",
+     "form4": "0001036743-26-000037"
+    },
+    {
+     "link_method": "footnote_date",
+     "issuer_name": "ON24 INC.",
+     "insider_name": "Steven Vattuone",
+     "ad": "2023-09-14",
+     "ed": "2025-01-31",
+     "td": "2024-09-12",
+     "dir": "sale",
+     "transaction_date": "2024-12-02",
+     "code": "S",
+     "way": "D",
+     "shares": "2451.0",
+     "plan_filing": "0001110611-23-000033",
+     "form4": "0001562180-24-008164"
+    }
+   ]
+  },
+  {
+   "group": "linked trades",
+   "check": "footnote_date: trade not after the scheduled end",
+   "breaches": 4076,
+   "of": 199820,
+   "examples": [
+    {
+     "link_method": "footnote_date",
+     "issuer_name": "Morningstar, Inc.",
+     "insider_name": "David Williams",
+     "ad": "2008-09-10",
+     "ed": "2010-12-31",
+     "dir": "sale",
+     "transaction_date": "2013-02-20",
+     "code": "S",
+     "way": "D",
+     "shares": "3000.0",
+     "plan_filing": "0001104659-09-062544",
+     "form4": "0001289419-13-000044"
+    },
+    {
+     "link_method": "footnote_date",
+     "issuer_name": "HashiCorp, Inc.",
+     "insider_name": "Armon Dadgar",
+     "ad": "2023-07-21",
+     "ed": "2023-12-31",
+     "dir": "sale",
+     "transaction_date": "2024-01-02",
+     "code": "C",
+     "way": "A",
+     "shares": "35904.0",
+     "plan_filing": "0001628280-23-031141",
+     "form4": "0001209191-24-000784"
+    },
+    {
+     "link_method": "footnote_date",
+     "issuer_name": "Morningstar, Inc.",
+     "insider_name": "Don Phillips",
+     "ad": "2006-05-09",
+     "ed": "2007-08-26",
+     "dir": "sale",
+     "transaction_date": "2009-07-16",
+     "code": "S",
+     "way": "D",
+     "shares": "6250.0",
+     "plan_filing": "0001104659-06-035014",
+     "form4": "0001289419-09-000301"
+    },
+    {
+     "link_method": "footnote_date",
+     "issuer_name": "Morningstar, Inc.",
+     "insider_name": "Don Phillips",
+     "ad": "2006-05-09",
+     "ed": "2007-08-26",
+     "dir": "sale",
+     "transaction_date": "2007-10-10",
+     "code": "S",
+     "way": "D",
+     "shares": "700.0",
+     "plan_filing": "0001104659-06-035014",
+     "form4": "0001289419-07-000755"
+    },
+    {
+     "link_method": "footnote_date",
+     "issuer_name": "Morningstar, Inc.",
+     "insider_name": "Don Phillips",
+     "ad": "2006-05-09",
+     "ed": "2007-08-26",
+     "dir": "sale",
+     "transaction_date": "2008-02-21",
+     "code": "S",
+     "way": "D",
+     "shares": "200.0",
+     "plan_filing": "0001104659-06-035014",
+     "form4": "0001289419-08-000134"
+    }
+   ]
+  },
+  {
+   "group": "linked trades",
+   "check": "footnote_date: a sale plan has no open-market purchase, and the reverse",
+   "breaches": 25,
+   "of": 166965,
+   "examples": [
+    {
+     "link_method": "footnote_date",
+     "issuer_name": "Fox Corp",
+     "insider_name": "Lachlan K. Murdoch",
+     "ad": "2025-12-02",
+     "ed": "2026-08-05",
+     "dir": "purchase",
+     "transaction_date": "2026-03-12",
+     "code": "S",
+     "way": "D",
+     "shares": "7900.0",
+     "plan_filing": "0001628280-26-005285",
+     "form4": "0001628280-26-017855"
+    },
+    {
+     "link_method": "footnote_date",
+     "issuer_name": "BEST BUY CO INC",
+     "insider_name": "Lisa M. Caputo",
+     "ad": "2010-04-20",
+     "dir": "sale",
+     "transaction_date": "2010-09-01",
+     "code": "P",
+     "way": "A",
+     "shares": "299.0",
+     "plan_filing": "0001104659-10-021567",
+     "form4": "0001225208-10-020323"
+    },
+    {
+     "link_method": "footnote_date",
+     "issuer_name": "Fox Corp",
+     "insider_name": "Lachlan K. Murdoch",
+     "ad": "2025-12-02",
+     "ed": "2026-08-05",
+     "dir": "purchase",
+     "transaction_date": "2026-03-11",
+     "code": "S",
+     "way": "D",
+     "shares": "240404.0",
+     "plan_filing": "0001628280-26-005285",
+     "form4": "0001628280-26-017855"
+    },
+    {
+     "link_method": "footnote_date",
+     "issuer_name": "BEST BUY CO INC",
+     "insider_name": "Lisa M. Caputo",
+     "ad": "2010-04-20",
+     "dir": "sale",
+     "transaction_date": "2010-10-01",
+     "code": "P",
+     "way": "A",
+     "shares": "230.0",
+     "plan_filing": "0001104659-10-021567",
+     "form4": "0001225208-10-022048"
+    },
+    {
+     "link_method": "footnote_date",
+     "issuer_name": "SEMPREON, INC",
+     "insider_name": "Karen L. Seaberg",
+     "ad": "2024-03-12",
+     "ed": "2025-05-31",
+     "dir": "sale",
+     "transaction_date": "2025-03-11",
+     "code": "P",
+     "way": "A",
+     "shares": "5348.0",
+     "plan_filing": "0001628280-24-019790",
+     "form4": "0001471262-25-000001"
+    }
+   ]
+  },
+  {
+   "group": "linked trades",
+   "check": "checkbox_window: trade on or after adoption",
+   "breaches": 0,
+   "of": 63585,
+   "examples": []
+  },
+  {
+   "group": "linked trades",
+   "check": "checkbox_window: trade not after a disclosed termination",
+   "breaches": 0,
+   "of": 63585,
+   "examples": []
+  },
+  {
+   "group": "linked trades",
+   "check": "checkbox_window: trade not after the scheduled end",
+   "breaches": 0,
+   "of": 63585,
+   "examples": []
+  },
+  {
+   "group": "linked trades",
+   "check": "checkbox_window: a sale plan has no open-market purchase, and the reverse",
+   "breaches": 69,
+   "of": 29365,
+   "examples": [
+    {
+     "link_method": "checkbox_window",
+     "issuer_name": "Dolphin Entertainment, Inc.",
+     "insider_name": "William O\u2019Dowd",
+     "ad": "2024-12-26",
+     "ed": "2025-11-15",
+     "dir": "sale",
+     "transaction_date": "2025-04-28",
+     "code": "P",
+     "way": "A",
+     "shares": "4508.0",
+     "plan_filing": "0001079973-25-000490",
+     "form4": "0001079973-25-000723"
+    },
+    {
+     "link_method": "checkbox_window",
+     "issuer_name": "Dolphin Entertainment, Inc.",
+     "insider_name": "William O\u2019Dowd",
+     "ad": "2024-12-26",
+     "ed": "2025-11-15",
+     "dir": "sale",
+     "transaction_date": "2025-04-21",
+     "code": "P",
+     "way": "A",
+     "shares": "4900.0",
+     "plan_filing": "0001079973-25-000490",
+     "form4": "0001079973-25-000686"
+    },
+    {
+     "link_method": "checkbox_window",
+     "issuer_name": "Dolphin Entertainment, Inc.",
+     "insider_name": "William O\u2019Dowd",
+     "ad": "2024-12-26",
+     "ed": "2025-11-15",
+     "dir": "sale",
+     "transaction_date": "2025-07-07",
+     "code": "P",
+     "way": "A",
+     "shares": "3700.0",
+     "plan_filing": "0001079973-25-000490",
+     "form4": "0001079973-25-001112"
+    },
+    {
+     "link_method": "checkbox_window",
+     "issuer_name": "Dolphin Entertainment, Inc.",
+     "insider_name": "William O\u2019Dowd",
+     "ad": "2024-12-26",
+     "ed": "2025-11-15",
+     "dir": "sale",
+     "transaction_date": "2025-09-15",
+     "code": "P",
+     "way": "A",
+     "shares": "4100.0",
+     "plan_filing": "0001079973-25-000490",
+     "form4": "0001079973-25-001458"
+    },
+    {
+     "link_method": "checkbox_window",
+     "issuer_name": "enCore Energy Corp.",
+     "insider_name": "William M. Sheriff",
+     "ad": "2024-01-01",
+     "dir": "sale",
+     "transaction_date": "2026-05-19",
+     "code": "P",
+     "way": "A",
+     "shares": "25000.0",
+     "plan_filing": "0001193125-25-304433",
+     "form4": "0001193125-26-233055"
+    }
+   ]
+  },
+  {
+   "group": "linked trades",
+   "check": "footnote_date: trade no more than 3 years after adoption",
+   "breaches": 333,
+   "of": 199820,
+   "examples": [
+    {
+     "link_method": "footnote_date",
+     "issuer_name": "Morningstar, Inc.",
+     "insider_name": "David Williams",
+     "ad": "2008-09-10",
+     "ed": "2010-12-31",
+     "dir": "sale",
+     "transaction_date": "2013-02-20",
+     "code": "S",
+     "way": "D",
+     "shares": "3000.0",
+     "plan_filing": "0001104659-09-062544",
+     "form4": "0001289419-13-000044"
+    },
+    {
+     "link_method": "footnote_date",
+     "issuer_name": "UNITED THERAPEUTICS CORP",
+     "insider_name": "Martine Rothblatt, Ph.D.",
+     "ad": "2006-08-21",
+     "ed": "2010-08-17",
+     "dir": "sale",
+     "transaction_date": "2010-02-25",
+     "code": "S",
+     "way": "D",
+     "shares": "8000.0",
+     "plan_filing": "0001104659-06-056952",
+     "form4": "0001127602-10-006335"
+    },
+    {
+     "link_method": "footnote_date",
+     "issuer_name": "Morningstar, Inc.",
+     "insider_name": "Don Phillips",
+     "ad": "2006-05-09",
+     "ed": "2007-08-26",
+     "dir": "sale",
+     "transaction_date": "2009-07-16",
+     "code": "S",
+     "way": "D",
+     "shares": "6250.0",
+     "plan_filing": "0001104659-06-035014",
+     "form4": "0001289419-09-000301"
+    },
+    {
+     "link_method": "footnote_date",
+     "issuer_name": "Morningstar, Inc.",
+     "insider_name": "Don Phillips",
+     "ad": "2006-05-09",
+     "ed": "2008-11-30",
+     "dir": "sale",
+     "transaction_date": "2009-06-18",
+     "code": "S",
+     "way": "D",
+     "shares": "2500.0",
+     "plan_filing": "0001104659-07-037661",
+     "form4": "0001289419-09-000257"
+    },
+    {
+     "link_method": "footnote_date",
+     "issuer_name": "LIQUIDITY SERVICES INC",
+     "insider_name": "Jaime Mateus-Tique",
+     "ad": "2006-12-12",
+     "dir": "sale",
+     "transaction_date": "2010-04-16",
+     "code": "S",
+     "way": "D",
+     "shares": "14000.0",
+     "plan_filing": "0001104659-06-082186",
+     "form4": "0001179110-10-007115"
+    }
+   ]
+  },
+  {
+   "group": "linked trades",
+   "check": "links of one trade add up to a confidence of at most 1",
+   "breaches": 0,
+   "of": 248788,
+   "examples": []
+  },
+  {
+   "group": "linked trades",
+   "check": "a trade linked to one plan only",
+   "breaches": 9925,
+   "of": 248788,
+   "examples": [
+    {
+     "trade_id": "0001289419-06-000134:nonderiv:5616338",
+     "n": "3",
+     "plans": "['3ba3852a8477d274', '4a0dfd19e83aa5e2', 'c9c93efe68147990']"
+    },
+    {
+     "trade_id": "0000950170-24-084015:nonderiv:7312664",
+     "n": "2",
+     "plans": "['0a219339ec84023e', 'b7948a84a80556e2']"
+    },
+    {
+     "trade_id": "0001711968-26-000013:nonderiv:8997416",
+     "n": "2",
+     "plans": "['e3a3cd486e799397', '5c83374a54ddd91d']"
+    },
+    {
+     "trade_id": "0001289419-08-000094:nonderiv:4540565",
+     "n": "3",
+     "plans": "['c9c93efe68147990', '3ba3852a8477d274', '4a0dfd19e83aa5e2']"
+    },
+    {
+     "trade_id": "0001127602-22-007428:nonderiv:6018514",
+     "n": "2",
+     "plans": "['d904d2fc879ef173', 'c205a48527d87034']"
+    }
+   ]
+  },
+  {
+   "group": "linked trades",
+   "check": "a plan is not terminated on the day it was adopted",
+   "breaches": 0,
+   "of": 2200,
+   "examples": []
+  },
+  {
+   "group": "linked trades",
+   "check": "checkbox_window: adopted after Feb 27, 2023, trade at least 90 days later",
+   "breaches": 0,
+   "of": 62869,
+   "examples": []
+  },
+  {
+   "group": "linked trades",
+   "check": "not a grant (A) or shares withheld for tax (F)",
+   "breaches": 0,
+   "of": 263405,
+   "examples": []
+  },
+  {
+   "group": "linked trades",
+   "check": "one name in one company has one insider_id",
+   "breaches": 0,
+   "of": 13291,
+   "examples": []
+  },
+  {
+   "group": "shares",
+   "check": "traded at most 1.01 times the planned shares",
+   "breaches": 868,
+   "of": 11229,
+   "examples": [
+    {
+     "plan_id": "cdd8e658fdce0257",
+     "issuer_name": "L3HARRIS TECHNOLOGIES, INC. /DE/",
+     "insider_name": "Melanie Rakita",
+     "ad": "2025-11-11",
+     "dir": "sale",
+     "planned": "4709.0",
+     "traded": "5309.0",
+     "n": "3",
+     "d0": "2026-02-26",
+     "d1": "2026-05-05",
+     "biggest": "2378.0",
+     "plan_filing": "0000202058-26-000015",
+     "a_form4": "0001971617-26-000006",
+     "n_mod": "0",
+     "ratio": "1.13"
+    },
+    {
+     "plan_id": "b085476745126fb8",
+     "issuer_name": "NVIDIA CORP",
+     "insider_name": "John O. Dabiri",
+     "ad": "2023-12-18",
+     "dir": "sale",
+     "planned": "553.0",
+     "traded": "1042.0",
+     "n": "3",
+     "d0": "2024-03-25",
+     "d1": "2024-11-25",
+     "biggest": "716.0",
+     "plan_filing": "0001045810-24-000029",
+     "a_form4": "0001045810-24-000085",
+     "n_mod": "0",
+     "ratio": "1.88"
+    },
+    {
+     "plan_id": "e7ed4a9afa6f0bd1",
+     "issuer_name": "BrightSpring Health Services, Inc.",
+     "insider_name": "Scott Greenwell",
+     "ad": "2026-06-16",
+     "dir": "sale",
+     "planned": "11973.0",
+     "traded": "15099.0",
+     "n": "1",
+     "d0": "2026-09-14",
+     "d1": "2026-09-14",
+     "biggest": "15099.0",
+     "plan_filing": "0001193125-26-327014",
+     "a_form4": "0000908834-26-000481",
+     "n_mod": "0",
+     "ratio": "1.26"
+    },
+    {
+     "plan_id": "af6e650668c32c37",
+     "issuer_name": "PROSPERITY BANCSHARES INC",
+     "insider_name": "Ned Holmes",
+     "ad": "2024-07-30",
+     "dir": "sale",
+     "planned": "52000.0",
+     "traded": "107800.0",
+     "n": "464",
+     "d0": "2024-11-13",
+     "d1": "2026-09-23",
+     "biggest": "500.0",
+     "plan_filing": "0000950170-24-123332",
+     "a_form4": "0001193125-25-259483",
+     "n_mod": "0",
+     "ratio": "2.07"
+    },
+    {
+     "plan_id": "4c149119ec4b45b3",
+     "issuer_name": "Terns Pharmaceuticals, Inc.",
+     "insider_name": "Jill Quigley",
+     "ad": "2024-03-18",
+     "dir": "sale",
+     "planned": "56520.0",
+     "traded": "86520.0",
+     "n": "8",
+     "d0": "2024-07-15",
+     "d1": "2025-11-04",
+     "biggest": "24520.0",
+     "plan_filing": "0000950170-24-058672",
+     "a_form4": "0001562180-25-000219",
+     "n_mod": "0",
+     "ratio": "1.53"
+    }
+   ]
+  },
+  {
+   "group": "shares",
+   "check": "traded at most 2 times the planned shares",
+   "breaches": 215,
+   "of": 11229,
+   "examples": [
+    {
+     "plan_id": "af6e650668c32c37",
+     "issuer_name": "PROSPERITY BANCSHARES INC",
+     "insider_name": "Ned Holmes",
+     "ad": "2024-07-30",
+     "dir": "sale",
+     "planned": "52000.0",
+     "traded": "107800.0",
+     "n": "464",
+     "d0": "2024-11-13",
+     "d1": "2026-09-23",
+     "biggest": "500.0",
+     "plan_filing": "0000950170-24-123332",
+     "a_form4": "0001193125-25-259483",
+     "n_mod": "0",
+     "ratio": "2.07"
+    },
+    {
+     "plan_id": "694c30c4021311a2",
+     "issuer_name": "Rocket Lab Corp",
+     "insider_name": "Merline Saintil",
+     "ad": "2025-09-17",
+     "dir": "sale",
+     "planned": "22500.0",
+     "traded": "118500.0",
+     "n": "7",
+     "d0": "2025-12-17",
+     "d1": "2026-01-14",
+     "biggest": "96000.0",
+     "plan_filing": "0001819994-25-000021",
+     "a_form4": "0002001011-26-000005",
+     "n_mod": "0",
+     "ratio": "5.27"
+    },
+    {
+     "plan_id": "4c4aa3b61653d755",
+     "issuer_name": "NORTHROP GRUMMAN CORP /DE/",
+     "insider_name": "Kathryn G. Simpson",
+     "ad": "2025-02-28",
+     "dir": "sale",
+     "planned": "779.0",
+     "traded": "1846.0",
+     "n": "3",
+     "d0": "2026-02-17",
+     "d1": "2026-03-02",
+     "biggest": "873.0",
+     "plan_filing": "0001133421-25-000023",
+     "a_form4": "0001628280-26-010367",
+     "n_mod": "0",
+     "ratio": "2.37"
+    },
+    {
+     "plan_id": "790daa5160232f9f",
+     "issuer_name": "PROGRESSIVE CORP/OH/",
+     "insider_name": "John P. Sauerland",
+     "ad": "2024-02-28",
+     "dir": "sale",
+     "planned": "20000.0",
+     "traded": "45165.0",
+     "n": "3",
+     "d0": "2024-05-29",
+     "d1": "2024-07-22",
+     "biggest": "22708.0",
+     "plan_filing": "0000080661-24-000018",
+     "a_form4": "0001127602-24-020936",
+     "n_mod": "0",
+     "ratio": "2.26"
+    },
+    {
+     "plan_id": "047f9ab683de8761",
+     "issuer_name": "Avery Dennison Corp",
+     "insider_name": "Mitchell R. Butier",
+     "ad": "2024-03-14",
+     "dir": "sale",
+     "planned": "15000.0",
+     "traded": "141108.0",
+     "n": "113",
+     "d0": "2024-07-29",
+     "d1": "2024-08-23",
+     "biggest": "8047.0",
+     "plan_filing": "0000008818-24-000009",
+     "a_form4": "0001127602-24-021533",
+     "n_mod": "0",
+     "ratio": "9.41"
+    }
+   ]
+  },
+  {
+   "group": "shares",
+   "check": "traded at most 10 times the planned shares",
+   "breaches": 19,
+   "of": 11229,
+   "examples": [
+    {
+     "plan_id": "617e77c77c50f5fa",
+     "issuer_name": "NEOGENOMICS INC",
+     "insider_name": "Alicia Olivo",
+     "ad": "2023-08-18",
+     "dir": "sale",
+     "planned": "40.0",
+     "traded": "12520.0",
+     "n": "5",
+     "d0": "2023-11-17",
+     "d1": "2024-11-15",
+     "biggest": "5175.0",
+     "plan_filing": "0001077183-23-000138",
+     "a_form4": "0001077183-24-000141",
+     "n_mod": "0",
+     "ratio": "313.0"
+    },
+    {
+     "plan_id": "fb78135efc62ca12",
+     "issuer_name": "Intercontinental Exchange, Inc.",
+     "insider_name": "Martha A. Tirinnanzi",
+     "ad": "2026-05-11",
+     "dir": "sale",
+     "planned": "7.0",
+     "traded": "1481.0",
+     "n": "2",
+     "d0": "2026-08-13",
+     "d1": "2026-08-26",
+     "biggest": "1340.0",
+     "plan_filing": "0001571949-26-000011",
+     "a_form4": "0001193125-26-354149",
+     "n_mod": "0",
+     "ratio": "211.57"
+    },
+    {
+     "plan_id": "00ae686ae2e1ac1e",
+     "issuer_name": "Erin Energy Corp.",
+     "insider_name": "Dr. Kase Lukman Lawal",
+     "ad": "2010-08-17",
+     "dir": "purchase",
+     "planned": "10000.0",
+     "traded": "1000000.0",
+     "n": "22",
+     "d0": "2010-08-17",
+     "d1": "2011-02-07",
+     "biggest": "120000.0",
+     "plan_filing": "0001354488-11-001308",
+     "a_form4": "0001140361-11-006679",
+     "n_mod": "0",
+     "ratio": "100.0"
+    },
+    {
+     "plan_id": "d2fb89c41dd38f2e",
+     "issuer_name": "NETGEAR, INC.",
+     "insider_name": "Sarah Butterfass",
+     "ad": "2025-12-09",
+     "dir": "sale",
+     "planned": "40.0",
+     "traded": "2704.0",
+     "n": "2",
+     "d0": "2026-06-01",
+     "d1": "2026-06-01",
+     "biggest": "1570.0",
+     "plan_filing": "0001193125-26-051346",
+     "a_form4": "0001826252-26-000001",
+     "n_mod": "0",
+     "ratio": "67.6"
+    },
+    {
+     "plan_id": "747e229426986323",
+     "issuer_name": "Meta Platforms, Inc.",
+     "insider_name": "Susan Li",
+     "ad": "2023-05-13",
+     "dir": "sale",
+     "planned": "2108.0",
+     "traded": "116503.0",
+     "n": "20",
+     "d0": "2023-08-15",
+     "d1": "2024-05-16",
+     "biggest": "17660.0",
+     "plan_filing": "0001326801-23-000093",
+     "a_form4": "0000950103-24-002456",
+     "n_mod": "0",
+     "ratio": "55.27"
+    }
+   ]
+  }
+ ],
+ "codes_of_linked_trades": [
+  {
+   "method": "footnote_date",
+   "code": "S",
+   "way": "D",
+   "derivative": false,
+   "links": 174688
+  },
+  {
+   "method": "checkbox_window",
+   "code": "S",
+   "way": "D",
+   "derivative": false,
+   "links": 29863
+  },
+  {
+   "method": "checkbox_window",
+   "code": "M",
+   "way": "D",
+   "derivative": true,
+   "links": 12843
+  },
+  {
+   "method": "checkbox_window",
+   "code": "M",
+   "way": "A",
+   "derivative": false,
+   "links": 10772
+  },
+  {
+   "method": "footnote_date",
+   "code": "M",
+   "way": "A",
+   "derivative": false,
+   "links": 10105
+  },
+  {
+   "method": "footnote_date",
+   "code": "M",
+   "way": "D",
+   "derivative": true,
+   "links": 8803
+  },
+  {
+   "method": "footnote_date",
+   "code": "P",
+   "way": "A",
+   "derivative": false,
+   "links": 3834
+  },
+  {
+   "method": "checkbox_window",
+   "code": "C",
+   "way": "D",
+   "derivative": true,
+   "links": 3026
+  },
+  {
+   "method": "checkbox_window",
+   "code": "C",
+   "way": "A",
+   "derivative": false,
+   "links": 2971
+  },
+  {
+   "method": "checkbox_window",
+   "code": "P",
+   "way": "A",
+   "derivative": false,
+   "links": 1274
+  },
+  {
+   "method": "checkbox_window",
+   "code": "M",
+   "way": "A",
+   "derivative": true,
+   "links": 1081
+  },
+  {
+   "method": "footnote_date",
+   "code": "L",
+   "way": "A",
+   "derivative": false,
+   "links": 657
+  },
+  {
+   "method": "checkbox_window",
+   "code": "D",
+   "way": "D",
+   "derivative": false,
+   "links": 449
+  },
+  {
+   "method": "checkbox_window",
+   "code": "G",
+   "way": "D",
+   "derivative": false,
+   "links": 415
+  },
+  {
+   "method": "footnote_date",
+   "code": "C",
+   "way": "A",
+   "derivative": false,
+   "links": 399
+  },
+  {
+   "method": "footnote_date",
+   "code": "C",
+   "way": "D",
+   "derivative": true,
+   "links": 372
+  },
+  {
+   "method": "footnote_date",
+   "code": "G",
+   "way": "D",
+   "derivative": false,
+   "links": 269
+  },
+  {
+   "method": "footnote_date",
+   "code": "D",
+   "way": "D",
+   "derivative": false,
+   "links": 181
+  },
+  {
+   "method": "checkbox_window",
+   "code": "J",
+   "way": "D",
+   "derivative": true,
+   "links": 163
+  },
+  {
+   "method": "checkbox_window",
+   "code": "J",
+   "way": "A",
+   "derivative": false,
+   "links": 163
+  },
+  {
+   "method": "checkbox_window",
+   "code": "G",
+   "way": "A",
+   "derivative": false,
+   "links": 147
+  },
+  {
+   "method": "checkbox_window",
+   "code": "J",
+   "way": "D",
+   "derivative": false,
+   "links": 109
+  },
+  {
+   "method": "footnote_date",
+   "code": "M",
+   "way": "A",
+   "derivative": true,
+   "links": 94
+  },
+  {
+   "method": "footnote_date",
+   "code": "J",
+   "way": "D",
+   "derivative": false,
+   "links": 83
+  }
+ ],
+ "merges": [
+  {
+   "merge": "plans + filings",
+   "rows_before": 30387,
+   "rows_after": 30387
+  },
+  {
+   "merge": "plans + insiders",
+   "rows_before": 30387,
+   "rows_after": 30387
+  },
+  {
+   "merge": "trades and other_trades + insiders",
+   "rows_before": 11449093,
+   "rows_after": 11449093
+  },
+  {
+   "merge": "trades and other_trades + insider_companies",
+   "rows_before": 11449093,
+   "rows_after": 11449093
+  },
+  {
+   "merge": "plan_trade_links + trades",
+   "rows_before": 263405,
+   "rows_after": 263405
+  },
+  {
+   "merge": "plan_trade_links + plans (all rows)",
+   "rows_before": 263405,
+   "rows_after": 276090
+  },
+  {
+   "merge": "plan_trade_links + plans (action = adopt)",
+   "rows_before": 263405,
+   "rows_after": 260083
+  },
+  {
+   "merge": "footnote_plans + plans (action = adopt)",
+   "rows_before": 48629,
+   "rows_after": 48629
+  }
+ ],
+ "benchmarks": {
+  "people and companies with a plan trade filed in 2021": [
+   {
+    "who": "all",
+    "people": 6014,
+    "companies": 1628
+   },
+   {
+    "who": "officers and directors",
+    "people": 5755,
+    "companies": 1614
+   },
+   {
+    "who": "officers",
+    "people": 4602,
+    "companies": 1466
+   }
+  ],
+  "first sale 2018-01-02 to 2022-09-13": [
+   {
+    "plans": 10520,
+    "insiders": 5465,
+    "companies": 1425,
+    "mean_days": 97.2,
+    "median_days": 67.0,
+    "within_30": 0.12,
+    "within_60": 0.435,
+    "within_90": 0.654,
+    "within_6_months": 0.885,
+    "one_sale_day": 0.347
+   }
+  ],
+  "first sale 2016-01-01 to 2020-05-31": [
+   {
+    "plans": 8882,
+    "insiders": 4652,
+    "companies": 1241,
+    "mean_days": 104.7,
+    "median_days": 68.0,
+    "within_30": 0.128,
+    "within_60": 0.426,
+    "within_90": 0.643,
+    "within_6_months": 0.869,
+    "one_sale_day": 0.348
+   }
+  ],
+  "plan sales within 90 days of adoption, sold 2019 to 2026-03": [
+   {
+    "from_april_2023": false,
+    "sales": 98640,
+    "share": 0.278
+   },
+   {
+    "from_april_2023": true,
+    "sales": 111153,
+    "share": 0.012
+   }
+  ]
+ }
+}

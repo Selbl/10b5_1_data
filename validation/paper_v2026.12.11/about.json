@@ -1,0 +1,13 @@
+{
+ "release": "v2026.12.11",
+ "rows": {
+  "adoptions_by_quarter": 104,
+  "days_to_first_trade": 699,
+  "days_to_first_trade_summary": 2,
+  "sales_under_plans_by_quarter": 14,
+  "sales_left_out": 1,
+  "plans_by_role": 6,
+  "role_titles": 60,
+  "example_plans": 25
+ }
+}

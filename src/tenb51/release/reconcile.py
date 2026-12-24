@@ -43,7 +43,17 @@ import duckdb
 from tenb51.fetch.form4 import not_adoption_dates, plan_made_date
 from tenb51.schema import make_insider_id, make_plan_id, normalize_name
 
-from .context import ended_plan_dates, is_buyback, notes, read_context, says_when, type_marked_in_table
+from .context import (
+    dates_in,
+    ended_plan_dates,
+    ended_plan_end,
+    is_buyback,
+    notes,
+    plan_ran_out,
+    read_context,
+    says_when,
+    type_marked_in_table,
+)
 from .corrections import DELETE, Correction, same_value
 from .eightk_source import has_eightk
 from .matching import (
@@ -97,6 +107,9 @@ PAR_VALUE = (
 TYPO_DAYS = 14
 RULE_10B5_1 = dt.date(2000, 10, 23)  # in force from this day
 REPORT_DAYS = 215  # a plan is reported in the next 10-Q or 10-K
+# a plan adopted this shortly before a termination in the same filing usually replaces the plan ended
+REPLACED_DAYS = 14
+END_FROM_ADOPTION = "The scheduled end is from the plan's adoption, not from the filing of the termination."
 # Grants and shares withheld for tax: the checkbox, and often a footnote, covers the whole Form 4
 NOT_PLAN_TRADES = "('A', 'F')"
 # Transactions the insider does not trade in: grants, returns to the company, tax withholding, inheritances and
@@ -120,6 +133,9 @@ class ReconcileStats:
     insiders_matched_to_cik: int = 0
     insider_name_variants_joined: int = 0
     terminations_matched: int = 0
+    plans_that_ran_out: int = 0
+    scheduled_ends_read: int = 0
+    scheduled_ends_from_adoptions: int = 0
     footnote_records: int = 0
     footnote_dates_filled: int = 0
     footnote_dates_disagree: int = 0
@@ -789,7 +805,10 @@ def build_plans(
     stats.events_with_notes = sum(e["notes"] is not None for e in events)
     stats.possible_repeats = sum(e["possible_repeat_of"] is not None for e in events)
     _read_ended_plans(con, tables, events)
+    _settle_plans_that_ran_out(events, stats)
     _assign_plan_ids(events, stats)
+    _drop_plans_that_ended_on_time(events, stats)
+    _set_scheduled_ends(events, stats)
     return events, filings
 
 
@@ -1062,6 +1081,7 @@ def _review_reason(e: dict, unsure: set[tuple], checks: dict[tuple, set[str]]) -
 
 # Fields that decide a plan's ID, its repeats and its notes, and the review reasons a correction of each one settles
 EARLY = {
+    "action": set(),
     "action_date": {"dates_differ", "date_not_in_text", "date_after_filing", "termination_after_filing"},
     "adoption_date": set(),
     "aggregate_shares": {"shares_differ", "shares_rescaled"},
@@ -1101,6 +1121,7 @@ def _correct_plans(events: list[dict], corrections: list[Correction]) -> set[str
             continue
         now = e[c.field]
         kind = {
+            "action": "string",
             "aggregate_shares": "number",
             "arrangement_type": "string",
             "direction": "string",
@@ -1122,6 +1143,7 @@ def _correct_plans(events: list[dict], corrections: list[Correction]) -> set[str
             e["insider_id"] = make_insider_id(e["insider_name"], e["issuer_cik"])
             if is_group(e["insider_name"]) and "not_one_person" not in e["why"]:
                 e["why"].append("not_one_person")
+                e["needs_review"] = True
         e["corrected"] = True
         e.setdefault("settled", set()).update(EARLY[c.field])
         if c.field == "action_date" and e.get("termination_after_filing"):
@@ -1158,10 +1180,11 @@ def _ended_by(e: dict) -> dt.date | None:
 
 
 def _read_ended_plans(con, tables: set[str], events: list[dict]) -> None:
-    """Set ``ended_dates`` on terminations: when the filing says the plan was adopted and last amended."""
+    """Read about the plan each termination ended: ``ended_dates``, when the filing says it was adopted and last
+    amended; ``ended_end``, when it was scheduled to end; ``ran_out``, that nobody ended it, it expired."""
     ends = defaultdict(list)
     for e in events:
-        if e["action"] == "terminate" and _ended_by(e) and not e.get("ended_corrected"):
+        if e["action"] == "terminate" and _ended_by(e):
             ends[e["filing_accession"]].append(e)
     queues = (["wh.llm_queue"] if "llm_queue" in tables else []) + (
         ["eightk_queue"] if has_eightk(con) else []
@@ -1177,7 +1200,48 @@ def _read_ended_plans(con, tables: set[str], events: list[dict]) -> None:
         ).fetchall()
         for acc, text in rows:
             for e in ends[acc]:
-                e["ended_dates"] = ended_plan_dates(text, e["insider_name"], _ended_by(e), names[acc])
+                who = (e["insider_name"], _ended_by(e), names[acc])
+                if not e.get("ended_corrected"):
+                    e["ended_dates"] = ended_plan_dates(text, *who)
+                if e["action_date"]:
+                    e["ended_end"] = ended_plan_end(text, *who, shares=e["aggregate_shares"])
+                    e["ran_out"] = plan_ran_out(text, *who)
+
+
+def _settle_plans_that_ran_out(events: list[dict], stats: ReconcileStats) -> None:
+    """A plan that expired was not terminated: its day becomes the end of the adoption, which the filing may date."""
+    for e in [e for e in events if e.get("ran_out")]:
+        stats.plans_that_ran_out += 1
+        adopted, end = (e.get("ended_dates") or (None, None))[0], _scheduled_end(e) or e["action_date"]
+        same = [
+            a
+            for a in events
+            if a["action"] != "terminate"
+            and (a["issuer_cik"], a["insider_id"]) == (e["issuer_cik"], e["insider_id"])
+            and a["action_date"]
+            and a["action_date"] < e["action_date"]
+        ]
+        plan = _dated_plan(same, (adopted,))
+        if adopted and not plan:
+            e["action"], e["plan_end_date"], e["action_date"] = "adopt", end, adopted
+            continue
+        if plan and plan.get("plan_end_date") is None:
+            plan["plan_end_date"] = end
+        events.remove(e)
+
+
+def _drop_plans_that_ended_on_time(events: list[dict], stats: ReconcileStats) -> None:
+    """Some filings say a plan was terminated on the very day an earlier filing gave as its end: it ran out."""
+    for e in [e for e in events if e["action"] == "terminate" and e["action_date"]]:
+        a = e.get("ended_plan")
+        if (
+            a
+            and a.get("plan_end_date") == e["action_date"]
+            and a["filing_date"]
+            and a["filing_date"] < e["action_date"]
+        ):
+            stats.plans_that_ran_out += 1
+            events.remove(e)
 
 
 def _dated_plan(cands: list[dict], dates: Iterable[dt.date | None]) -> dict | None:
@@ -1214,9 +1278,57 @@ def _assign_plan_ids(events: list[dict], stats: ReconcileStats) -> None:
             if not e["intended_only"]:
                 adoptions[(e["issuer_cik"], e["insider_id"])].append(e)
     ended: set[str] = set()
+
+    def replaces(a: dict, e: dict) -> bool:
+        """A plan disclosed with the termination and adopted just before it usually replaces the plan ended."""
+        return (
+            a["filing_accession"] == e["filing_accession"]
+            and a["action_date"] is not None
+            and (not e["action_date"] or (e["action_date"] - a["action_date"]).days <= REPLACED_DAYS)
+        )
+
+    def fit(a: dict, e: dict) -> tuple:
+        """How well adoption ``a`` fits termination ``e``; the best of several is the plan ended."""
+        end = _scheduled_end(e)
+        return (
+            a["plan_id"] not in ended,
+            not replaces(a, e),
+            _equal_counts(a, e) + bool(end and a.get("plan_end_date") == end),
+            a["action_date"] or dt.date.min,
+            a["filing_date"] or dt.date.min,
+        )
+
+    def could_end(a: dict, e: dict) -> bool:
+        """Leave out a plan that was over by then, and one that differs in both its shares and its end."""
+        over, end = a.get("plan_end_date"), _scheduled_end(e)
+        slack = dt.timedelta(0 if e["action_date"] else REPORT_DAYS)
+        if over and _ended_by(e) and over + slack < _ended_by(e):
+            return False
+        if (
+            not e["action_date"]
+            and str(e.get("filing_form")).startswith("8-K")
+            and a["filing_accession"] == e["filing_accession"]
+        ):
+            return False
+        if not a["action_date"] and a["filing_date"] and _ended_by(e):
+            if (a["filing_date"] - _ended_by(e)).days > REPORT_DAYS:
+                return False  # first reported long after this one ended
+        if not e["action_date"] and a["action_date"] and a["filing_date"] and e["filing_date"]:
+            # adopted days before the undated termination was filed, and reported later: the plan that replaces it
+            if (
+                a["filing_date"] > e["filing_date"]
+                and (e["filing_date"] - a["action_date"]).days <= REPLACED_DAYS
+            ):
+                return False
+        counts = a["aggregate_shares"] and e["aggregate_shares"]
+        if counts and not _equal_counts(a, e) and replaces(a, e):
+            return False
+        return not (counts and not _equal_counts(a, e) and end and over and over != end)
+
     unknown: set[tuple] = set()  # plans the filings date but the data does not have
     # Terminations whose filing dates the ended plan choose first, so that no guess takes their plan.
-    for e in sorted(ordered, key=lambda e: not any(e.get("ended_dates") or ())):
+    # Those without a day of their own choose last: they are often a first report of one that a later filing dates.
+    for e in sorted(ordered, key=lambda e: (not any(e.get("ended_dates") or ()), e["action_date"] is None)):
         if e["action"] != "terminate":
             continue
         cands = [
@@ -1228,7 +1340,7 @@ def _assign_plan_ids(events: list[dict], stats: ReconcileStats) -> None:
             if a["action_date"] is None or a["action_date"] < (_ended_by(e) or dt.date.max)
         ]
         adopted, amended = e.get("ended_dates") or (None, None)
-        named = _dated_plan(cands, (amended, adopted))
+        named, stated = _dated_plan(cands, (amended, adopted)), None
         # Of two terminations on one day, the filing's date is for one of them.
         # the date is for this one: a reviewed correction, or a filing that gives no day for the end
         sure = e.get("ended_corrected") or not e["action_date"]
@@ -1252,19 +1364,13 @@ def _assign_plan_ids(events: list[dict], stats: ReconcileStats) -> None:
                 e["adoption_date"] = adopted
                 e["plan_id"] = plan_id(e, f"{e['arrangement_type']}:terminate")
                 continue
-            cands = undated
+            cands, stated = undated, adopted  # the adoption's own filing gives no date, this one does
+        else:  # nothing says which plan it was
+            cands = [a for a in cands if could_end(a, e)]
         if cands:
-            # The latest adoption still running; of two adopted the same day, the one with these shares.
-            a = max(
-                cands,
-                key=lambda a: (
-                    a["plan_id"] not in ended,
-                    a["action_date"] or dt.date.min,
-                    a["aggregate_shares"] is not None and a["aggregate_shares"] == e["aggregate_shares"],
-                    a["filing_date"] or dt.date.min,
-                ),
-            )
-            e["plan_id"], e["adoption_date"] = a["plan_id"], a["action_date"]
+            a = max(cands, key=lambda a: fit(a, e))
+            e["plan_id"], e["adoption_date"] = a["plan_id"], a["action_date"] or stated
+            e["ended_plan"], e["ended_plan_stated"] = a, a is named
             if not e.get("termination_after_filing"):
                 ended.add(a["plan_id"])
             stats.terminations_matched += 1
@@ -1272,6 +1378,49 @@ def _assign_plan_ids(events: list[dict], stats: ReconcileStats) -> None:
             # Usually a plan adopted before Item 408 took effect (2023), so no adoption was disclosed.
             e["adoption_date"] = None
             e["plan_id"] = plan_id(e, f"{e['arrangement_type']}:terminate")
+
+
+def _equal_counts(a: dict, b: dict) -> bool:
+    return a["aggregate_shares"] is not None and a["aggregate_shares"] == b["aggregate_shares"]
+
+
+def _scheduled_end(e: dict) -> dt.date | None:
+    """When the plan a termination ended was to end, as its own filing says: from the text or the duration."""
+    if e.get("ended_end"):
+        return e["ended_end"]
+    later = {d for d in dates_in(e.get("duration_text") or "") if e["action_date"] and d > e["action_date"]}
+    return later.pop() if len(later) == 1 else None
+
+
+def _set_scheduled_ends(events: list[dict], stats: ReconcileStats) -> None:
+    """Fill ``plan_end_date`` of terminations: from the filing, or else from the plan's adoption.
+
+    The adoption's date is used only if the filing dates the plan, gives the same share count, or itself reports
+    the adoption more than REPLACED_DAYS earlier; for other matches it was wrong too often. A stored date gives way to the filing's text only where it is the end of
+    another plan of the insider in the same filing, the one that replaces the plan ended.
+    """
+    ends = defaultdict(set)
+    for a in events:
+        if a["action"] != "terminate":
+            ends[(a["filing_accession"], a["insider_id"])].add(a.get("plan_end_date"))
+    for e in events:
+        if e["action"] != "terminate" or not e["action_date"]:
+            continue
+        now, end = e.get("plan_end_date"), _scheduled_end(e)
+        if end and (now is None or (now != end and now in ends[(e["filing_accession"], e["insider_id"])])):
+            e["plan_end_date"] = end
+            stats.scheduled_ends_read += 1
+        elif now is None and (a := e.get("ended_plan")):
+            end = a.get("plan_end_date")
+            here = (
+                a["filing_accession"] == e["filing_accession"]
+                and a["action_date"]
+                and (e["action_date"] - a["action_date"]).days > REPLACED_DAYS
+            )
+            if end and end > e["action_date"] and (e["ended_plan_stated"] or _equal_counts(a, e) or here):
+                e["plan_end_date"] = end
+                e["notes"] = " ".join(filter(None, (e.get("notes"), END_FROM_ADOPTION)))
+                stats.scheduled_ends_from_adoptions += 1
 
 
 # ---------------------------------------------------------------- tables

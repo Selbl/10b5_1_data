@@ -1,0 +1,148 @@
+table,column,example,same_plan
+plans,plan_event_id,0001018724-25-000004:01,True
+plans,plan_id,a4ef34383c6d28be,True
+plans,issuer_cik,1018724,True
+plans,issuer_name,AMAZON COM INC,True
+plans,ticker,AMZN,True
+plans,insider_id,cik:1374545,True
+plans,insider_cik,1374545,True
+plans,insider_name,Andrew Jassy,True
+plans,insider_title,President and Chief Executive Officer,True
+plans,action,adopt,True
+plans,intended_only,False,True
+plans,arrangement_type,rule10b5_1,True
+plans,action_date,2024-11-18,True
+plans,adoption_date,2024-11-18,True
+plans,announced_date,2002-02-25,False
+plans,plan_end_date,2025-12-31,True
+plans,duration_text,408,True
+plans,direction,sale,True
+plans,aggregate_shares,80400.0,True
+plans,filing_accession,0001018724-25-000004,True
+plans,filing_form,10-K,True
+plans,filing_date,2025-02-07,True
+plans,period_of_report,2024-12-31,True
+plans,notes,Announced by the company on 2002-02-25.,False
+plans,n_filings_disclosing,1,True
+plans,first_disclosed_date,2025-02-07,True
+plans,last_disclosed_date,2025-02-07,True
+plans,repeat_accessions,0000014707-25-000059,False
+plans,possible_repeat_of,0000003545-02-000006:01,False
+plans,xbrl_llm_agree,True,True
+plans,review_reason,other_check,False
+plans,n_trades_linked,31,True
+plans,plan_outcome,traded,True
+plans,source_url,https://www.sec.gov/Archives/edgar/data/1018724/000101872425000004/amzn-20241231.htm,True
+plans,extraction_method,xbrl,True
+plans,is_llm_extracted,False,True
+plans,llm_filled_fields,direction,True
+plans,passage_sha256,55fd2229602429445b9b45b6d3337a211423b8f744027eaca1b793f3a8c531ad,False
+plans,llm_provider,anthropic,True
+plans,llm_model,claude-haiku-5-5,True
+plans,llm_quantization,Q8_0,False
+plans,llm_prompt_version,2026-12-22.1,True
+plans,confidence,1.0,True
+plans,needs_review,False,True
+plans,corrected,False,True
+plans,correction_ids,C0001;C2016,False
+trades,trade_id,0001018724-25-000024:nonderiv:8033692,True
+trades,accession,0001018724-25-000024,True
+trades,form,4,True
+trades,issuer_cik,1018724,True
+trades,ticker,AMZN,True
+trades,insider_id,cik:1374545,True
+trades,insider_cik,1374545,True
+trades,insider_name,Jassy Andrew R,True
+trades,is_director,True,True
+trades,is_officer,True,True
+trades,is_ten_percent_owner,False,True
+trades,officer_title,President and CEO,True
+trades,filing_date,2025-02-25,True
+trades,transaction_date,2025-02-21,True
+trades,security_title,"Common Stock, par value $.01  per share",True
+trades,is_derivative,False,True
+trades,transaction_code,S,True
+trades,shares,5764.0,True
+trades,price,219.1,True
+trades,acquired_disposed,D,True
+trades,shares_owned_after,2133906.0,True
+trades,direct_indirect,D,True
+trades,rule_10b5_1_checkbox,True,True
+trades,superseded_by,0000002488-25-000030,False
+trades,is_joint_filer_copy,False,True
+trades,price_check,in_line,True
+trades,price_check_reason,unexplained,False
+trades,footnote_mentions_plan,True,True
+trades,footnote_plan_adoption_date,2024-11-18,True
+trades,source_url,https://www.sec.gov/Archives/edgar/data/1018724/000101872425000024/0001018724-25-000024-index.htm,True
+trades,extraction_method,form4_xml,True
+trades,is_llm_extracted,False,True
+trades,llm_filled_fields,footnote_plan_adoption_date,False
+trades,passage_sha256,3ad33ca4ff306c94418b2b68bbbbd5d91df60813bf412f0e5383fd5cd6b6b60b,False
+trades,llm_provider,anthropic,False
+trades,llm_model,claude-haiku-5-5,False
+trades,llm_quantization,Q8_0,False
+trades,llm_prompt_version,2026-12-22.1,False
+trades,confidence,1.0,True
+trades,needs_review,False,True
+trades,corrected,False,True
+trades,correction_ids,,False
+plan_trade_links,plan_id,a4ef34383c6d28be,True
+plan_trade_links,trade_id,0001018724-25-000024:nonderiv:8033692,True
+plan_trade_links,link_method,footnote_date,True
+plan_trade_links,link_confidence,1.0,True
+footnote_plans,insider_id,cik:1374545,True
+footnote_plans,issuer_cik,1018724,True
+footnote_plans,adoption_date,2024-11-18,True
+footnote_plans,insider_cik,1374545,True
+footnote_plans,insider_name,Jassy Andrew R,True
+footnote_plans,insider_title,President and CEO,True
+footnote_plans,issuer_name,AMAZON COM INC,True
+footnote_plans,ticker,AMZN,True
+footnote_plans,plan_id,a4ef34383c6d28be,True
+footnote_plans,n_matching_plans,1,True
+footnote_plans,first_trade_date,2025-02-21,True
+footnote_plans,last_trade_date,2025-11-21,True
+footnote_plans,n_trades,15,True
+footnote_plans,security_title,"Common Stock, par value $.01  per share",True
+footnote_plans,n_sales,15,True
+footnote_plans,shares_sold,80400.0,True
+footnote_plans,n_purchases,0,True
+footnote_plans,shares_purchased,5634.0,False
+footnote_plans,other_securities,"Common Stock, par value $0.001",False
+footnote_plans,n_form4s,4,True
+footnote_plans,date_from_llm,False,True
+footnote_plans,needs_review,False,True
+insiders,insider_id,cik:1374545,True
+insiders,insider_cik,1374545,True
+insiders,insider_name,Jassy Andrew R,True
+insiders,normalized_name,jassy andrew r,True
+insiders,issuer_ciks,1018724,True
+insiders,latest_title,President and Chief Executive Officer,True
+insiders,n_plan_events,3,True
+insiders,n_trades,675,True
+insider_companies,insider_id,cik:1374545,True
+insider_companies,issuer_cik,1018724,True
+insider_companies,insider_cik,1374545,True
+insider_companies,insider_name,Jassy Andrew R,True
+insider_companies,issuer_name,AMAZON COM INC,True
+insider_companies,ticker,AMZN,True
+insider_companies,title,President and CEO,True
+insider_companies,first_seen_date,2006-11-13,True
+insider_companies,last_seen_date,2026-08-25,True
+insider_companies,n_plan_events,3,True
+insider_companies,n_trades,675,True
+filings,accession,0001018724-25-000004,True
+filings,issuer_cik,1018724,True
+filings,issuer_name,AMAZON COM INC,True
+filings,ticker,AMZN,True
+filings,form,10-K,True
+filings,filing_date,2025-02-07,True
+filings,period_of_report,2024-12-31,True
+filings,is_amendment,False,True
+filings,is_inline_xbrl,True,True
+filings,has_ecd_xbrl,True,True
+filings,has_item408_passage,True,True
+filings,n_plan_events,5,True
+filings,superseded_by,0000007084-23-000033,False
+filings,source_url,https://www.sec.gov/Archives/edgar/data/1018724/000101872425000004/amzn-20241231.htm,True

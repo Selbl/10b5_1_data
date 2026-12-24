@@ -272,6 +272,8 @@ def test_group_names_and_unnamed_roles_are_told_apart_from_people():
     for name in (
         "certain of our executive officers",
         "one director",
+        "President and Chief Executive Officer",
+        "General Counsel",
         "Board of Directors",
         "Unnamed board member",
         "Two of our officers",

@@ -6,7 +6,7 @@ import duckdb
 import pytest
 
 from tenb51.fetch.form4 import plan_made_date
-from tenb51.release.context import ended_plan_dates, is_buyback, notes
+from tenb51.release.context import ended_plan_dates, ended_plan_end, is_buyback, notes, plan_ran_out
 from tenb51.release.corrections import Correction
 from tenb51.release.reconcile import (
     ReconcileStats,
@@ -15,8 +15,11 @@ from tenb51.release.reconcile import (
     _check_prices,
     _correct_plans,
     _create_links,
+    _drop_plans_that_ended_on_time,
     _is_company,
     _review_reason,
+    _set_scheduled_ends,
+    _settle_plans_that_ran_out,
 )
 from tenb51.schema import normalize_name
 
@@ -312,3 +315,146 @@ def test_a_corrected_name_drops_what_was_known_about_the_first_person():
     assert _correct_plans([e], [fix(1, 1, "insider_name", "Jo Signer", "Ann Seller")]) == {"C1"}
     assert e["insider_name"] == "Ann Seller" and e["insider_cik"] is None and e["insider_title"] is None
     assert e["insider_id"].startswith("name:1:")
+
+
+@pytest.mark.parametrize(
+    "text, want",
+    [
+        (f"{ENDS}. The plan was entered into on June 3, 2024.", date(2024, 6, 3)),
+        (f"{ENDS}. The plan covered 5 shares. It was adopted by Ms. Doe on June 3, 2024.", date(2024, 6, 3)),
+        ("On June 3, 2024, Jane Doe adopted a trading plan. On May 12, 2025, Ms. Doe terminated that plan.", date(2024, 6, 3)),
+        (f"{ENDS}. On May 13, 2025, Ms. Doe entered into a new plan.", None),
+    ],
+)  # fmt: skip
+def test_adoption_date_in_the_sentences_around_the_termination(text, want):
+    assert ended_plan_dates(text, "Jane Doe", D, ["John Roe"])[0] == want
+
+
+ROW = "Jane Doe, CFO | {} | 5/12/2025 | X | {} | {}"
+
+
+@pytest.mark.parametrize(
+    "text, want",
+    [
+        (f"{ENDS} for the sale of 9 shares until March 7, 2026.", date(2026, 3, 7)),
+        (f"{ENDS}. The plan was scheduled to expire on the earlier of March 7, 2026 or the sale of all shares.", date(2026, 3, 7)),
+        (f"{ENDS} to sell 9 shares between July 1, 2025 and March 7, 2026.", date(2026, 3, 7)),
+        (f"{ENDS}. On May 14, 2025, Ms. Doe adopted a plan that expires on March 7, 2026.", None),
+        (f"{ENDS} and entered into a new plan that expires on March 7, 2026.", None),
+        (f"{ENDS}. Following the termination of the plan, on June 1, 2025, Ms. Doe adopted another.", None),
+        (f"{ENDS}, effective May 14, 2025.", None),
+        (f"{ENDS}. Her employment terminated on May 31, 2025.", None),
+        ("\n".join([ROW.format("Adoption", "9", "12/31/2026"), ROW.format("Termination", "5", "3/7/2026")]), date(2026, 3, 7)),
+        ("\n".join([ROW.format("Termination", "7", "2/28/2028"), "Officer | Termination | 5/12/2025 | X | 5 | 3/7/2026"]), date(2026, 3, 7)),
+        ("\n".join([ROW.format("Termination", "7", "2/28/2028"), "Officer | Termination | 5/12/2025 | X | 6 | 3/7/2026"]), None),
+    ],
+)  # fmt: skip
+def test_scheduled_end_of_the_plan_ended(text, want):
+    assert ended_plan_end(text, "Jane Doe", D, ["John Roe"], shares=5) == want
+
+
+def test_a_plan_that_expired_was_not_terminated():
+    def ran_out(s):
+        return plan_ran_out(s, "Jane Doe", D, ["John Roe"])
+
+    assert ran_out("The plan Jane Doe adopted on June 3, 2024 expired by its terms on May 12, 2025.")
+    assert ran_out("On May 12, 2025, the plan of Jane Doe terminated upon the execution of all orders.")
+    assert not ran_out(f"{ENDS} before it expired.")
+    assert not ran_out("The plan of John Roe expired on May 12, 2025.")
+    assert not ran_out(f"{ENDS} that would have expired in 2026.")
+
+
+def test_the_day_a_plan_expired_becomes_its_end():
+    plan, gone, alone = (
+        event(1, "adopt", date(2024, 6, 3)),
+        event(2, "terminate", D),
+        event(3, "terminate", D),
+    )
+    alone["insider_id"] = "other"
+    for e in (gone, alone):
+        e["ran_out"], e["ended_dates"] = True, (date(2024, 6, 3), None)
+    events = [plan, gone, alone]
+    _settle_plans_that_ran_out(events, ReconcileStats())
+    assert events == [plan, alone] and plan["plan_end_date"] == D
+    # the only record of that plan: kept as the adoption the filing dates
+    assert (alone["action"], alone["action_date"], alone["plan_end_date"]) == ("adopt", date(2024, 6, 3), D)
+
+
+def test_a_guess_skips_plans_that_were_over_or_replace_the_one_ended():
+    over = event(1, "adopt", date(2024, 9, 1)) | {"plan_end_date": date(2025, 3, 1)}
+    ended, new = event(2, "adopt", date(2024, 6, 3)), event(3, "adopt", date(2025, 5, 9))
+    end = event(4, "terminate", D)
+    _assign_plan_ids([over, ended, new, end], ReconcileStats())
+    assert end["plan_id"] == ended["plan_id"]
+
+
+def test_scheduled_end_taken_from_the_adoption_only_when_the_plan_is_sure():
+    until = {"plan_end_date": date(2026, 3, 7)}
+    plan, end = event(1, "adopt", date(2024, 6, 3), 5) | until, event(2, "terminate", D, 5)
+    _assign_plan_ids([plan, end], ReconcileStats())
+    _set_scheduled_ends([plan, end], ReconcileStats())
+    assert end["plan_end_date"] == date(2026, 3, 7) and "from the plan's adoption" in end["notes"]
+    plan, end = event(1, "adopt", date(2024, 6, 3), 5) | until, event(2, "terminate", D)
+    _assign_plan_ids([plan, end], ReconcileStats())
+    _set_scheduled_ends([plan, end], ReconcileStats())
+    assert end["plan_end_date"] == date(2026, 3, 7)  # the same filing reports both
+    plan, end = event(1, "adopt", date(2024, 6, 3), 5) | until, event(2, "terminate", D)
+    plan["filing_accession"] = "b"
+    _assign_plan_ids([plan, end], ReconcileStats())
+    _set_scheduled_ends([plan, end], ReconcileStats())
+    assert end.get("plan_end_date") is None
+
+
+def test_the_end_of_the_replacing_plan_is_not_the_end_of_the_plan_ended():
+    new = event(1, "adopt", D) | {"plan_end_date": date(2027, 1, 1)}
+    end = event(2, "terminate", D) | {"plan_end_date": date(2027, 1, 1), "ended_end": date(2026, 3, 7)}
+    _set_scheduled_ends([new, end], ReconcileStats())
+    assert end["plan_end_date"] == date(2026, 3, 7)
+
+
+def test_a_plan_that_ended_on_the_day_an_earlier_filing_gave_ran_out():
+    plan, end = event(1, "adopt", date(2024, 3, 1)), event(2, "terminate", D)
+    plan["plan_end_date"] = D
+    for filed, left in (
+        (date(2024, 5, 1), 1),
+        (date(2025, 6, 1), 2),
+    ):  # reported before that day, and after it
+        plan["filing_date"] = filed
+        events = [dict(plan), dict(end)]
+        _assign_plan_ids(events, ReconcileStats())
+        _drop_plans_that_ended_on_time(events, ReconcileStats())
+        assert len(events) == left
+
+
+def test_a_plan_adopted_days_before_an_undated_termination_was_filed_replaces_the_plan_ended():
+    old, new = event(1, "adopt", date(2024, 3, 1)), event(2, "adopt", date(2024, 9, 2))
+    end = event(3, "terminate", None)
+    old["filing_date"], end["filing_date"], new["filing_date"] = (
+        date(2024, 5, 1),
+        date(2024, 9, 5),
+        date(2024, 11, 5),
+    )
+    _assign_plan_ids([old, new, end], ReconcileStats())
+    assert end["adoption_date"] == date(2024, 3, 1)
+
+
+def test_more_ways_to_date_the_plan_that_ended():
+    said = [
+        ("On July 31, 2003, the plan entered into by Mr. Roe on September 13, 2002 was terminated.", date(2003, 7, 31), date(2002, 9, 13)),
+        ("On February 28, 2006, Ann Roe cancelled the Rule 10b5-1 trading plan he established on November 30, 2005.", date(2006, 2, 28), date(2005, 11, 30)),
+        ("Dr. Roe’s previous trading arrangement dated January 10, 2023 was cancelled.", date(2024, 5, 9), date(2023, 1, 10)),
+    ]  # fmt: skip
+    for text, end, adopted in said:
+        assert ended_plan_dates(text, "Ann Roe", end)[0] == adopted
+    text = "The plan of Ms. Roe would have expired on December 9, 2024 had it not been terminated on August 5, 2024."
+    assert ended_plan_end(text, "Ann Roe", date(2024, 8, 5)) == date(2024, 12, 9)
+    text = "Ms. Roe's plan terminated on May 1, 2026, as all of the shares under the plan were sold."
+    assert plan_ran_out(text, "Ann Roe", date(2026, 5, 1))
+
+
+def test_a_termination_keeps_the_date_its_filing_gives_when_the_adoption_has_none():
+    plan, end = event(1, "adopt", None), event(2, "terminate", D)
+    plan["filing_date"], end["ended_dates"] = date(2024, 8, 1), (date(2024, 6, 3), None)
+    _assign_plan_ids([plan, end], ReconcileStats())
+    assert end["plan_id"] == plan["plan_id"]
+    assert end["adoption_date"] == date(2024, 6, 3) and plan["adoption_date"] is None

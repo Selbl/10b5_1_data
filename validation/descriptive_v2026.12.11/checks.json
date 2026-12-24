@@ -1,0 +1,367 @@
+{
+ "plans_total": [
+  {
+   "plans": 28609,
+   "conservative": 26082,
+   "intended": 157,
+   "possible_repeats": 2386
+  }
+ ],
+ "plans_by_evidence": [
+  {
+   "evidence": "adoption disclosed",
+   "plans": 27572
+  },
+  {
+   "evidence": "modification only",
+   "plans": 587
+  },
+  {
+   "evidence": "termination only",
+   "plans": 450
+  }
+ ],
+ "plans_by_type": [
+  {
+   "typ": "rule10b5_1",
+   "plans": 28518
+  },
+  {
+   "typ": "unknown",
+   "plans": 91
+  }
+ ],
+ "plans_by_direction": [
+  {
+   "dir": "sale",
+   "plans": 24292
+  },
+  {
+   "dir": "unknown",
+   "plans": 2933
+  },
+  {
+   "dir": "purchase",
+   "plans": 807
+  },
+  {
+   "dir": "both",
+   "plans": 577
+  }
+ ],
+ "missing_fields": [
+  {
+   "grp": "1 before Apr 2023",
+   "plans": 10757,
+   "adoption_date": 5875,
+   "end_date": 7479,
+   "shares": 5528,
+   "direction": 1759,
+   "title": 1346,
+   "insider_cik": 1386,
+   "complete": 1758
+  },
+  {
+   "grp": "2 since, not tagged",
+   "plans": 1090,
+   "adoption_date": 134,
+   "end_date": 267,
+   "shares": 239,
+   "direction": 104,
+   "title": 65,
+   "insider_cik": 57,
+   "complete": 644
+  },
+  {
+   "grp": "3 since, tagged",
+   "plans": 16762,
+   "adoption_date": 326,
+   "end_date": 1072,
+   "shares": 1051,
+   "direction": 1070,
+   "title": 182,
+   "insider_cik": 646,
+   "complete": 13663
+  },
+  {
+   "grp": "all",
+   "plans": 28609,
+   "adoption_date": 6335,
+   "end_date": 8818,
+   "shares": 6818,
+   "direction": 2933,
+   "title": 1593,
+   "insider_cik": 2089,
+   "complete": 16065
+  }
+ ],
+ "dated_on_amendment_day": [
+  {
+   "n": 14
+  }
+ ],
+ "first_trade_gap": [
+  {
+   "post": false,
+   "plans": 35648,
+   "before_adoption": 155,
+   "d0_89": 21953,
+   "d90": 393,
+   "d91": 451,
+   "over_365": 1261,
+   "median_days": 67.0
+  },
+  {
+   "post": true,
+   "plans": 10169,
+   "before_adoption": 20,
+   "d0_89": 154,
+   "d90": 225,
+   "d91": 2329,
+   "over_365": 255,
+   "median_days": 102.0
+  }
+ ],
+ "first_trade_gap_by_month": [
+  {
+   "m": "2022-09",
+   "plans": 235,
+   "before_adoption": 0,
+   "d0_89": 104,
+   "d90": 2,
+   "d91": 1,
+   "over_365": 14,
+   "median_days": 106.0
+  },
+  {
+   "m": "2022-10",
+   "plans": 60,
+   "before_adoption": 0,
+   "d0_89": 23,
+   "d90": 1,
+   "d91": 1,
+   "over_365": 3,
+   "median_days": 129.5
+  },
+  {
+   "m": "2022-11",
+   "plans": 299,
+   "before_adoption": 0,
+   "d0_89": 124,
+   "d90": 6,
+   "d91": 2,
+   "over_365": 11,
+   "median_days": 100.0
+  },
+  {
+   "m": "2022-12",
+   "plans": 351,
+   "before_adoption": 2,
+   "d0_89": 155,
+   "d90": 7,
+   "d91": 5,
+   "over_365": 8,
+   "median_days": 94.0
+  },
+  {
+   "m": "2023-01",
+   "plans": 85,
+   "before_adoption": 0,
+   "d0_89": 31,
+   "d90": 3,
+   "d91": 2,
+   "over_365": 13,
+   "median_days": 122.0
+  },
+  {
+   "m": "2023-02",
+   "plans": 343,
+   "before_adoption": 1,
+   "d0_89": 135,
+   "d90": 20,
+   "d91": 21,
+   "over_365": 7,
+   "median_days": 91.0
+  },
+  {
+   "m": "2023-03",
+   "plans": 519,
+   "before_adoption": 0,
+   "d0_89": 9,
+   "d90": 21,
+   "d91": 106,
+   "over_365": 32,
+   "median_days": 104.0
+  },
+  {
+   "m": "2023-04",
+   "plans": 64,
+   "before_adoption": 0,
+   "d0_89": 1,
+   "d90": 2,
+   "d91": 16,
+   "over_365": 5,
+   "median_days": 96.5
+  },
+  {
+   "m": "2023-05",
+   "plans": 320,
+   "before_adoption": 1,
+   "d0_89": 3,
+   "d90": 8,
+   "d91": 59,
+   "over_365": 10,
+   "median_days": 103.0
+  },
+  {
+   "m": "2023-06",
+   "plans": 290,
+   "before_adoption": 0,
+   "d0_89": 9,
+   "d90": 11,
+   "d91": 73,
+   "over_365": 11,
+   "median_days": 103.5
+  },
+  {
+   "m": "2023-07",
+   "plans": 47,
+   "before_adoption": 0,
+   "d0_89": 1,
+   "d90": 1,
+   "d91": 11,
+   "over_365": 4,
+   "median_days": 120.0
+  },
+  {
+   "m": "2023-08",
+   "plans": 352,
+   "before_adoption": 2,
+   "d0_89": 9,
+   "d90": 5,
+   "d91": 47,
+   "over_365": 13,
+   "median_days": 112.0
+  }
+ ],
+ "placebo_not_director_or_officer": [
+  {
+   "post": false,
+   "plans": 1206,
+   "before_adoption": 7,
+   "d0_89": 847,
+   "d90": 15,
+   "d91": 7,
+   "over_365": 18,
+   "median_days": 49.0
+  },
+  {
+   "post": true,
+   "plans": 219,
+   "before_adoption": 0,
+   "d0_89": 73,
+   "d90": 3,
+   "d91": 14,
+   "over_365": 5,
+   "median_days": 97.0
+  }
+ ],
+ "links_contradicted_by_footnote": [
+  {
+   "link_method": "checkbox_window",
+   "links": 63585,
+   "footnote_gives_other_date": 2942,
+   "more_than_7_days_off": 0,
+   "plans_affected": 274
+  },
+  {
+   "link_method": "footnote_date",
+   "links": 199820,
+   "footnote_gives_other_date": 0,
+   "more_than_7_days_off": 0,
+   "plans_affected": 0
+  }
+ ],
+ "plans_resting_only_on_contradicted_links": [
+  {
+   "n": 140
+  }
+ ],
+ "checkbox_only_plans_first_trade": [
+  {
+   "plans": 2499,
+   "under_90": 0
+  }
+ ],
+ "footnote_plans_found_in_plans": [
+  {
+   "y": 2023,
+   "n": 1465,
+   "same_date": 1204,
+   "within_7_days": 1251
+  },
+  {
+   "y": 2024,
+   "n": 3107,
+   "same_date": 2699,
+   "within_7_days": 2815
+  },
+  {
+   "y": 2025,
+   "n": 3115,
+   "same_date": 2698,
+   "within_7_days": 2795
+  },
+  {
+   "y": null,
+   "n": 7687,
+   "same_date": 6601,
+   "within_7_days": 6861
+  }
+ ],
+ "tagged_shares_vs_text": [
+  {
+   "tagged_with_shares": 16635,
+   "times_1000_or_more": 1,
+   "over_100m": 2
+  }
+ ],
+ "sold_vs_plan_size": [
+  {
+   "plans": 7652,
+   "sold_more": 472,
+   "sold_over_twice": 132,
+   "median_share_sold": 0.7953886215307535
+  }
+ ],
+ "same_filing_look_alikes": [
+  {
+   "groups": 6,
+   "extra_plans": 10
+  }
+ ],
+ "weekend_adoptions": [
+  {
+   "n": 17392,
+   "share": 0.021159153633854646
+  }
+ ],
+ "adoption_date_in_reported_quarter": [
+  {
+   "is_10k": false,
+   "n": 12913,
+   "in_quarter": 0.9771548052350345
+  },
+  {
+   "is_10k": true,
+   "n": 3959,
+   "in_quarter": 0.9674160141449861
+  }
+ ],
+ "terminations_dated_after_quarter_end": [
+  {
+   "n": 1778,
+   "after_end": 84
+  }
+ ]
+}

@@ -199,15 +199,25 @@ Other reconciliation rules:
   of the 9,147 pairs of different people who filed Form 4s for the same issuer in the
   2026-W51 batch match each other.
 - **Plans across filings.** An adoption gets a `plan_id` from the issuer, insider,
-  plan type and adoption date. A termination takes the `plan_id` of the same
-  insider's latest earlier adoption of the same type that has not already ended (of two
-  adopted the same day, the one with the same share count). A plan adopted on the very day of the
-  termination is taken as the one that replaces the plan ended, never as the plan ended. Where the
-  filing says when the ended plan was adopted ("terminated the plan originally adopted on June 3,
-  2024"), that date chooses the plan instead (a fixed rule in `release/context.py`; up to 14 days
-  apart counts as a mistyped date), and if no such plan is in the data it fills `adoption_date`. When none is in the data
-  (usually a plan adopted before 2023), it gets its own `plan_id` and an empty
-  `adoption_date`.
+  plan type and adoption date. For a termination, fixed rules in `release/context.py` first read when the
+  filing says the ended plan was adopted ("terminated the plan originally adopted on June 3, 2024").
+  That date chooses the plan (up to 14 days apart counts as a mistyped date), and if no such plan is in
+  the data it fills `adoption_date`. Where the filing gives no date, the termination takes the `plan_id` of
+  the same insider's latest earlier adoption of the same type that has not already ended, the one with the same
+  share count or scheduled end first. These cannot be the plan ended: a plan whose scheduled end had passed, a plan
+  first reported long after, and a plan in the same filing, adopted in the two weeks before, with another share
+  count, which usually replaces the one ended. When none is left (usually a plan adopted before 2023), the
+  termination gets its own `plan_id` and an empty `adoption_date`. On 882 terminations whose filing gives the
+  date, the rules without that date chose the right plan for 687, none for 149 and a wrong one for 46.
+- **When a terminated plan was scheduled to end.** `plan_end_date` is read by a fixed rule from the sentences or the table
+  row on the termination, then from `duration_text`. If neither gives it, it is the end date of the plan's adoption,
+  but only when the filing dates that plan, gives the same share count, or reports the adoption too, more than two weeks
+  before the termination; `notes` says so. Other matches were wrong too often, so
+  they stay empty. Where a tag gave the end of the plan that replaces the one ended, the text's date goes before it.
+- **Plans that ran out.** A plan that expired, or ended because all its shares were sold, was not terminated by anyone.
+  Where the filing says so in plain words the row is taken off the terminations and its day becomes the
+  `plan_end_date` of the adoption, unless a scheduled end is known. A termination on the very day that an earlier
+  filing gave as the plan's end is taken off too. Unusual wordings are still missed.
 - **Amended Form 4s.** A 4/A repeats transactions already reported. Rows are paired by
   issuer, owner, transaction date, code and direction, plus shares or price, and the
   original gets the 4/A's accession in `superseded_by`. Rows the 4/A does not repeat stay.
@@ -407,8 +417,8 @@ check in `validation/manual_check/`.
   lawsuit in the 10-Ks and 10-Qs of PowerShares DB funds.
 - Entities read as insiders. A holder without a word like LLC, LP or Trust in
   its name, such as "Time Poly", a 10% holder, can pass as a person.
-- Expiries read as terminations. 33 terminations fall on the plan's own end
-  date; most are plans that ran out, not ones that were ended early.
+- Expiries read as terminations. Some terminations are plans that ran out, not ones
+  that were ended early. About 130 were taken off in v2026.12.11.
 - Trades read as plans. A trade under a plan mentioned in passing, such as in
   a late Section 16 report, can appear as an adoption with no date.
 - Transfers read as sales. Among distinct passages that mention a gift,

@@ -135,6 +135,11 @@ def _month(name: str) -> int:
     return next(i for i, m in enumerate(_MONTHS, 1) if m.startswith(name.lower()[:3]))
 
 
+def dates_in(text: str) -> set[dt.date]:
+    """Every full date in ``text``."""
+    return {d for d in map(_as_date, _DATE.finditer(text)) if d}
+
+
 def _surname(name: str) -> str | None:
     words = [w for w in normalize_name(name.split(",")[0]).split() if len(w) > 1]
     return words[-1] if words else None
@@ -414,14 +419,14 @@ _NO_STOP = r"(?:(?!\bterminat|\bexpir|\bintend(?!ed\s+to\s+(?:satisfy|comply|qua
 _ENDED_PLAN = (
     # "terminated the plan he had adopted on May 1, 2024"
     re.compile(
-        rf"\bterminat(?:ed|ion\s+of)\b{_NO_STOP}{{0,260}}?\b{_MADE}\s+(?:by\s+[^,;]{{3,60}}?\s+)?"
+        rf"\b(?:terminat(?:ed|ion\s+of)|cancell?ed)\b{_NO_STOP}{{0,260}}?\b{_MADE}\s+(?:by\s+[^,;]{{3,60}}?\s+)?"
         rf"(?:on\s+|as\s+of\s+|effective\s+)?(?:or\s+about\s+)?(?:{_DAY})",
         re.I,
     ),
     # "the plan adopted on May 1, 2024 was terminated"; "adopted a plan on ... and later terminated the plan"
     re.compile(
-        rf"\b{_MADE}\s+(?:an?\s+[^;]{{0,80}}?\s+)?(?:on\s+|as\s+of\s+)?(?:or\s+about\s+)?(?:{_DAY}){_NO_STOP}{{0,160}}?"
-        r"\b(?:(?:was|were|has\s+been|had\s+been)\s+(?:\w+\s+)?terminated\b"
+        rf"\b{_MADE}\s+(?:an?\s+[^;]{{0,80}}?\s+)?(?:by\s+[^,;]{{3,60}}?\s+)?(?:on\s+|as\s+of\s+)?(?:or\s+about\s+)?(?:{_DAY}){_NO_STOP}{{0,160}}?"
+        r"\b(?:(?:was|were|has\s+been|had\s+been)\s+(?:\w+\s+)?(?:terminated|cancell?ed)\b"
         r"|terminated\s+(?:the|this|that|such|his|her)\s+(?:trading\s+|rule\s+)?(?:10b5-1\s+)?(?:trading\s+)?(?:plan|arrangement))",
         re.I,
     ),
@@ -431,6 +436,23 @@ _FIRST_MADE = re.compile(
     rf"\b(?:originally|previously|initially|first|had\s+been|prior|terminated\s+(?:\S+\s+){{0,4}}?(?:plan|arrangement)\s+was|"
     r"^(?:the|this|his|her)\s+(?:trading\s+|10b5-1\s+)*(?:plan|arrangement),?\s+(?:which|that)\s+was)\b"
     rf"[^;]{{0,120}}?\b{_MADE}\s+(?:on\s+|as\s+of\s+)?(?:or\s+about\s+)?(?:{_DAY})",
+    re.I,
+)
+
+
+# "It was adopted on May 1, 2024", "The trading arrangement, which was adopted on ...", "Ms. Doe's plan was adopted on ..."
+_IT_WAS_MADE = re.compile(
+    rf"^(?:it|(?:the|this|that|such|his|her)\s+(?:[\w-]+\s+){{0,4}}?(?:plan|arrangement)|\S+(?:\s+\S+){{0,3}}?[’']s?\s+(?:[\w-]+\s+){{0,5}}?(?:plan|arrangement)),?"
+    rf"\s+(?:which\s+|that\s+)?(?:was|had\s+been)\s+(?:\w+\s+)?{_MADE}\s+(?:by\s+[^,;]{{3,60}}?\s+)?(?:on\s+|as\s+of\s+)?(?:or\s+about\s+)?(?:{_DAY})",
+    re.I,
+)
+# "On May 1, 2024, Ms. Doe adopted a plan ... . On July 1, 2024, Ms. Doe terminated that plan."
+_ON_DAY_MADE = re.compile(
+    rf"\bon\s+(?:{_DAY}),?\s+(?:(?!\bterminat|\bexpir)[^;]){{0,160}}?\b(?:adopted|entered\s+into|established)\b",
+    re.I,
+)
+_ENDED_THAT = re.compile(
+    r"\bterminated\s+(?:that|this|such|the\s+foregoing|the\s+same)\s+(?:[\w-]+\s+){0,4}?(?:plan|arrangement)\b",
     re.I,
 )
 
@@ -463,17 +485,39 @@ def ended_plan_dates(
     for i, s in enumerate(ss):
         if re.search(r"\brespective(?:ly)?\b", s, re.I):
             continue
-        found = [m for p in _ENDED_PLAN for m in p.finditer(s) if _TRADING_PLAN.search(m.group())]
+        found = [
+            m
+            for p in _ENDED_PLAN
+            for m in p.finditer(s)
+            if _TRADING_PLAN.search(s[max(0, m.start() - 60) : m.end()])
+        ]
         follows = i > 0 and re.search(r"\bterminated\b", ss[i - 1], re.I)
+        back = 1
         if not found and follows:
-            found = list(_FIRST_MADE.finditer(s))
+            found = list(_FIRST_MADE.finditer(s)) or list(_IT_WAS_MADE.finditer(s))
+        elif not found and i > 1 and re.search(r"\bterminated\b", ss[i - 2], re.I):
+            # one sentence about the plan may stand in between, but not one about another plan or person
+            if not re.search(rf"\b{_MADE}\b", ss[i - 1], re.I):
+                found, back = list(_IT_WAS_MADE.finditer(s)), 2
+        if (
+            not found
+            and i > 0
+            and _ENDED_THAT.search(s)
+            and not re.search(rf"\b{_MADE}\b", s[: _ENDED_THAT.search(s).end()], re.I)
+        ):
+            made = list(_ON_DAY_MADE.finditer(ss[i - 1]))
+            who = whose.findall(ss[i - 1]), whose.findall(s[: _ENDED_THAT.search(s).start()])
+            if len(made) == 1 and all(w and {x.lower() for x in w} == {me.lower()} for w in who):
+                day = _as_date(made[0])
+                if day and day < end:
+                    said.append((day, None, any(_as_date(d) == end for d in _DATE.finditer(s))))
         for m in found:
             day = _as_date(m)
             if not day or day >= end or _MORE_DATES.match(s, m.end("y") if m["y"] else m.end("ny")):
                 continue
             by = ender.match(s, m.end())
-            before = " ".join(ss[max(0, i - 1) : i]) + " " + s[: m.end()]
-            who = [by[1]] if by else whose.findall(before)
+            before = " ".join(ss[max(0, i - back) : i]) + " " + s[: m.end()]
+            who = [by[1]] if by else whose.findall(before) or ([me] if names == {me} else [])
             if not who or who[-1].lower() != me.lower():
                 continue
             amended = None
@@ -481,7 +525,7 @@ def ended_plan_dates(
                 while a:  # "amended on May 1, 2023 and June 2, 2023"
                     amended = _as_date(a)
                     a = _MORE_DATES.match(s, a.end("y") if a["y"] else a.end("ny"))
-            near = s + (" " + ss[i - 1] if follows else "")
+            near = s + (" " + " ".join(ss[i - back : i]) if follows or back == 2 else "")
             same = any(_as_date(d) == end for d in _DATE.finditer(near))
             said.append((day, amended, same))
     day = _only(d for d, _, same in said if same) or _only(d for d, _, _ in said)
@@ -502,3 +546,138 @@ def is_buyback(passage: str) -> bool:
     near = [" ".join(ss[max(0, i - 1) : i + 2]) for i in about]
     said = [re.sub(r"\bboard\s+of\s+directors\b", "board", ss[i], flags=re.I) for i in about]
     return bool(near) and all(map(_BUYBACK.search, near)) and not any(map(_OTHER_HOLDER.search, said))
+
+
+_ENDS_ON = re.compile(
+    r"\b(?:expir(?:es?|ed|ing|ation|y)|end(?:s|ed|ing)?|(?:have|be|been)\s+terminated|terminat(?:es?|ing|ion)|until|through|in\s+effect|conclud\w*|complet\w*)\b"
+    r"(?:(?!\badopt|\bentered\s+into|\bcommenc|\bbegin|\bstart)[^;]){0,70}$",
+    re.I,
+)
+_BETWEEN = re.compile(rf"\b(?:between|from)\s+(?:{_DAY})\s+(?:and|to|through|until)\s+$", re.I)
+# "would have expired on December 9, 2024 had it not been terminated on August 5, 2024"
+_WOULD_HAVE_ENDED = re.compile(
+    rf"\b(?:would\s+have|was\s+(?:scheduled|set|due)\s+to)\s+(?:otherwise\s+)?(?:expired?|ended?|terminated?)\s+(?:on\s+)?(?:{_DAY})",
+    re.I,
+)
+_NOT_THE_PLAN = re.compile(
+    r"\b(?:following|after|upon|since)\s+(?:the\s+|such\s+|his\s+|her\s+)?(?:termination|expiration)\b|\bemployment\b|\bcooling|\b(?:filed|effective)\s+(?:on\s+|as\s+of\s+)?$|"
+    r"\b(?:between|from|beginning|starting|commencing|on\s+or\s+after)\s+(?:on\s+)?$|"
+    r"\boptions?\s+(?:that\s+)?(?:expir|which)|\b(?:service|officer|director|retire\w*|resign\w*)\s+(?:\w+\s+){0,3}(?:until|through|effective|on)\s+$",
+    re.I,
+)
+_REPORTING = re.compile(
+    r"\b(?:quarter|quarterly\s+period|period|months?|weeks?|year)\s+(?:ended|ending)\s+$", re.I
+)
+_NEW_PLAN = re.compile(
+    r"\b(?:new|adopts?|adopted|entered\s+into|enters?\s+into|replac\w*|amend\w*|modif\w*)\b", re.I
+)
+
+
+def ended_plan_end(
+    passage: str, insider: str, end: dt.date, others: Iterable[str] = (), shares: float | None = None
+) -> dt.date | None:
+    """The day the plan that ``insider`` terminated on ``end`` was scheduled to end, as the filing says.
+
+    Read from the row of a table on terminations, or from the sentence on the termination and those after it, up
+    to one on another person or another plan. Only a day after ``end``, and only if there is just one. ``shares``
+    tells apart the rows of someone who ended several plans on one day.
+    """
+    me = _surname(insider)
+    if not me:
+        return None
+    names = {n for n in map(_surname, others) if n} | {me}
+    rows, person = [], None
+    for line in passage.split("\n"):
+        if line.count("|") < 3:
+            person = None
+            continue
+        here = {n for n in names if re.search(rf"\b{re.escape(n)}\b", line, re.I)}
+        person = here or person  # a row without a name goes on about the person above it
+        days = [_as_date(m) for m in _DATE.finditer(line)]
+        if person != {me} or end not in days or not re.search(r"terminat", line, re.I):
+            continue
+        if not re.search(r"\badopt", line, re.I):
+            same = bool(shares) and bool(re.search(rf"(?<![\d,./]){shares:,.0f}(?![\d,/])", line))
+            rows.append((same, bool(here), {d for d in days if d and d > end}))
+    if rows:
+        fits = [r for r in rows if r[0]] or ([r for r in rows if r[1]] if len(rows) == 1 else [])
+        return next(iter(fits[0][2])) if len(fits) == 1 and len(fits[0][2]) == 1 else None
+    whose = re.compile(
+        rf"\b(?:{'|'.join(re.escape(n) for n in sorted(names, key=len, reverse=True))})\b", re.I
+    )
+
+    def people(x: str) -> set[str]:
+        return {w.lower() for w in whose.findall(x)}
+
+    found: set[dt.date] = set()
+    ss = [s for part in passage.split("\n") if "|" not in part for s in sentences(part)]
+    for i, s in enumerate(ss):
+        if people(s) == {me.lower()} and end in map(_as_date, _DATE.finditer(s)):
+            found.update(d for m in _WOULD_HAVE_ENDED.finditer(s) if (d := _as_date(m)) and d > end)
+        t = re.search(r"\bterminated\b", s, re.I)
+        if (
+            not t
+            or re.search(r"\bnew\b", s[: t.start()], re.I)
+            or end not in map(_as_date, _DATE.finditer(s))
+        ):
+            continue
+        if (people(s) or people(ss[i - 1] if i else "")) != {me.lower()}:
+            continue
+        for j, x in enumerate(ss[i : i + 5]):
+            if j and (people(x) - {me.lower()} or re.match(r"on\s", x, re.I)):
+                break
+            again = _NEW_PLAN.search(x, t.end()) if j == 0 else _NEW_PLAN.search(x)
+            if again and re.search(
+                r"(?:previously|originally|initially|had|he|she|which|was|were|been|prior)\W+(?:\w+\W+){0,3}$",
+                x[: again.start()],
+                re.I,
+            ):
+                again = None  # when this same plan was adopted
+            for d in _DATE.finditer(x, t.end() if j == 0 else 0):
+                day, before = _as_date(d), x[: d.start()]
+                if again and d.start() > again.start():
+                    break
+                if (
+                    day
+                    and day > end
+                    and not _REPORTING.search(before)
+                    and not _NOT_THE_PLAN.search(before[-160:])
+                ):
+                    if _ENDS_ON.search(before) or _BETWEEN.search(before):
+                        found.add(day)
+            if again:
+                break
+    return found.pop() if len(found) == 1 else None
+
+
+_RAN_OUT = re.compile(
+    r"\bexpired\b|\bterminated\s+(?:automatically|by\s+its\s+(?:own\s+)?terms|(?:in\s+accordance\s+with|pursuant\s+to)\s+its\s+terms)"
+    r"|\bautomatically\s+(?:terminated|expired)\b|\bterminated\s+(?:up)?on\s+(?:the\s+)?(?:completion|execution|sale)\s+of\s+(?:all|the\s+(?:sale|final|last))"
+    r"|\bterminated\b[^.;]{0,60}\b(?:up)?on\s+its\s+(?:scheduled\s+)?expiration"
+    r"|\bterminated\b[^.;]{0,60}\b(?:as|because|since|after|following|once)\s+(?:the\s+sale\s+of\s+)?all\s+(?:of\s+)?(?:the\s+)?(?:shares|units|transactions)\b"
+    r"|\bfully\s+(?:exercised|executed|completed|sold)\s+and\s+(?:therefore\s+|thus\s+)?terminated\b",
+    re.I,
+)
+_ENDED_EARLY = re.compile(
+    r"\b(?:prior\s+to|before|in\s+advance\s+of|early|earlier\s+than)\b|\bwould\s+have\b|\bhad\s+not\b|\bnot\s+(?:yet\s+)?expired\b"
+    r"|\b(?:he|she|director|officer|president|counsel|chair\w*)\b[\s,]+(?:voluntarily\s+)?terminated\b|\bdeath\b|\bresign\w*|\bmerger\b",
+    re.I,
+)
+
+
+def plan_ran_out(passage: str, insider: str, end: dt.date | None, others: Iterable[str] = ()) -> bool:
+    """The filing says the insider's plan expired or was used up on ``end``, not that someone ended it."""
+    me = _surname(insider)
+    if not me or not end:
+        return False
+    names = {n for n in map(_surname, others) if n} | {me}
+    for part in passage.split("\n"):
+        if part.count("|") >= 3:
+            continue
+        for s in sentences(part):
+            here = {n for n in names if re.search(rf"\b{re.escape(n)}\b", s, re.I)}
+            if here != {me} or end not in map(_as_date, _DATE.finditer(s)):
+                continue
+            if _RAN_OUT.search(s) and not _ENDED_EARLY.search(s):
+                return True
+    return False
