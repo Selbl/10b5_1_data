@@ -840,7 +840,7 @@ def _fix_scale_from_text(con, tables: set[str], events: list[dict], stats: Recon
     if not odd or "llm_queue" not in tables:
         return
     rows = con.execute(
-        "SELECT accession, string_agg(passage_text, chr(10)) FROM wh.llm_queue "
+        "SELECT accession, string_agg(passage_text, chr(10) ORDER BY passage_text) FROM wh.llm_queue "
         "WHERE section <> 'form4_footnote' AND accession IN (SELECT unnest(?::VARCHAR[])) GROUP BY 1",
         [list(odd)],
     ).fetchall()
@@ -1312,6 +1312,7 @@ def _fill_footnote_dates(con, stats: ReconcileStats) -> None:
 
     One footnote, one adoption date: a footnote naming two plans (or none) is left to the
     regular expression. Where both found a date and they differ, the trade is flagged.
+    When several footnotes give the date, the trade names the one with the lowest hash, so that every build picks the same.
     """
     trusts = (
         """UNION ALL SELECT accession, passage_sha256, plan_date, extraction_method, action, llm_provider,
@@ -1322,9 +1323,8 @@ def _fill_footnote_dates(con, stats: ReconcileStats) -> None:
     con.execute(f"""
         CREATE TEMP TABLE fn_dates AS
         SELECT q.accession, q.footnote_id, min(r.plan_date) AS d,
-               any_value(r.passage_sha256) AS sha, any_value(r.llm_provider) AS provider,
-               any_value(r.llm_model) AS model, any_value(r.llm_quantization) AS quant,
-               any_value(r.llm_prompt_version) AS prompt
+               min({{'sha': r.passage_sha256, 'provider': r.llm_provider, 'model': r.llm_model,
+                    'quant': r.llm_quantization, 'prompt': r.llm_prompt_version}}) AS src
         FROM wh.llm_queue q
         JOIN (SELECT accession, passage_sha256, plan_date, extraction_method, action, llm_provider, llm_model,
                      llm_quantization, llm_prompt_version FROM wh.plan_records
@@ -1335,9 +1335,7 @@ def _fill_footnote_dates(con, stats: ReconcileStats) -> None:
         HAVING count(DISTINCT r.plan_date) = 1""")
     con.execute("""
         CREATE TEMP TABLE fn_trades AS
-        SELECT t.accession || ':' || t.row_key AS trade_id, min(f.d) AS d, any_value(f.sha) AS sha,
-               any_value(f.provider) AS provider, any_value(f.model) AS model,
-               any_value(f.quant) AS quant, any_value(f.prompt) AS prompt
+        SELECT t.accession || ':' || t.row_key AS trade_id, min(f.d) AS d, min(f.src) AS src
         FROM wh.trades t JOIN fn_dates f
           ON f.accession = t.accession AND list_contains(t.footnote_ids, f.footnote_id)
         GROUP BY 1 HAVING count(DISTINCT f.d) = 1""")
@@ -1346,9 +1344,9 @@ def _fill_footnote_dates(con, stats: ReconcileStats) -> None:
         WHERE trades.trade_id = f.trade_id AND trades.footnote_plan_adoption_date IS NOT NULL
           AND trades.footnote_plan_adoption_date <> f.d""").fetchone()[0]
     stats.footnote_dates_filled = con.execute("""
-        UPDATE trades SET footnote_plan_adoption_date = f.d, passage_sha256 = f.sha,
-               llm_provider = f.provider, llm_model = f.model, llm_quantization = f.quant,
-               llm_prompt_version = f.prompt
+        UPDATE trades SET footnote_plan_adoption_date = f.d, passage_sha256 = f.src.sha,
+               llm_provider = f.src.provider, llm_model = f.src.model, llm_quantization = f.src.quant,
+               llm_prompt_version = f.src.prompt
         FROM fn_trades f
         WHERE trades.trade_id = f.trade_id AND trades.footnote_plan_adoption_date IS NULL""").fetchone()[0]
     con.execute("DROP TABLE fn_trades")
@@ -1556,6 +1554,7 @@ def _create_footnote_plans(con) -> None:
 
     Rows a later 4/A replaced and the copies for joint filers are left out. Shares are added up
     only within one security, the one with the most shares sold or bought, and sales and purchases apart.
+    They are added in a fixed order with fsum, because the order can change the last digit of a sum.
     """
     con.execute("""
         CREATE TABLE footnote_plans AS
@@ -1570,7 +1569,7 @@ def _create_footnote_plans(con) -> None:
         ), per_sec AS (
             SELECT insider_id, issuer_cik, d, sec, min(security_title) AS title
             FROM t WHERE counted GROUP BY insider_id, issuer_cik, d, sec
-            QUALIFY row_number() OVER (PARTITION BY insider_id, issuer_cik, d ORDER BY sum(shares) DESC, sec) = 1
+            QUALIFY row_number() OVER (PARTITION BY insider_id, issuer_cik, d ORDER BY fsum(shares ORDER BY shares) DESC, sec) = 1
         ), g AS (
             SELECT t.insider_id, t.issuer_cik, t.d, max(t.insider_cik) AS insider_cik,
                    max_by(t.insider_name, (t.filing_date, t.trade_id)) AS insider_name,
@@ -1579,8 +1578,8 @@ def _create_footnote_plans(con) -> None:
                                WHEN t.is_ten_percent_owner THEN '10% owner' END), (t.filing_date, t.trade_id)) AS title,
                    max_by(t.ticker, (t.filing_date, t.trade_id)) AS ticker,
                    any_value(m.title) AS security_title,
-                   sum(t.shares) FILTER (WHERE t.counted AND t.sec = m.sec AND t.transaction_code = 'S') AS shares_sold,
-                   sum(t.shares) FILTER (WHERE t.counted AND t.sec = m.sec AND t.transaction_code = 'P') AS shares_purchased,
+                   fsum(t.shares ORDER BY t.shares) FILTER (WHERE t.counted AND t.sec = m.sec AND t.transaction_code = 'S') AS shares_sold,
+                   fsum(t.shares ORDER BY t.shares) FILTER (WHERE t.counted AND t.sec = m.sec AND t.transaction_code = 'P') AS shares_purchased,
                    count(*) FILTER (WHERE t.counted AND t.sec = m.sec AND t.transaction_code = 'S') AS n_sales,
                    count(*) FILTER (WHERE t.counted AND t.sec = m.sec AND t.transaction_code = 'P') AS n_purchases,
                    count(*) AS n_trades,
@@ -1679,16 +1678,16 @@ def _create_insiders(con) -> None:
     con.execute("""
         CREATE TABLE insiders AS
         WITH p AS (
-            SELECT insider_id, insider_cik, insider_name, issuer_cik, insider_title, filing_date AS d, 'plan' AS src FROM plans
+            SELECT insider_id, insider_cik, insider_name, issuer_cik, insider_title, filing_date AS d, 'plan' AS src, plan_event_id AS id FROM plans
         ), t AS (
-            SELECT insider_id, insider_cik, insider_name, issuer_cik, officer_title AS insider_title, filing_date AS d, 'trade' AS src FROM trades
+            SELECT insider_id, insider_cik, insider_name, issuer_cik, officer_title AS insider_title, filing_date AS d, 'trade' AS src, trade_id AS id FROM trades
         ), a AS (SELECT * FROM p UNION ALL SELECT * FROM t)
         SELECT insider_id,
                max(insider_cik) AS insider_cik,
-               arg_max(insider_name, coalesce(d, DATE '1900-01-01')) AS insider_name,
+               max_by(insider_name, (coalesce(d, DATE '1900-01-01'), src, id)) AS insider_name,
                NULL::VARCHAR AS normalized_name,
                string_agg(DISTINCT CAST(issuer_cik AS VARCHAR), ';' ORDER BY CAST(issuer_cik AS VARCHAR)) AS issuer_ciks,
-               arg_max(insider_title, coalesce(d, DATE '1900-01-01')) FILTER (WHERE src = 'plan') AS latest_title,
+               max_by(insider_title, (coalesce(d, DATE '1900-01-01'), src, id)) FILTER (WHERE src = 'plan') AS latest_title,
                count(*) FILTER (WHERE src = 'plan') AS n_plan_events,
                count(*) FILTER (WHERE src = 'trade') AS n_trades
         FROM a GROUP BY insider_id""")

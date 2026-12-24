@@ -364,11 +364,11 @@ def release_stats(con: duckdb.DuckDBPyConnection) -> dict:
         "SELECT year(filing_date) y, count(*) FROM plans GROUP BY y ORDER BY y"
     ).fetchall()
     s["plans_by_method"] = con.execute(
-        "SELECT extraction_method, count(*) FROM plans GROUP BY 1 ORDER BY 2 DESC"
+        "SELECT extraction_method, count(*) FROM plans GROUP BY 1 ORDER BY 2 DESC, 1"
     ).fetchall()
     s["llm_models"] = con.execute(
         "SELECT llm_provider, llm_model, llm_prompt_version, count(*) FROM plans "
-        "WHERE is_llm_extracted GROUP BY ALL ORDER BY 4 DESC"
+        "WHERE is_llm_extracted GROUP BY ALL ORDER BY 4 DESC, 1, 2, 3"
     ).fetchall()
     s["plan_outcomes"] = con.execute(
         "SELECT plan_outcome, count(DISTINCT plan_id) FROM plans GROUP BY 1 ORDER BY 2 DESC, 1"
