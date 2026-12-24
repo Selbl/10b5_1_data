@@ -1,0 +1,19 @@
+{
+  "batch": "2026-W45",
+  "counts": {
+    "filings": 1837,
+    "queue": 2020,
+    "trades": 8148,
+    "xbrl_plan_records": 716
+  },
+  "fetch_errors": {
+    "form4": 1,
+    "periodic": 0
+  },
+  "fetched_at": "2026-12-24 03:01:46+00:00",
+  "filed_from": "2026-11-02",
+  "filed_to": "2026-11-08",
+  "queue_tagged": true,
+  "results": {},
+  "status": "queued"
+}
