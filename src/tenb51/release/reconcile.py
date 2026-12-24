@@ -50,6 +50,7 @@ from .matching import (
     _SUFFIX,
     NEAR_DAYS,
     best_unique,
+    clean_tagged_name,
     collapse_repeats,
     full_name,
     is_entity,
@@ -641,6 +642,9 @@ def build_plans(
     fby = {f["accession"]: f for f in filings}
 
     records = _rows(con, "SELECT * FROM wh.plan_records") if "plan_records" in tables else []
+    for r in records:
+        if r["extraction_method"] == "xbrl" and r.get("insider_name"):
+            r["insider_name"] = clean_tagged_name(r["insider_name"])
     if not records and "plans" in tables:
         # A warehouse that already holds reconciled plans (for example a hand-built sample).
         records = _rows(con, "SELECT * FROM wh.plans")
@@ -1063,12 +1067,13 @@ EARLY = {
     "aggregate_shares": {"shares_differ", "shares_rescaled"},
     "arrangement_type": {"type_differs"},
     "direction": set(),
+    "insider_name": {"surname_only"},
     "intended_only": set(),
 }
 
 
 def _correct_plans(events: list[dict], corrections: list[Correction]) -> set[str]:
-    """Put accepted corrections of dates, shares and type in, and drop removed rows, before plans get their IDs.
+    """Put accepted corrections of names, dates, shares and type in, and drop removed rows, before plans get their IDs.
 
     A removed row can then no longer give its plan ID or date to another row. Returns the correction IDs used.
 
@@ -1099,6 +1104,7 @@ def _correct_plans(events: list[dict], corrections: list[Correction]) -> set[str
             "aggregate_shares": "number",
             "arrangement_type": "string",
             "direction": "string",
+            "insider_name": "string",
             "intended_only": "boolean",
         }.get(c.field, "date")
         if c.old_value and not same_value("" if now is None else str(now), c.old_value, kind):
@@ -1111,6 +1117,11 @@ def _correct_plans(events: list[dict], corrections: list[Correction]) -> set[str
             e[c.field] = c.new_value or None
         else:
             e[c.field] = float(c.new_value) if kind == "number" else dt.date.fromisoformat(c.new_value)
+        if c.field == "insider_name":  # somebody else's plan: nothing known about the first name holds
+            e["insider_cik"], e["insider_title"] = None, None
+            e["insider_id"] = make_insider_id(e["insider_name"], e["issuer_cik"])
+            if is_group(e["insider_name"]) and "not_one_person" not in e["why"]:
+                e["why"].append("not_one_person")
         e["corrected"] = True
         e.setdefault("settled", set()).update(EARLY[c.field])
         if c.field == "action_date" and e.get("termination_after_filing"):

@@ -2,7 +2,10 @@
 
 v2026.12.9 fixes what [the check of v2026.12.8](../final_check_v2026.12.8/README.md) found. Free steps only, no paid model.
 
-**Verdict: ready to upload, with the limits below stated.** Every problem on the earlier list is fixed or stated as a limit.
+**This verdict was withdrawn on December 24, 2026:** the sample below covers only two sources and gives no rate by field, and more errors were
+found afterwards, mostly in company tags. See [v2026.12.10](../final_check_v2026.12.10/README.md).
+
+**Verdict at the time: ready to upload, with the limits below stated.** Every problem on the earlier list is fixed or stated as a limit.
 Rows read from older text still have errors, in roughly 1 in 10 to 1 in 20, so `is_llm_extracted` and `needs_review` matter.
 
 ## What was fixed

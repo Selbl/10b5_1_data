@@ -1,0 +1,537 @@
+{
+ "release": "v2026.12.10",
+ "source": "dist/releases/v2026.12.10 (*.parquet), read with DuckDB 2.0.1",
+ "queries": {
+  "1_plans_scope": {
+   "sql": "select count(*) rows, count(distinct plan_id) plans, count(distinct issuer_cik) issuers, count(distinct insider_id) insiders, min(filing_date) first_filing_date, max(filing_date) last_filing_date, min(action_date) first_action_date, max(action_date) last_action_date from plans",
+   "rows": [
+    {
+     "rows": 30543,
+     "plans": 28583,
+     "issuers": 3523,
+     "insiders": 13303,
+     "first_filing_date": "2001-01-31",
+     "last_filing_date": "2026-12-21",
+     "first_action_date": "2000-11-30",
+     "last_action_date": "2026-11-17"
+    }
+   ]
+  },
+  "2a_rows_by_form_and_period": {
+   "sql": "select case when filing_form like '8-K%' then '8-K' when filing_form like '10-K%' or filing_form like '10-Q%' then '10-K/10-Q' else filing_form end form_group, case when filing_date < date '2023-04-01' then 'before 2023-04-01' when filing_date <= date '2023-12-31' then '2023-04-01 to 2023-12-31' else 'from 2024-01-01' end period, count(*) rows from plans group by all order by 1,2",
+   "rows": [
+    {
+     "form_group": "10-K/10-Q",
+     "period": "2023-04-01 to 2023-12-31",
+     "rows": 2216
+    },
+    {
+     "form_group": "10-K/10-Q",
+     "period": "before 2023-04-01",
+     "rows": 3917
+    },
+    {
+     "form_group": "10-K/10-Q",
+     "period": "from 2024-01-01",
+     "rows": 17134
+    },
+    {
+     "form_group": "8-K",
+     "period": "2023-04-01 to 2023-12-31",
+     "rows": 9
+    },
+    {
+     "form_group": "8-K",
+     "period": "before 2023-04-01",
+     "rows": 7187
+    },
+    {
+     "form_group": "8-K",
+     "period": "from 2024-01-01",
+     "rows": 80
+    }
+   ]
+  },
+  "2b_rows_by_extraction_method": {
+   "sql": "select extraction_method, count(*) rows from plans group by 1 order by 2 desc",
+   "rows": [
+    {
+     "extraction_method": "xbrl",
+     "rows": 18080
+    },
+    {
+     "extraction_method": "llm",
+     "rows": 12463
+    }
+   ]
+  },
+  "2c_rows_by_form_period_method": {
+   "sql": "select case when filing_form like '8-K%' then '8-K' when filing_form like '10-K%' or filing_form like '10-Q%' then '10-K/10-Q' else filing_form end form_group, case when filing_date < date '2023-04-01' then 'before 2023-04-01' when filing_date <= date '2023-12-31' then '2023-04-01 to 2023-12-31' else 'from 2024-01-01' end period, extraction_method, count(*) rows from plans group by all order by 1,2,3",
+   "rows": [
+    {
+     "form_group": "10-K/10-Q",
+     "period": "2023-04-01 to 2023-12-31",
+     "extraction_method": "llm",
+     "rows": 196
+    },
+    {
+     "form_group": "10-K/10-Q",
+     "period": "2023-04-01 to 2023-12-31",
+     "extraction_method": "xbrl",
+     "rows": 2020
+    },
+    {
+     "form_group": "10-K/10-Q",
+     "period": "before 2023-04-01",
+     "extraction_method": "llm",
+     "rows": 3917
+    },
+    {
+     "form_group": "10-K/10-Q",
+     "period": "from 2024-01-01",
+     "extraction_method": "llm",
+     "rows": 1074
+    },
+    {
+     "form_group": "10-K/10-Q",
+     "period": "from 2024-01-01",
+     "extraction_method": "xbrl",
+     "rows": 16060
+    },
+    {
+     "form_group": "8-K",
+     "period": "2023-04-01 to 2023-12-31",
+     "extraction_method": "llm",
+     "rows": 9
+    },
+    {
+     "form_group": "8-K",
+     "period": "before 2023-04-01",
+     "extraction_method": "llm",
+     "rows": 7187
+    },
+    {
+     "form_group": "8-K",
+     "period": "from 2024-01-01",
+     "extraction_method": "llm",
+     "rows": 80
+    }
+   ]
+  },
+  "3_rows_by_action": {
+   "sql": "select action, count(*) rows from plans group by 1 order by 2 desc",
+   "rows": [
+    {
+     "action": "adopt",
+     "rows": 27578
+    },
+    {
+     "action": "terminate",
+     "rows": 2378
+    },
+    {
+     "action": "modify",
+     "rows": 587
+    }
+   ]
+  },
+  "3_rows_by_arrangement_type": {
+   "sql": "select arrangement_type, count(*) rows from plans group by 1 order by 2 desc",
+   "rows": [
+    {
+     "arrangement_type": "rule10b5_1",
+     "rows": 30417
+    },
+    {
+     "arrangement_type": "unknown",
+     "rows": 126
+    }
+   ]
+  },
+  "3_rows_by_direction": {
+   "sql": "select direction, count(*) rows from plans group by 1 order by 2 desc",
+   "rows": [
+    {
+     "direction": "sale",
+     "rows": 25582
+    },
+    {
+     "direction": "unknown",
+     "rows": 3541
+    },
+    {
+     "direction": "purchase",
+     "rows": 833
+    },
+    {
+     "direction": "both",
+     "rows": 587
+    }
+   ]
+  },
+  "4_rows_with_a_value": {
+   "sql": "select count(*) rows, count(action_date) action_date, count(plan_end_date) plan_end_date, count(aggregate_shares) aggregate_shares, count(nullif(trim(insider_title),'')) insider_title, count(insider_cik) insider_cik, count(announced_date) announced_date, count(notes) notes, count(*) filter (where needs_review) needs_review, count(possible_repeat_of) possible_repeat_of, count(*) filter (where intended_only) intended_only from plans",
+   "rows": [
+    {
+     "rows": 30543,
+     "action_date": 24273,
+     "plan_end_date": 20151,
+     "aggregate_shares": 23031,
+     "insider_title": 28822,
+     "insider_cik": 28366,
+     "announced_date": 751,
+     "notes": 4298,
+     "needs_review": 6478,
+     "possible_repeat_of": 2469,
+     "intended_only": 156
+    }
+   ]
+  },
+  "5a_xbrl_llm_agreement": {
+   "sql": "select case when extraction_method='xbrl' and llm_model is not null then 'found by both' when extraction_method='xbrl' then 'XBRL only' else 'LLM only' end source, xbrl_llm_agree, count(*) rows from plans group by all order by 1,2",
+   "rows": [
+    {
+     "source": "LLM only",
+     "xbrl_llm_agree": false,
+     "rows": 398
+    },
+    {
+     "source": "LLM only",
+     "xbrl_llm_agree": null,
+     "rows": 12065
+    },
+    {
+     "source": "XBRL only",
+     "xbrl_llm_agree": false,
+     "rows": 389
+    },
+    {
+     "source": "XBRL only",
+     "xbrl_llm_agree": null,
+     "rows": 114
+    },
+    {
+     "source": "found by both",
+     "xbrl_llm_agree": false,
+     "rows": 1163
+    },
+    {
+     "source": "found by both",
+     "xbrl_llm_agree": true,
+     "rows": 16414
+    }
+   ]
+  },
+  "5b_matched_field_agreement": {
+   "sql": "with m as (select plan_event_id, filing_accession acc, action, action_date, aggregate_shares, plan_end_date, lower(regexp_extract(insider_name, '([A-Za-z\\-'']+)\\W*(jr|sr|ii|iii|iv)?\\.?\\W*$', 1)) surname from plans where extraction_method='xbrl' and llm_model is not null), l as (select accession acc, action, plan_date, aggregate_shares, plan_end_date, lower(regexp_extract(insider_name, '([A-Za-z\\-'']+)\\W*(jr|sr|ii|iii|iv)?\\.?\\W*$', 1)) surname from extraction_records where extraction_method='llm'), j as (select m.plan_event_id, any_value(m.action_date) xd, any_value(m.aggregate_shares) xs, any_value(m.plan_end_date) xe, count(*) n, any_value(l.plan_date) ld, any_value(l.aggregate_shares) ls, any_value(l.plan_end_date) le from m join l using (acc, action, surname) group by 1) select (select count(*) from m) matched_events, count(*) filter (where n = 1) compared_one_llm_reading, count(*) filter (where n = 1 and xd is not null and ld is not null) both_dates, count(*) filter (where n = 1 and xd = ld) dates_agree, count(*) filter (where n = 1 and xs is not null and ls is not null) both_shares, count(*) filter (where n = 1 and abs(xs - ls) <= 0.01 * greatest(abs(xs), abs(ls), 1)) shares_agree, count(*) filter (where n = 1 and xe is not null and le is not null) both_end_dates, count(*) filter (where n = 1 and xe = le) end_dates_agree from j",
+   "rows": [
+    {
+     "matched_events": 17577,
+     "compared_one_llm_reading": 16619,
+     "both_dates": 16490,
+     "dates_agree": 16469,
+     "both_shares": 15421,
+     "shares_agree": 15039,
+     "both_end_dates": 14750,
+     "end_dates_agree": 14707
+    }
+   ]
+  },
+  "6a_links_by_method": {
+   "sql": "select link_method, count(*) links, count(distinct plan_id) plans from plan_trade_links group by 1 order by 1",
+   "rows": [
+    {
+     "link_method": "checkbox_window",
+     "links": 63583,
+     "plans": 5794
+    },
+    {
+     "link_method": "footnote_date",
+     "links": 199835,
+     "plans": 10390
+    }
+   ]
+  },
+  "6b_plans_with_a_link": {
+   "sql": "select count(distinct plan_id) plans_with_a_link from plan_trade_links",
+   "rows": [
+    {
+     "plans_with_a_link": 13174
+    }
+   ]
+  },
+  "7a2_two_files_of_trades_by_code": {
+   "sql": "select transaction_code, count(*) filter (where f = 1) trades, count(*) filter (where f = 2) other_trades from (select transaction_code, 1 f from trades union all select transaction_code, 2 from other_trades) group by 1 order by count(*) desc, 1",
+   "rows": [
+    {
+     "transaction_code": "S",
+     "trades": 1196912,
+     "other_trades": 2033332
+    },
+    {
+     "transaction_code": "A",
+     "trades": 1582,
+     "other_trades": 2548538
+    },
+    {
+     "transaction_code": "M",
+     "trades": 196740,
+     "other_trades": 1820998
+    },
+    {
+     "transaction_code": "P",
+     "trades": 86701,
+     "other_trades": 1260839
+    },
+    {
+     "transaction_code": "F",
+     "trades": 5570,
+     "other_trades": 833442
+    },
+    {
+     "transaction_code": "J",
+     "trades": 5842,
+     "other_trades": 465165
+    },
+    {
+     "transaction_code": "C",
+     "trades": 14979,
+     "other_trades": 344899
+    },
+    {
+     "transaction_code": "D",
+     "trades": 3929,
+     "other_trades": 333031
+    },
+    {
+     "transaction_code": "G",
+     "trades": 2540,
+     "other_trades": 163862
+    },
+    {
+     "transaction_code": "X",
+     "trades": 1175,
+     "other_trades": 71439
+    },
+    {
+     "transaction_code": "U",
+     "trades": 21,
+     "other_trades": 18503
+    },
+    {
+     "transaction_code": "I",
+     "trades": 229,
+     "other_trades": 14701
+    },
+    {
+     "transaction_code": "L",
+     "trades": 1599,
+     "other_trades": 10292
+    },
+    {
+     "transaction_code": "E",
+     "trades": 1,
+     "other_trades": 3810
+    },
+    {
+     "transaction_code": "H",
+     "trades": 0,
+     "other_trades": 2795
+    },
+    {
+     "transaction_code": "W",
+     "trades": 8,
+     "other_trades": 2562
+    },
+    {
+     "transaction_code": "Z",
+     "trades": 1,
+     "other_trades": 1630
+    },
+    {
+     "transaction_code": "O",
+     "trades": 5,
+     "other_trades": 1393
+    },
+    {
+     "transaction_code": null,
+     "trades": 2,
+     "other_trades": 26
+    }
+   ]
+  },
+  "7a3_why_a_row_is_in_trades": {
+   "sql": "select case when trade_id in (select trade_id from plan_trade_links) then '1 linked to a plan' when footnote_mentions_plan or footnote_plan_adoption_date is not null then '2 not linked, footnote about a plan' else '3 checkbox only' end why, count(*) rows from trades group by 1 order by 1",
+   "rows": [
+    {
+     "why": "1 linked to a plan",
+     "rows": 248727
+    },
+    {
+     "why": "2 not linked, footnote about a plan",
+     "rows": 1247161
+    },
+    {
+     "why": "3 checkbox only",
+     "rows": 21948
+    }
+   ]
+  },
+  "7a_row_counts": {
+   "sql": "select 'plans' table_name, count(*) rows from plans union all select 'trades' table_name, count(*) rows from trades union all select 'other_trades' table_name, count(*) rows from other_trades union all select 'plan_trade_links' table_name, count(*) rows from plan_trade_links union all select 'footnote_plans' table_name, count(*) rows from footnote_plans union all select 'filings' table_name, count(*) rows from filings union all select 'insiders' table_name, count(*) rows from insiders union all select 'insider_companies' table_name, count(*) rows from insider_companies union all select 'extraction_passages' table_name, count(*) rows from extraction_passages union all select 'extraction_runs' table_name, count(*) rows from extraction_runs union all select 'extraction_records' table_name, count(*) rows from extraction_records",
+   "rows": [
+    {
+     "table_name": "plans",
+     "rows": 30543
+    },
+    {
+     "table_name": "trades",
+     "rows": 1517836
+    },
+    {
+     "table_name": "other_trades",
+     "rows": 9931257
+    },
+    {
+     "table_name": "plan_trade_links",
+     "rows": 263418
+    },
+    {
+     "table_name": "footnote_plans",
+     "rows": 48629
+    },
+    {
+     "table_name": "filings",
+     "rows": 340781
+    },
+    {
+     "table_name": "insiders",
+     "rows": 227305
+    },
+    {
+     "table_name": "insider_companies",
+     "rows": 357328
+    },
+    {
+     "table_name": "extraction_passages",
+     "rows": 528681
+    },
+    {
+     "table_name": "extraction_runs",
+     "rows": 353331
+    },
+    {
+     "table_name": "extraction_records",
+     "rows": 273054
+    }
+   ]
+  },
+  "7b_trades_transaction_years": {
+   "sql": "select min(year(transaction_date)) first_year, max(year(transaction_date)) last_year from all_trades",
+   "rows": [
+    {
+     "first_year": 12,
+     "last_year": 2047
+    }
+   ]
+  },
+  "7b2_trades_transaction_dates_outside_2001_to_filing": {
+   "sql": "select count(*) filter (where transaction_date < date '2001-01-01') before_2001, count(*) filter (where transaction_date > filing_date) after_filing_date, quantile_disc(year(transaction_date), 0.001) year_p0_1, quantile_disc(year(transaction_date), 0.999) year_p99_9 from all_trades",
+   "rows": [
+    {
+     "before_2001": 3034,
+     "after_filing_date": 3074,
+     "year_p0_1": 2004,
+     "year_p99_9": 2026
+    }
+   ]
+  },
+  "7c2_footnote_plan_adoption_dates_outside_1999_to_2026": {
+   "sql": "select count(*) filter (where adoption_date < date '1999-01-01') before_1999, count(*) filter (where adoption_date > date '2026-12-31') after_2026, quantile_disc(year(adoption_date), 0.001) year_p0_1, quantile_disc(year(adoption_date), 0.999) year_p99_9 from footnote_plans",
+   "rows": [
+    {
+     "before_1999": 9,
+     "after_2026": 4,
+     "year_p0_1": 2003,
+     "year_p99_9": 2026
+    }
+   ]
+  },
+  "1b_plans_action_date_after_filing_date": {
+   "sql": "select count(*) rows, count(*) filter (where action_date > filing_date + 30) more_than_30_days_after from plans where action_date > filing_date",
+   "rows": [
+    {
+     "rows": 48,
+     "more_than_30_days_after": 6
+    }
+   ]
+  },
+  "7c_footnote_plan_adoption_years": {
+   "sql": "select min(year(adoption_date)) first_year, max(year(adoption_date)) last_year from footnote_plans",
+   "rows": [
+    {
+     "first_year": 1010,
+     "last_year": 2901
+    }
+   ]
+  },
+  "8a_plans_by_outcome": {
+   "sql": "select plan_outcome, count(distinct plan_id) plans from plans group by 1 order by 2 desc",
+   "rows": [
+    {
+     "plan_outcome": "traded",
+     "plans": 12396
+    },
+    {
+     "plan_outcome": "unknown",
+     "plans": 8286
+    },
+    {
+     "plan_outcome": "still_open",
+     "plans": 2540
+    },
+    {
+     "plan_outcome": "terminated",
+     "plans": 2325
+    },
+    {
+     "plan_outcome": "no_trades_seen",
+     "plans": 1688
+    },
+    {
+     "plan_outcome": "possible_trades",
+     "plans": 1192
+    },
+    {
+     "plan_outcome": "intended",
+     "plans": 156
+    }
+   ]
+  },
+  "8b_footnote_plans_without_plan_id": {
+   "sql": "select count(*) rows, count(*) filter (where adoption_date < date '2023-04-01') adopted_before_2023_04_01 from footnote_plans where plan_id is null",
+   "rows": [
+    {
+     "rows": 38295,
+     "adopted_before_2023_04_01": 36537
+    }
+   ]
+  },
+  "8c_tagged_rows_without_matching_reading": {
+   "sql": "select count(*) filter (where not xbrl_llm_agree) read_but_not_found, count(*) filter (where xbrl_llm_agree is null) filing_not_read from plans where extraction_method='xbrl' and llm_model is null",
+   "rows": [
+    {
+     "read_but_not_found": 389,
+     "filing_not_read": 114
+    }
+   ]
+  }
+ },
+ "notes": [
+  "Rows of plans are plan events; a matched termination shares its adoption's plan_id.",
+  "5a: 'found by both' rows keep the XBRL values; xbrl_llm_agree false there means a compared field (plan_date, plan_end_date, aggregate_shares, arrangement_type) differs while both gave a value. 'XBRL only' rows with false are events the LLM read the filing for but did not find; null means the LLM did not read the filing. LLM-only rows with false are events in a filing with XBRL tags that the tags lack.",
+  "8c: the released rows. The 'by XBRL only' figure in RELEASE_NOTES.md is larger because it is counted while matching, before repeated disclosures are folded, and includes filings the LLM did not read.",
+  "7b/7c: the extreme years are typos in the filings (for example a transaction year of 12 or an adoption year of 2901); 7b2/7c2 count them and give the 0.1% and 99.9% years.",
+  "5b: plans does not store the LLM's own values for matched events, so they are taken from extraction_records: the LLM reading in the same filing with the same action and surname, counted only where exactly one reading fits. Shares agree within 1%, as in reconcile."
+ ]
+}

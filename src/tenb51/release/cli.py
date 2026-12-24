@@ -65,8 +65,14 @@ def release() -> None:
     help="Include plans in the name of an insider's trust or company from this file "
     "(pipeline/trusts/<model>.jsonl.gz). Repeatable, best model first.",
 )
+@click.option(
+    "--like",
+    type=click.Path(exists=True, file_okay=False, path_type=Path),
+    default=None,
+    help="An earlier release folder. Tables that have not changed keep its files, so they need no new upload.",
+)
 def build_cmd(
-    database, out_root, version, corrections_dir, scoreboard, released, allow_errors, eightk, trusts
+    database, out_root, version, corrections_dir, scoreboard, released, allow_errors, eightk, trusts, like
 ):
     """Reconcile the warehouse and write a frozen release."""
     version = version or default_version()
@@ -82,6 +88,7 @@ def build_cmd(
             allow_errors=allow_errors,
             eightk=eightk,
             trusts=trusts,
+            like=like,
         )
     except ReleaseError as e:
         raise click.ClickException(str(e)) from e

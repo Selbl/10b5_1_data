@@ -1,0 +1,24 @@
+cut,group,cause,errors_seen,share_of_all_plans
+all,"all plans",company_tag,11,0.0427
+all,"all plans",company_text,2,0.0014
+all,"all plans",model_misread,57,0.0547
+all,"all plans",our_rules,56,0.0597
+source,"10-K and 10-Q text before the amendments",model_misread,25,0.0178
+source,"10-K and 10-Q text before the amendments",our_rules,6,0.0067
+source,"8-K text before the amendments",model_misread,14,0.0309
+source,"8-K text before the amendments",our_rules,10,0.0051
+source,"tagged",company_tag,11,0.0427
+source,"tagged",company_text,1,0.0012
+source,"tagged",model_misread,1,0.0012
+source,"tagged",our_rules,22,0.0444
+source,"text since the 2023 amendments",company_text,1,0.0002
+source,"text since the 2023 amendments",model_misread,17,0.0048
+source,"text since the 2023 amendments",our_rules,18,0.0035
+action,"adopt",company_tag,5,0.0353
+action,"adopt",model_misread,22,0.0485
+action,"adopt",our_rules,7,0.0306
+action,"modify",model_misread,1,0.0003
+action,"terminate",company_tag,6,0.0073
+action,"terminate",company_text,2,0.0014
+action,"terminate",model_misread,34,0.0059
+action,"terminate",our_rules,49,0.0292

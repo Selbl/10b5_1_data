@@ -136,6 +136,31 @@ def is_entity(name: str) -> bool:
     return bool(_ENTITY.search(normalize_name(name or "")))
 
 
+_JOB = re.compile(
+    r"(?:\s*[,/\u2013-]\s*|\s+|(?<=[a-z]))(?:our\s+)?(?:(?:senior|executive|former|interim|co)[\s-]+)*"
+    r"(?:vice\s+(?:president|chair\w*)|president|chief\s\w+|chairman|chair|director|managing\s+director|general\s+counsel|cvp)\b.*$",
+    re.I | re.S,
+)
+
+
+def clean_tagged_name(name: str) -> str:
+    """The person's name from a tag that also holds a job title, a footnote mark or stray punctuation.
+
+    "Dan Arnold, President" and "Ann Mather(5)" become "Dan Arnold" and "Ann Mather". A name that is only a job
+    title, or a trust or company, keeps its words.
+    """
+    out = re.sub(r"\s+", " ", name or "").strip()
+    out = re.sub(r"(?:[\s,]*\(\s*\d*\s*\)?)+\s*$", "", out)
+    out = re.sub(r"[\s,;:*]+$", "", out)
+    if not is_entity(out) and not is_group(out) and not is_relative(out):
+        short = _JOB.sub("", out)
+        if len(short.split()) > 1 and not re.match(
+            r"(?:board|chief|president|vice|director|officer)\b", short, re.I
+        ):
+            out = short
+    return out or name
+
+
 def _suffix(name: str) -> str | None:
     m = _SUFFIX.search(name or "")
     return m.group(1).lower() if m else None

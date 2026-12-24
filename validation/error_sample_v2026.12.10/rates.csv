@@ -1,0 +1,595 @@
+cut,group,field,counting,errors_seen,rows_read,rate,low,high
+all,"all plans",is_a_plan,wrong or missing,7,340,0.0138,0.0037,0.0507
+all,"all plans",is_a_plan,wrong,7,340,0.0138,0.0037,0.0507
+all,"all plans",insider_name,wrong or missing,1,333,0.0029,0.0002,0.0377
+all,"all plans",insider_name,wrong,1,333,0.0029,0.0002,0.0377
+all,"all plans",action,wrong or missing,16,333,0.0052,0.0007,0.0367
+all,"all plans",action,wrong,16,333,0.0052,0.0007,0.0367
+all,"all plans",intended_only,wrong or missing,1,333,0.0031,0.0002,0.0388
+all,"all plans",intended_only,wrong,1,333,0.0031,0.0002,0.0388
+all,"all plans",adoption_date,wrong or missing,23,231,0.0199,0.0065,0.0591
+all,"all plans",adoption_date,wrong,16,231,0.0144,0.0035,0.0568
+all,"all plans",termination_date,wrong or missing,3,135,0.0234,0.0060,0.0872
+all,"all plans",termination_date,wrong,1,135,0.0034,0.0002,0.0498
+all,"all plans",other_action_date,wrong or missing,0,16,0.0000,0.0000,0.2065
+all,"all plans",other_action_date,wrong,0,16,0.0000,0.0000,0.2065
+all,"all plans",plan_end_date,wrong or missing,47,164,0.0580,0.0261,0.1239
+all,"all plans",plan_end_date,wrong,2,164,0.0113,0.0018,0.0671
+all,"all plans",direction,wrong or missing,24,333,0.0446,0.0225,0.0865
+all,"all plans",direction,wrong,6,333,0.0133,0.0038,0.0455
+all,"all plans",aggregate_shares,wrong or missing,21,185,0.0688,0.0316,0.1435
+all,"all plans",aggregate_shares,wrong,12,185,0.0491,0.0216,0.1076
+all,"all plans",any field,wrong or missing,114,340,0.1336,0.0925,0.1892
+all,"all plans",any field,wrong,56,340,0.0885,0.0567,0.1356
+all,"all plans",any field but share count,wrong or missing,107,340,0.1160,0.0777,0.1697
+all,"all plans",any field but share count,wrong,48,340,0.0568,0.0332,0.0955
+source,"10-K and 10-Q text before the amendments",is_a_plan,wrong or missing,4,92,0.0281,0.0040,0.1736
+source,"10-K and 10-Q text before the amendments",is_a_plan,wrong,4,92,0.0281,0.0040,0.1736
+source,"10-K and 10-Q text before the amendments",insider_name,wrong or missing,0,88,0.0000,0.0000,0.2021
+source,"10-K and 10-Q text before the amendments",insider_name,wrong,0,88,0.0000,0.0000,0.2021
+source,"10-K and 10-Q text before the amendments",action,wrong or missing,9,88,0.0050,0.0001,0.1779
+source,"10-K and 10-Q text before the amendments",action,wrong,9,88,0.0050,0.0001,0.1779
+source,"10-K and 10-Q text before the amendments",intended_only,wrong or missing,1,88,0.0243,0.0028,0.1807
+source,"10-K and 10-Q text before the amendments",intended_only,wrong,1,88,0.0243,0.0028,0.1807
+source,"10-K and 10-Q text before the amendments",adoption_date,wrong or missing,4,39,0.0560,0.0126,0.2153
+source,"10-K and 10-Q text before the amendments",adoption_date,wrong,3,39,0.0522,0.0110,0.2142
+source,"10-K and 10-Q text before the amendments",termination_date,wrong or missing,0,18,0.0000,0.0000,0.1759
+source,"10-K and 10-Q text before the amendments",termination_date,wrong,0,18,0.0000,0.0000,0.1759
+source,"10-K and 10-Q text before the amendments",other_action_date,wrong or missing,0,2,0.0000,0.0000,0.6576
+source,"10-K and 10-Q text before the amendments",other_action_date,wrong,0,2,0.0000,0.0000,0.6576
+source,"10-K and 10-Q text before the amendments",plan_end_date,wrong or missing,1,11,0.0040,0.0000,0.5460
+source,"10-K and 10-Q text before the amendments",plan_end_date,wrong,0,11,0.0000,0.0000,0.5480
+source,"10-K and 10-Q text before the amendments",direction,wrong or missing,8,88,0.0776,0.0239,0.2244
+source,"10-K and 10-Q text before the amendments",direction,wrong,3,88,0.0491,0.0107,0.1980
+source,"10-K and 10-Q text before the amendments",aggregate_shares,wrong or missing,6,19,0.2372,0.0702,0.5614
+source,"10-K and 10-Q text before the amendments",aggregate_shares,wrong,4,19,0.1276,0.0236,0.4701
+source,"10-K and 10-Q text before the amendments",any field,wrong or missing,29,92,0.1675,0.0817,0.3129
+source,"10-K and 10-Q text before the amendments",any field,wrong,21,92,0.1382,0.0615,0.2816
+source,"10-K and 10-Q text before the amendments",any field but share count,wrong or missing,26,92,0.1400,0.0628,0.2832
+source,"10-K and 10-Q text before the amendments",any field but share count,wrong,19,92,0.1112,0.0443,0.2521
+source,"8-K text before the amendments",is_a_plan,wrong or missing,2,86,0.0134,0.0014,0.1145
+source,"8-K text before the amendments",is_a_plan,wrong,2,86,0.0134,0.0014,0.1145
+source,"8-K text before the amendments",insider_name,wrong or missing,1,84,0.0125,0.0012,0.1154
+source,"8-K text before the amendments",insider_name,wrong,1,84,0.0125,0.0012,0.1154
+source,"8-K text before the amendments",action,wrong or missing,1,84,0.0010,0.0000,0.1182
+source,"8-K text before the amendments",action,wrong,1,84,0.0010,0.0000,0.1182
+source,"8-K text before the amendments",intended_only,wrong or missing,0,84,0.0000,0.0000,0.1188
+source,"8-K text before the amendments",intended_only,wrong,0,84,0.0000,0.0000,0.1188
+source,"8-K text before the amendments",adoption_date,wrong or missing,9,53,0.0410,0.0096,0.1586
+source,"8-K text before the amendments",adoption_date,wrong,6,53,0.0371,0.0079,0.1578
+source,"8-K text before the amendments",termination_date,wrong or missing,1,33,0.0303,0.0054,0.1532
+source,"8-K text before the amendments",termination_date,wrong,1,33,0.0303,0.0054,0.1532
+source,"8-K text before the amendments",other_action_date,wrong or missing,0,4,0.0000,0.0000,0.4899
+source,"8-K text before the amendments",other_action_date,wrong,0,4,0.0000,0.0000,0.4899
+source,"8-K text before the amendments",plan_end_date,wrong or missing,4,26,0.0856,0.0173,0.3322
+source,"8-K text before the amendments",plan_end_date,wrong,0,26,0.0000,0.0000,0.2119
+source,"8-K text before the amendments",direction,wrong or missing,5,84,0.0282,0.0059,0.1244
+source,"8-K text before the amendments",direction,wrong,2,84,0.0251,0.0047,0.1233
+source,"8-K text before the amendments",aggregate_shares,wrong or missing,4,37,0.1235,0.0408,0.3180
+source,"8-K text before the amendments",aggregate_shares,wrong,3,37,0.0601,0.0155,0.2057
+source,"8-K text before the amendments",any field,wrong or missing,24,86,0.1535,0.0776,0.2810
+source,"8-K text before the amendments",any field,wrong,15,86,0.1061,0.0514,0.2064
+source,"8-K text before the amendments",any field but share count,wrong or missing,22,86,0.1288,0.0597,0.2558
+source,"8-K text before the amendments",any field but share count,wrong,13,86,0.0814,0.0349,0.1784
+source,"tagged",is_a_plan,wrong or missing,1,79,0.0119,0.0012,0.1121
+source,"tagged",is_a_plan,wrong,1,79,0.0119,0.0012,0.1121
+source,"tagged",insider_name,wrong or missing,0,78,0.0000,0.0000,0.1182
+source,"tagged",insider_name,wrong,0,78,0.0000,0.0000,0.1182
+source,"tagged",action,wrong or missing,3,78,0.0063,0.0003,0.1090
+source,"tagged",action,wrong,3,78,0.0063,0.0003,0.1090
+source,"tagged",intended_only,wrong or missing,0,78,0.0000,0.0000,0.1182
+source,"tagged",intended_only,wrong,0,78,0.0000,0.0000,0.1182
+source,"tagged",adoption_date,wrong or missing,5,71,0.0107,0.0010,0.1098
+source,"tagged",adoption_date,wrong,2,71,0.0043,0.0001,0.1190
+source,"tagged",termination_date,wrong or missing,1,44,0.0227,0.0040,0.1181
+source,"tagged",termination_date,wrong,0,44,0.0000,0.0000,0.0803
+source,"tagged",other_action_date,wrong or missing,0,5,0.0000,0.0000,0.4345
+source,"tagged",other_action_date,wrong,0,5,0.0000,0.0000,0.4345
+source,"tagged",plan_end_date,wrong or missing,18,63,0.0497,0.0182,0.1288
+source,"tagged",plan_end_date,wrong,2,63,0.0148,0.0017,0.1190
+source,"tagged",direction,wrong or missing,7,78,0.0446,0.0136,0.1363
+source,"tagged",direction,wrong,1,78,0.0021,0.0000,0.1170
+source,"tagged",aggregate_shares,wrong or missing,6,66,0.0477,0.0140,0.1502
+source,"tagged",aggregate_shares,wrong,5,66,0.0453,0.0127,0.1490
+source,"tagged",any field,wrong or missing,27,79,0.1150,0.0618,0.2041
+source,"tagged",any field,wrong,12,79,0.0741,0.0312,0.1659
+source,"tagged",any field but share count,wrong or missing,25,79,0.1010,0.0517,0.1879
+source,"tagged",any field but share count,wrong,8,79,0.0363,0.0099,0.1241
+source,"text since the 2023 amendments",is_a_plan,wrong or missing,0,83,0.0000,0.0000,0.0850
+source,"text since the 2023 amendments",is_a_plan,wrong,0,83,0.0000,0.0000,0.0850
+source,"text since the 2023 amendments",insider_name,wrong or missing,0,83,0.0000,0.0000,0.0850
+source,"text since the 2023 amendments",insider_name,wrong,0,83,0.0000,0.0000,0.0850
+source,"text since the 2023 amendments",action,wrong or missing,3,83,0.0129,0.0018,0.0878
+source,"text since the 2023 amendments",action,wrong,3,83,0.0129,0.0018,0.0878
+source,"text since the 2023 amendments",intended_only,wrong or missing,0,83,0.0000,0.0000,0.0850
+source,"text since the 2023 amendments",intended_only,wrong,0,83,0.0000,0.0000,0.0850
+source,"text since the 2023 amendments",adoption_date,wrong or missing,5,68,0.0407,0.0117,0.1316
+source,"text since the 2023 amendments",adoption_date,wrong,5,68,0.0407,0.0117,0.1316
+source,"text since the 2023 amendments",termination_date,wrong or missing,1,40,0.0250,0.0044,0.1288
+source,"text since the 2023 amendments",termination_date,wrong,0,40,0.0000,0.0000,0.0876
+source,"text since the 2023 amendments",other_action_date,wrong or missing,0,5,0.0000,0.0000,0.4345
+source,"text since the 2023 amendments",other_action_date,wrong,0,5,0.0000,0.0000,0.4345
+source,"text since the 2023 amendments",plan_end_date,wrong or missing,24,64,0.1163,0.0744,0.1771
+source,"text since the 2023 amendments",plan_end_date,wrong,0,64,0.0000,0.0000,0.0950
+source,"text since the 2023 amendments",direction,wrong or missing,4,83,0.0379,0.0117,0.1158
+source,"text since the 2023 amendments",direction,wrong,0,83,0.0000,0.0000,0.0850
+source,"text since the 2023 amendments",aggregate_shares,wrong or missing,5,63,0.0260,0.0057,0.1100
+source,"text since the 2023 amendments",aggregate_shares,wrong,0,63,0.0000,0.0000,0.1013
+source,"text since the 2023 amendments",any field,wrong or missing,34,83,0.1771,0.1209,0.2521
+source,"text since the 2023 amendments",any field,wrong,8,83,0.0447,0.0162,0.1175
+source,"text since the 2023 amendments",any field but share count,wrong or missing,34,83,0.1771,0.1209,0.2521
+source,"text since the 2023 amendments",any field but share count,wrong,8,83,0.0447,0.0162,0.1175
+action,"adopt",is_a_plan,wrong or missing,4,140,0.0149,0.0036,0.0596
+action,"adopt",is_a_plan,wrong,4,140,0.0149,0.0036,0.0596
+action,"adopt",insider_name,wrong or missing,1,136,0.0033,0.0002,0.0503
+action,"adopt",insider_name,wrong,1,136,0.0033,0.0002,0.0503
+action,"adopt",action,wrong or missing,0,136,0.0000,0.0000,0.0557
+action,"adopt",action,wrong,0,136,0.0000,0.0000,0.0557
+action,"adopt",intended_only,wrong or missing,1,136,0.0034,0.0002,0.0523
+action,"adopt",intended_only,wrong,1,136,0.0034,0.0002,0.0523
+action,"adopt",adoption_date,wrong or missing,6,107,0.0102,0.0016,0.0628
+action,"adopt",adoption_date,wrong,6,107,0.0102,0.0016,0.0628
+action,"adopt",plan_end_date,wrong or missing,2,84,0.0242,0.0045,0.1200
+action,"adopt",plan_end_date,wrong,1,84,0.0105,0.0013,0.0786
+action,"adopt",direction,wrong or missing,12,136,0.0425,0.0193,0.0910
+action,"adopt",direction,wrong,4,136,0.0133,0.0033,0.0525
+action,"adopt",aggregate_shares,wrong or missing,10,90,0.0685,0.0290,0.1532
+action,"adopt",aggregate_shares,wrong,8,90,0.0502,0.0207,0.1167
+action,"adopt",any field,wrong or missing,31,140,0.1077,0.0655,0.1720
+action,"adopt",any field,wrong,24,140,0.0844,0.0506,0.1377
+action,"adopt",any field but share count,wrong or missing,26,140,0.0896,0.0511,0.1524
+action,"adopt",any field but share count,wrong,17,140,0.0507,0.0263,0.0954
+action,"modify",is_a_plan,wrong or missing,0,20,0.0000,0.0000,0.1855
+action,"modify",is_a_plan,wrong,0,20,0.0000,0.0000,0.1855
+action,"modify",insider_name,wrong or missing,0,20,0.0000,0.0000,0.1855
+action,"modify",insider_name,wrong,0,20,0.0000,0.0000,0.1855
+action,"modify",action,wrong or missing,0,20,0.0000,0.0000,0.1855
+action,"modify",action,wrong,0,20,0.0000,0.0000,0.1855
+action,"modify",intended_only,wrong or missing,0,20,0.0000,0.0000,0.1855
+action,"modify",intended_only,wrong,0,20,0.0000,0.0000,0.1855
+action,"modify",other_action_date,wrong or missing,0,16,0.0000,0.0000,0.2065
+action,"modify",other_action_date,wrong,0,16,0.0000,0.0000,0.2065
+action,"modify",plan_end_date,wrong or missing,0,15,0.0000,0.0000,0.2093
+action,"modify",plan_end_date,wrong,0,15,0.0000,0.0000,0.2093
+action,"modify",direction,wrong or missing,1,20,0.0167,0.0012,0.1945
+action,"modify",direction,wrong,0,20,0.0000,0.0000,0.1855
+action,"modify",aggregate_shares,wrong or missing,0,13,0.0000,0.0000,0.2346
+action,"modify",aggregate_shares,wrong,0,13,0.0000,0.0000,0.2346
+action,"modify",any field,wrong or missing,1,20,0.0167,0.0012,0.1945
+action,"modify",any field,wrong,0,20,0.0000,0.0000,0.1855
+action,"modify",any field but share count,wrong or missing,1,20,0.0167,0.0012,0.1945
+action,"modify",any field but share count,wrong,0,20,0.0000,0.0000,0.1855
+action,"terminate",is_a_plan,wrong or missing,3,180,0.0049,0.0005,0.0452
+action,"terminate",is_a_plan,wrong,3,180,0.0049,0.0005,0.0452
+action,"terminate",insider_name,wrong or missing,0,177,0.0000,0.0000,0.0438
+action,"terminate",insider_name,wrong,0,177,0.0000,0.0000,0.0438
+action,"terminate",action,wrong or missing,16,177,0.0661,0.0298,0.1402
+action,"terminate",action,wrong,16,177,0.0661,0.0298,0.1402
+action,"terminate",intended_only,wrong or missing,0,177,0.0000,0.0000,0.0438
+action,"terminate",intended_only,wrong,0,177,0.0000,0.0000,0.0438
+action,"terminate",adoption_date,wrong or missing,17,124,0.1239,0.0667,0.2188
+action,"terminate",adoption_date,wrong,10,124,0.0591,0.0253,0.1318
+action,"terminate",termination_date,wrong or missing,3,135,0.0234,0.0060,0.0872
+action,"terminate",termination_date,wrong,1,135,0.0034,0.0002,0.0498
+action,"terminate",plan_end_date,wrong or missing,45,65,0.5930,0.4407,0.7293
+action,"terminate",plan_end_date,wrong,1,65,0.0276,0.0054,0.1301
+action,"terminate",direction,wrong or missing,11,177,0.0761,0.0348,0.1583
+action,"terminate",direction,wrong,2,177,0.0167,0.0035,0.0767
+action,"terminate",aggregate_shares,wrong or missing,11,82,0.0921,0.0402,0.1972
+action,"terminate",aggregate_shares,wrong,4,82,0.0490,0.0149,0.1494
+action,"terminate",any field,wrong or missing,82,180,0.4631,0.3608,0.5686
+action,"terminate",any field,wrong,32,180,0.1575,0.0952,0.2493
+action,"terminate",any field but share count,wrong or missing,80,180,0.4465,0.3453,0.5524
+action,"terminate",any field but share count,wrong,31,180,0.1418,0.0839,0.2296
+period,"before the amendments",is_a_plan,wrong or missing,6,178,0.0186,0.0043,0.0774
+period,"before the amendments",is_a_plan,wrong,6,178,0.0186,0.0043,0.0774
+period,"before the amendments",insider_name,wrong or missing,1,172,0.0082,0.0009,0.0697
+period,"before the amendments",insider_name,wrong,1,172,0.0082,0.0009,0.0697
+period,"before the amendments",action,wrong or missing,10,172,0.0024,0.0001,0.0657
+period,"before the amendments",action,wrong,10,172,0.0024,0.0001,0.0657
+period,"before the amendments",intended_only,wrong or missing,1,172,0.0085,0.0010,0.0714
+period,"before the amendments",intended_only,wrong,1,172,0.0085,0.0010,0.0714
+period,"before the amendments",adoption_date,wrong or missing,13,92,0.0424,0.0122,0.1366
+period,"before the amendments",adoption_date,wrong,9,92,0.0384,0.0101,0.1353
+period,"before the amendments",termination_date,wrong or missing,1,51,0.0262,0.0049,0.1273
+period,"before the amendments",termination_date,wrong,1,51,0.0262,0.0049,0.1273
+period,"before the amendments",other_action_date,wrong or missing,0,6,0.0000,0.0000,0.4259
+period,"before the amendments",other_action_date,wrong,0,6,0.0000,0.0000,0.4259
+period,"before the amendments",plan_end_date,wrong or missing,5,37,0.0751,0.0161,0.2874
+period,"before the amendments",plan_end_date,wrong,0,37,0.0000,0.0000,0.1594
+period,"before the amendments",direction,wrong or missing,13,172,0.0455,0.0184,0.1079
+period,"before the amendments",direction,wrong,5,172,0.0335,0.0112,0.0955
+period,"before the amendments",aggregate_shares,wrong or missing,10,56,0.1420,0.0618,0.2938
+period,"before the amendments",aggregate_shares,wrong,7,56,0.0711,0.0249,0.1864
+period,"before the amendments",any field,wrong or missing,53,178,0.1584,0.0986,0.2448
+period,"before the amendments",any field,wrong,36,178,0.1174,0.0705,0.1892
+period,"before the amendments",any field but share count,wrong or missing,48,178,0.1327,0.0778,0.2171
+period,"before the amendments",any field but share count,wrong,32,178,0.0919,0.0511,0.1598
+period,"since the amendments",is_a_plan,wrong or missing,1,162,0.0111,0.0013,0.0887
+period,"since the amendments",is_a_plan,wrong,1,162,0.0111,0.0013,0.0887
+period,"since the amendments",insider_name,wrong or missing,0,161,0.0000,0.0000,0.0944
+period,"since the amendments",insider_name,wrong,0,161,0.0000,0.0000,0.0944
+period,"since the amendments",action,wrong or missing,6,161,0.0068,0.0005,0.0807
+period,"since the amendments",action,wrong,6,161,0.0068,0.0005,0.0807
+period,"since the amendments",intended_only,wrong or missing,0,161,0.0000,0.0000,0.0944
+period,"since the amendments",intended_only,wrong,0,161,0.0000,0.0000,0.0944
+period,"since the amendments",adoption_date,wrong or missing,10,139,0.0125,0.0017,0.0848
+period,"since the amendments",adoption_date,wrong,7,139,0.0064,0.0004,0.0925
+period,"since the amendments",termination_date,wrong or missing,2,84,0.0230,0.0049,0.1013
+period,"since the amendments",termination_date,wrong,0,84,0.0000,0.0000,0.0631
+period,"since the amendments",other_action_date,wrong or missing,0,10,0.0000,0.0000,0.2877
+period,"since the amendments",other_action_date,wrong,0,10,0.0000,0.0000,0.2877
+period,"since the amendments",plan_end_date,wrong or missing,42,127,0.0542,0.0255,0.1116
+period,"since the amendments",plan_end_date,wrong,2,127,0.0138,0.0019,0.0953
+period,"since the amendments",direction,wrong or missing,11,161,0.0441,0.0159,0.1166
+period,"since the amendments",direction,wrong,1,161,0.0019,0.0000,0.0920
+period,"since the amendments",aggregate_shares,wrong or missing,11,129,0.0462,0.0156,0.1292
+period,"since the amendments",aggregate_shares,wrong,5,129,0.0423,0.0132,0.1270
+period,"since the amendments",any field,wrong or missing,61,162,0.1195,0.0715,0.1930
+period,"since the amendments",any field,wrong,20,162,0.0720,0.0336,0.1477
+period,"since the amendments",any field but share count,wrong or missing,59,162,0.1065,0.0619,0.1771
+period,"since the amendments",any field but share count,wrong,16,162,0.0369,0.0125,0.1040
+form,"10-K",is_a_plan,wrong or missing,3,74,0.0507,0.0105,0.2119
+form,"10-K",is_a_plan,wrong,3,74,0.0507,0.0105,0.2119
+form,"10-K",insider_name,wrong or missing,0,71,0.0000,0.0000,0.1882
+form,"10-K",insider_name,wrong,0,71,0.0000,0.0000,0.1882
+form,"10-K",action,wrong or missing,6,71,0.0034,0.0001,0.1824
+form,"10-K",action,wrong,6,71,0.0034,0.0001,0.1824
+form,"10-K",intended_only,wrong or missing,0,71,0.0000,0.0000,0.1882
+form,"10-K",intended_only,wrong,0,71,0.0000,0.0000,0.1882
+form,"10-K",adoption_date,wrong or missing,3,52,0.0125,0.0004,0.2840
+form,"10-K",adoption_date,wrong,2,52,0.0043,0.0000,0.2951
+form,"10-K",termination_date,wrong or missing,2,23,0.1414,0.0315,0.4549
+form,"10-K",termination_date,wrong,0,23,0.0000,0.0000,0.2807
+form,"10-K",other_action_date,wrong or missing,0,4,0.0000,0.0000,0.5107
+form,"10-K",other_action_date,wrong,0,4,0.0000,0.0000,0.5107
+form,"10-K",plan_end_date,wrong or missing,13,39,0.0390,0.0048,0.2524
+form,"10-K",plan_end_date,wrong,0,39,0.0000,0.0000,0.2983
+form,"10-K",direction,wrong or missing,1,71,0.0022,0.0000,0.1831
+form,"10-K",direction,wrong,0,71,0.0000,0.0000,0.1882
+form,"10-K",aggregate_shares,wrong or missing,6,43,0.0754,0.0130,0.3357
+form,"10-K",aggregate_shares,wrong,2,43,0.0607,0.0084,0.3297
+form,"10-K",any field,wrong or missing,26,74,0.1265,0.0514,0.2791
+form,"10-K",any field,wrong,13,74,0.0932,0.0298,0.2562
+form,"10-K",any field but share count,wrong or missing,24,74,0.0903,0.0318,0.2309
+form,"10-K",any field but share count,wrong,11,74,0.0570,0.0133,0.2136
+form,"10-Q",is_a_plan,wrong or missing,2,175,0.0002,0.0000,0.0884
+form,"10-Q",is_a_plan,wrong,2,175,0.0002,0.0000,0.0884
+form,"10-Q",insider_name,wrong or missing,0,173,0.0000,0.0000,0.0890
+form,"10-Q",insider_name,wrong,0,173,0.0000,0.0000,0.0890
+form,"10-Q",action,wrong or missing,9,173,0.0076,0.0007,0.0801
+form,"10-Q",action,wrong,9,173,0.0076,0.0007,0.0801
+form,"10-Q",intended_only,wrong or missing,1,173,0.0054,0.0003,0.0857
+form,"10-Q",intended_only,wrong,1,173,0.0054,0.0003,0.0857
+form,"10-Q",adoption_date,wrong or missing,10,124,0.0138,0.0017,0.1055
+form,"10-Q",adoption_date,wrong,7,124,0.0085,0.0006,0.1127
+form,"10-Q",termination_date,wrong or missing,0,79,0.0000,0.0000,0.0701
+form,"10-Q",termination_date,wrong,0,79,0.0000,0.0000,0.0701
+form,"10-Q",other_action_date,wrong or missing,0,8,0.0000,0.0000,0.3503
+form,"10-Q",other_action_date,wrong,0,8,0.0000,0.0000,0.3503
+form,"10-Q",plan_end_date,wrong or missing,30,98,0.0572,0.0240,0.1302
+form,"10-Q",plan_end_date,wrong,2,98,0.0175,0.0025,0.1138
+form,"10-Q",direction,wrong or missing,18,173,0.0668,0.0296,0.1436
+form,"10-Q",direction,wrong,4,173,0.0132,0.0019,0.0842
+form,"10-Q",aggregate_shares,wrong or missing,11,104,0.0502,0.0166,0.1420
+form,"10-Q",aggregate_shares,wrong,7,104,0.0426,0.0123,0.1374
+form,"10-Q",any field,wrong or missing,63,175,0.1283,0.0778,0.2042
+form,"10-Q",any field,wrong,27,175,0.0795,0.0391,0.1548
+form,"10-Q",any field but share count,wrong or missing,60,175,0.1205,0.0713,0.1967
+form,"10-Q",any field but share count,wrong,23,175,0.0463,0.0183,0.1122
+form,"8-K",is_a_plan,wrong or missing,2,91,0.0132,0.0015,0.1085
+form,"8-K",is_a_plan,wrong,2,91,0.0132,0.0015,0.1085
+form,"8-K",insider_name,wrong or missing,1,89,0.0124,0.0013,0.1093
+form,"8-K",insider_name,wrong,1,89,0.0124,0.0013,0.1093
+form,"8-K",action,wrong or missing,1,89,0.0010,0.0000,0.1105
+form,"8-K",action,wrong,1,89,0.0010,0.0000,0.1105
+form,"8-K",intended_only,wrong or missing,0,89,0.0000,0.0000,0.1110
+form,"8-K",intended_only,wrong,0,89,0.0000,0.0000,0.1110
+form,"8-K",adoption_date,wrong or missing,10,55,0.0420,0.0101,0.1586
+form,"8-K",adoption_date,wrong,7,55,0.0381,0.0083,0.1576
+form,"8-K",termination_date,wrong or missing,1,33,0.0303,0.0054,0.1532
+form,"8-K",termination_date,wrong,1,33,0.0303,0.0054,0.1532
+form,"8-K",other_action_date,wrong or missing,0,4,0.0000,0.0000,0.4899
+form,"8-K",other_action_date,wrong,0,4,0.0000,0.0000,0.4899
+form,"8-K",plan_end_date,wrong or missing,4,27,0.0846,0.0173,0.3267
+form,"8-K",plan_end_date,wrong,0,27,0.0000,0.0000,0.2030
+form,"8-K",direction,wrong or missing,5,89,0.0278,0.0060,0.1191
+form,"8-K",direction,wrong,2,89,0.0247,0.0048,0.1180
+form,"8-K",aggregate_shares,wrong or missing,4,38,0.1223,0.0409,0.3127
+form,"8-K",aggregate_shares,wrong,3,38,0.0595,0.0157,0.2007
+form,"8-K",any field,wrong or missing,25,91,0.1521,0.0781,0.2754
+form,"8-K",any field,wrong,16,91,0.1054,0.0518,0.2026
+form,"8-K",any field but share count,wrong or missing,23,91,0.1278,0.0603,0.2504
+form,"8-K",any field but share count,wrong,14,91,0.0811,0.0355,0.1747
+flagged for review,"False",is_a_plan,wrong or missing,4,215,0.0043,0.0003,0.0546
+flagged for review,"False",is_a_plan,wrong,4,215,0.0043,0.0003,0.0546
+flagged for review,"False",insider_name,wrong or missing,0,211,0.0000,0.0000,0.0586
+flagged for review,"False",insider_name,wrong,0,211,0.0000,0.0000,0.0586
+flagged for review,"False",action,wrong or missing,8,211,0.0052,0.0005,0.0541
+flagged for review,"False",action,wrong,8,211,0.0052,0.0005,0.0541
+flagged for review,"False",intended_only,wrong or missing,0,211,0.0000,0.0000,0.0586
+flagged for review,"False",intended_only,wrong,0,211,0.0000,0.0000,0.0586
+flagged for review,"False",adoption_date,wrong or missing,13,147,0.0133,0.0025,0.0689
+flagged for review,"False",adoption_date,wrong,8,147,0.0075,0.0007,0.0719
+flagged for review,"False",termination_date,wrong or missing,1,88,0.0043,0.0003,0.0629
+flagged for review,"False",termination_date,wrong,1,88,0.0043,0.0003,0.0629
+flagged for review,"False",other_action_date,wrong or missing,0,6,0.0000,0.0000,0.4259
+flagged for review,"False",other_action_date,wrong,0,6,0.0000,0.0000,0.4259
+flagged for review,"False",plan_end_date,wrong or missing,22,92,0.0441,0.0141,0.1297
+flagged for review,"False",plan_end_date,wrong,1,92,0.0019,0.0000,0.0803
+flagged for review,"False",direction,wrong or missing,15,211,0.0331,0.0125,0.0848
+flagged for review,"False",direction,wrong,3,211,0.0074,0.0009,0.0568
+flagged for review,"False",aggregate_shares,wrong or missing,8,110,0.0450,0.0134,0.1406
+flagged for review,"False",aggregate_shares,wrong,5,110,0.0286,0.0078,0.0990
+flagged for review,"False",any field,wrong or missing,57,215,0.0825,0.0449,0.1467
+flagged for review,"False",any field,wrong,27,215,0.0459,0.0214,0.0958
+flagged for review,"False",any field but share count,wrong or missing,54,215,0.0773,0.0408,0.1417
+flagged for review,"False",any field but share count,wrong,23,215,0.0235,0.0082,0.0651
+flagged for review,"True",is_a_plan,wrong or missing,3,125,0.0557,0.0160,0.1766
+flagged for review,"True",is_a_plan,wrong,3,125,0.0557,0.0160,0.1766
+flagged for review,"True",insider_name,wrong or missing,1,122,0.0166,0.0022,0.1161
+flagged for review,"True",insider_name,wrong,1,122,0.0166,0.0022,0.1161
+flagged for review,"True",action,wrong or missing,8,122,0.0053,0.0003,0.0969
+flagged for review,"True",action,wrong,8,122,0.0053,0.0003,0.0969
+flagged for review,"True",intended_only,wrong or missing,1,122,0.0173,0.0023,0.1169
+flagged for review,"True",intended_only,wrong,1,122,0.0173,0.0023,0.1169
+flagged for review,"True",adoption_date,wrong or missing,10,84,0.0698,0.0189,0.2264
+flagged for review,"True",adoption_date,wrong,8,84,0.0666,0.0173,0.2246
+flagged for review,"True",termination_date,wrong or missing,2,47,0.0946,0.0222,0.3249
+flagged for review,"True",termination_date,wrong,0,47,0.0000,0.0000,0.1880
+flagged for review,"True",other_action_date,wrong or missing,0,10,0.0000,0.0000,0.2877
+flagged for review,"True",other_action_date,wrong,0,10,0.0000,0.0000,0.2877
+flagged for review,"True",plan_end_date,wrong or missing,25,72,0.1655,0.0683,0.3492
+flagged for review,"True",plan_end_date,wrong,1,72,0.0842,0.0199,0.2945
+flagged for review,"True",direction,wrong or missing,9,122,0.0981,0.0401,0.2206
+flagged for review,"True",direction,wrong,3,122,0.0408,0.0105,0.1454
+flagged for review,"True",aggregate_shares,wrong or missing,13,75,0.2343,0.1187,0.4101
+flagged for review,"True",aggregate_shares,wrong,7,75,0.1910,0.0845,0.3763
+flagged for review,"True",any field,wrong or missing,57,125,0.3584,0.2501,0.4833
+flagged for review,"True",any field,wrong,29,125,0.2759,0.1724,0.4106
+flagged for review,"True",any field but share count,wrong or missing,53,125,0.2859,0.1837,0.4160
+flagged for review,"True",any field but share count,wrong,25,125,0.2034,0.1137,0.3371
+source and action,"10-K and 10-Q text before the amendments, adopt",is_a_plan,wrong or missing,2,42,0.0281,0.0036,0.1882
+source and action,"10-K and 10-Q text before the amendments, adopt",is_a_plan,wrong,2,42,0.0281,0.0036,0.1882
+source and action,"10-K and 10-Q text before the amendments, adopt",insider_name,wrong or missing,0,40,0.0000,0.0000,0.2198
+source and action,"10-K and 10-Q text before the amendments, adopt",insider_name,wrong,0,40,0.0000,0.0000,0.2198
+source and action,"10-K and 10-Q text before the amendments, adopt",action,wrong or missing,0,40,0.0000,0.0000,0.2198
+source and action,"10-K and 10-Q text before the amendments, adopt",action,wrong,0,40,0.0000,0.0000,0.2198
+source and action,"10-K and 10-Q text before the amendments, adopt",intended_only,wrong or missing,1,40,0.0252,0.0027,0.1955
+source and action,"10-K and 10-Q text before the amendments, adopt",intended_only,wrong,1,40,0.0252,0.0027,0.1955
+source and action,"10-K and 10-Q text before the amendments, adopt",adoption_date,wrong or missing,2,24,0.0513,0.0100,0.2248
+source and action,"10-K and 10-Q text before the amendments, adopt",adoption_date,wrong,2,24,0.0513,0.0100,0.2248
+source and action,"10-K and 10-Q text before the amendments, adopt",plan_end_date,wrong or missing,0,8,0.0000,0.0000,0.5549
+source and action,"10-K and 10-Q text before the amendments, adopt",plan_end_date,wrong,0,8,0.0000,0.0000,0.5549
+source and action,"10-K and 10-Q text before the amendments, adopt",direction,wrong or missing,3,40,0.0756,0.0214,0.2343
+source and action,"10-K and 10-Q text before the amendments, adopt",direction,wrong,2,40,0.0504,0.0104,0.2110
+source and action,"10-K and 10-Q text before the amendments, adopt",aggregate_shares,wrong or missing,3,13,0.2332,0.0669,0.5634
+source and action,"10-K and 10-Q text before the amendments, adopt",aggregate_shares,wrong,2,13,0.1245,0.0219,0.4743
+source and action,"10-K and 10-Q text before the amendments, adopt",any field,wrong or missing,10,42,0.1612,0.0738,0.3169
+source and action,"10-K and 10-Q text before the amendments, adopt",any field,wrong,9,42,0.1367,0.0578,0.2903
+source and action,"10-K and 10-Q text before the amendments, adopt",any field but share count,wrong or missing,8,42,0.1332,0.0553,0.2875
+source and action,"10-K and 10-Q text before the amendments, adopt",any field but share count,wrong,7,42,0.1087,0.0404,0.2608
+source and action,"10-K and 10-Q text before the amendments, modify",is_a_plan,wrong or missing,0,5,0.0000,0.0000,0.4345
+source and action,"10-K and 10-Q text before the amendments, modify",is_a_plan,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"10-K and 10-Q text before the amendments, modify",insider_name,wrong or missing,0,5,0.0000,0.0000,0.4345
+source and action,"10-K and 10-Q text before the amendments, modify",insider_name,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"10-K and 10-Q text before the amendments, modify",action,wrong or missing,0,5,0.0000,0.0000,0.4345
+source and action,"10-K and 10-Q text before the amendments, modify",action,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"10-K and 10-Q text before the amendments, modify",intended_only,wrong or missing,0,5,0.0000,0.0000,0.4345
+source and action,"10-K and 10-Q text before the amendments, modify",intended_only,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"10-K and 10-Q text before the amendments, modify",other_action_date,wrong or missing,0,2,0.0000,0.0000,0.6576
+source and action,"10-K and 10-Q text before the amendments, modify",other_action_date,wrong,0,2,0.0000,0.0000,0.6576
+source and action,"10-K and 10-Q text before the amendments, modify",direction,wrong or missing,1,5,0.2000,0.0362,0.6245
+source and action,"10-K and 10-Q text before the amendments, modify",direction,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"10-K and 10-Q text before the amendments, modify",any field,wrong or missing,1,5,0.2000,0.0362,0.6245
+source and action,"10-K and 10-Q text before the amendments, modify",any field,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"10-K and 10-Q text before the amendments, modify",any field but share count,wrong or missing,1,5,0.2000,0.0362,0.6245
+source and action,"10-K and 10-Q text before the amendments, modify",any field but share count,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"10-K and 10-Q text before the amendments, terminate",is_a_plan,wrong or missing,2,45,0.0444,0.0123,0.1483
+source and action,"10-K and 10-Q text before the amendments, terminate",is_a_plan,wrong,2,45,0.0444,0.0123,0.1483
+source and action,"10-K and 10-Q text before the amendments, terminate",insider_name,wrong or missing,0,43,0.0000,0.0000,0.0820
+source and action,"10-K and 10-Q text before the amendments, terminate",insider_name,wrong,0,43,0.0000,0.0000,0.0820
+source and action,"10-K and 10-Q text before the amendments, terminate",action,wrong or missing,9,43,0.2093,0.1142,0.3521
+source and action,"10-K and 10-Q text before the amendments, terminate",action,wrong,9,43,0.2093,0.1142,0.3521
+source and action,"10-K and 10-Q text before the amendments, terminate",intended_only,wrong or missing,0,43,0.0000,0.0000,0.0820
+source and action,"10-K and 10-Q text before the amendments, terminate",intended_only,wrong,0,43,0.0000,0.0000,0.0820
+source and action,"10-K and 10-Q text before the amendments, terminate",adoption_date,wrong or missing,2,15,0.1333,0.0374,0.3788
+source and action,"10-K and 10-Q text before the amendments, terminate",adoption_date,wrong,1,15,0.0667,0.0119,0.2982
+source and action,"10-K and 10-Q text before the amendments, terminate",termination_date,wrong or missing,0,18,0.0000,0.0000,0.1759
+source and action,"10-K and 10-Q text before the amendments, terminate",termination_date,wrong,0,18,0.0000,0.0000,0.1759
+source and action,"10-K and 10-Q text before the amendments, terminate",plan_end_date,wrong or missing,1,3,0.3333,0.0615,0.7923
+source and action,"10-K and 10-Q text before the amendments, terminate",plan_end_date,wrong,0,3,0.0000,0.0000,0.5615
+source and action,"10-K and 10-Q text before the amendments, terminate",direction,wrong or missing,4,43,0.0930,0.0368,0.2160
+source and action,"10-K and 10-Q text before the amendments, terminate",direction,wrong,1,43,0.0233,0.0041,0.1206
+source and action,"10-K and 10-Q text before the amendments, terminate",aggregate_shares,wrong or missing,3,6,0.5000,0.1876,0.8124
+source and action,"10-K and 10-Q text before the amendments, terminate",aggregate_shares,wrong,2,6,0.3333,0.0968,0.7000
+source and action,"10-K and 10-Q text before the amendments, terminate",any field,wrong or missing,18,45,0.4000,0.2702,0.5455
+source and action,"10-K and 10-Q text before the amendments, terminate",any field,wrong,12,45,0.2667,0.1596,0.4104
+source and action,"10-K and 10-Q text before the amendments, terminate",any field but share count,wrong or missing,17,45,0.3778,0.2511,0.5237
+source and action,"10-K and 10-Q text before the amendments, terminate",any field but share count,wrong,12,45,0.2667,0.1596,0.4104
+source and action,"8-K text before the amendments, adopt",is_a_plan,wrong or missing,1,36,0.0133,0.0012,0.1284
+source and action,"8-K text before the amendments, adopt",is_a_plan,wrong,1,36,0.0133,0.0012,0.1284
+source and action,"8-K text before the amendments, adopt",insider_name,wrong or missing,1,35,0.0135,0.0013,0.1300
+source and action,"8-K text before the amendments, adopt",insider_name,wrong,1,35,0.0135,0.0013,0.1300
+source and action,"8-K text before the amendments, adopt",action,wrong or missing,0,35,0.0000,0.0000,0.1407
+source and action,"8-K text before the amendments, adopt",action,wrong,0,35,0.0000,0.0000,0.1407
+source and action,"8-K text before the amendments, adopt",intended_only,wrong or missing,0,35,0.0000,0.0000,0.1407
+source and action,"8-K text before the amendments, adopt",intended_only,wrong,0,35,0.0000,0.0000,0.1407
+source and action,"8-K text before the amendments, adopt",adoption_date,wrong or missing,2,26,0.0330,0.0059,0.1628
+source and action,"8-K text before the amendments, adopt",adoption_date,wrong,2,26,0.0330,0.0059,0.1628
+source and action,"8-K text before the amendments, adopt",plan_end_date,wrong or missing,1,18,0.0844,0.0154,0.3528
+source and action,"8-K text before the amendments, adopt",plan_end_date,wrong,0,18,0.0000,0.0000,0.2434
+source and action,"8-K text before the amendments, adopt",direction,wrong or missing,2,35,0.0270,0.0049,0.1361
+source and action,"8-K text before the amendments, adopt",direction,wrong,2,35,0.0270,0.0049,0.1361
+source and action,"8-K text before the amendments, adopt",aggregate_shares,wrong or missing,4,24,0.1289,0.0421,0.3326
+source and action,"8-K text before the amendments, adopt",aggregate_shares,wrong,3,24,0.0627,0.0159,0.2171
+source and action,"8-K text before the amendments, adopt",any field,wrong or missing,9,36,0.1489,0.0701,0.2889
+source and action,"8-K text before the amendments, adopt",any field,wrong,8,36,0.1067,0.0492,0.2162
+source and action,"8-K text before the amendments, adopt",any field but share count,wrong or missing,7,36,0.1222,0.0515,0.2629
+source and action,"8-K text before the amendments, adopt",any field but share count,wrong,6,36,0.0800,0.0318,0.1869
+source and action,"8-K text before the amendments, modify",is_a_plan,wrong or missing,0,5,0.0000,0.0000,0.4345
+source and action,"8-K text before the amendments, modify",is_a_plan,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"8-K text before the amendments, modify",insider_name,wrong or missing,0,5,0.0000,0.0000,0.4345
+source and action,"8-K text before the amendments, modify",insider_name,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"8-K text before the amendments, modify",action,wrong or missing,0,5,0.0000,0.0000,0.4345
+source and action,"8-K text before the amendments, modify",action,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"8-K text before the amendments, modify",intended_only,wrong or missing,0,5,0.0000,0.0000,0.4345
+source and action,"8-K text before the amendments, modify",intended_only,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"8-K text before the amendments, modify",other_action_date,wrong or missing,0,4,0.0000,0.0000,0.4899
+source and action,"8-K text before the amendments, modify",other_action_date,wrong,0,4,0.0000,0.0000,0.4899
+source and action,"8-K text before the amendments, modify",plan_end_date,wrong or missing,0,5,0.0000,0.0000,0.4345
+source and action,"8-K text before the amendments, modify",plan_end_date,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"8-K text before the amendments, modify",direction,wrong or missing,0,5,0.0000,0.0000,0.4345
+source and action,"8-K text before the amendments, modify",direction,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"8-K text before the amendments, modify",aggregate_shares,wrong or missing,0,3,0.0000,0.0000,0.5615
+source and action,"8-K text before the amendments, modify",aggregate_shares,wrong,0,3,0.0000,0.0000,0.5615
+source and action,"8-K text before the amendments, modify",any field,wrong or missing,0,5,0.0000,0.0000,0.4345
+source and action,"8-K text before the amendments, modify",any field,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"8-K text before the amendments, modify",any field but share count,wrong or missing,0,5,0.0000,0.0000,0.4345
+source and action,"8-K text before the amendments, modify",any field but share count,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"8-K text before the amendments, terminate",is_a_plan,wrong or missing,1,45,0.0222,0.0039,0.1157
+source and action,"8-K text before the amendments, terminate",is_a_plan,wrong,1,45,0.0222,0.0039,0.1157
+source and action,"8-K text before the amendments, terminate",insider_name,wrong or missing,0,44,0.0000,0.0000,0.0803
+source and action,"8-K text before the amendments, terminate",insider_name,wrong,0,44,0.0000,0.0000,0.0803
+source and action,"8-K text before the amendments, terminate",action,wrong or missing,1,44,0.0227,0.0040,0.1181
+source and action,"8-K text before the amendments, terminate",action,wrong,1,44,0.0227,0.0040,0.1181
+source and action,"8-K text before the amendments, terminate",intended_only,wrong or missing,0,44,0.0000,0.0000,0.0803
+source and action,"8-K text before the amendments, terminate",intended_only,wrong,0,44,0.0000,0.0000,0.0803
+source and action,"8-K text before the amendments, terminate",adoption_date,wrong or missing,7,27,0.2593,0.1317,0.4468
+source and action,"8-K text before the amendments, terminate",adoption_date,wrong,4,27,0.1481,0.0592,0.3248
+source and action,"8-K text before the amendments, terminate",termination_date,wrong or missing,1,33,0.0303,0.0054,0.1532
+source and action,"8-K text before the amendments, terminate",termination_date,wrong,1,33,0.0303,0.0054,0.1532
+source and action,"8-K text before the amendments, terminate",plan_end_date,wrong or missing,3,3,1.0000,0.4385,1.0000
+source and action,"8-K text before the amendments, terminate",plan_end_date,wrong,0,3,0.0000,0.0000,0.5615
+source and action,"8-K text before the amendments, terminate",direction,wrong or missing,3,44,0.0682,0.0235,0.1823
+source and action,"8-K text before the amendments, terminate",direction,wrong,0,44,0.0000,0.0000,0.0803
+source and action,"8-K text before the amendments, terminate",aggregate_shares,wrong or missing,0,10,0.0000,0.0000,0.2775
+source and action,"8-K text before the amendments, terminate",aggregate_shares,wrong,0,10,0.0000,0.0000,0.2775
+source and action,"8-K text before the amendments, terminate",any field,wrong or missing,15,45,0.3333,0.2136,0.4793
+source and action,"8-K text before the amendments, terminate",any field,wrong,7,45,0.1556,0.0775,0.2878
+source and action,"8-K text before the amendments, terminate",any field but share count,wrong or missing,15,45,0.3333,0.2136,0.4793
+source and action,"8-K text before the amendments, terminate",any field but share count,wrong,7,45,0.1556,0.0775,0.2878
+source and action,"tagged, adopt",is_a_plan,wrong or missing,1,29,0.0133,0.0012,0.1295
+source and action,"tagged, adopt",is_a_plan,wrong,1,29,0.0133,0.0012,0.1295
+source and action,"tagged, adopt",insider_name,wrong or missing,0,28,0.0000,0.0000,0.1419
+source and action,"tagged, adopt",insider_name,wrong,0,28,0.0000,0.0000,0.1419
+source and action,"tagged, adopt",action,wrong or missing,0,28,0.0000,0.0000,0.1419
+source and action,"tagged, adopt",action,wrong,0,28,0.0000,0.0000,0.1419
+source and action,"tagged, adopt",intended_only,wrong or missing,0,28,0.0000,0.0000,0.1419
+source and action,"tagged, adopt",intended_only,wrong,0,28,0.0000,0.0000,0.1419
+source and action,"tagged, adopt",adoption_date,wrong or missing,0,27,0.0000,0.0000,0.1436
+source and action,"tagged, adopt",adoption_date,wrong,0,27,0.0000,0.0000,0.1436
+source and action,"tagged, adopt",plan_end_date,wrong or missing,1,27,0.0137,0.0013,0.1327
+source and action,"tagged, adopt",plan_end_date,wrong,1,27,0.0137,0.0013,0.1327
+source and action,"tagged, adopt",direction,wrong or missing,3,28,0.0405,0.0102,0.1482
+source and action,"tagged, adopt",direction,wrong,0,28,0.0000,0.0000,0.1419
+source and action,"tagged, adopt",aggregate_shares,wrong or missing,3,25,0.0450,0.0113,0.1630
+source and action,"tagged, adopt",aggregate_shares,wrong,3,25,0.0450,0.0113,0.1630
+source and action,"tagged, adopt",any field,wrong or missing,6,29,0.0800,0.0317,0.1875
+source and action,"tagged, adopt",any field,wrong,5,29,0.0667,0.0238,0.1732
+source and action,"tagged, adopt",any field but share count,wrong or missing,5,29,0.0667,0.0238,0.1732
+source and action,"tagged, adopt",any field but share count,wrong,2,29,0.0267,0.0048,0.1354
+source and action,"tagged, modify",is_a_plan,wrong or missing,0,5,0.0000,0.0000,0.4345
+source and action,"tagged, modify",is_a_plan,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"tagged, modify",insider_name,wrong or missing,0,5,0.0000,0.0000,0.4345
+source and action,"tagged, modify",insider_name,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"tagged, modify",action,wrong or missing,0,5,0.0000,0.0000,0.4345
+source and action,"tagged, modify",action,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"tagged, modify",intended_only,wrong or missing,0,5,0.0000,0.0000,0.4345
+source and action,"tagged, modify",intended_only,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"tagged, modify",other_action_date,wrong or missing,0,5,0.0000,0.0000,0.4345
+source and action,"tagged, modify",other_action_date,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"tagged, modify",plan_end_date,wrong or missing,0,5,0.0000,0.0000,0.4345
+source and action,"tagged, modify",plan_end_date,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"tagged, modify",direction,wrong or missing,0,5,0.0000,0.0000,0.4345
+source and action,"tagged, modify",direction,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"tagged, modify",aggregate_shares,wrong or missing,0,5,0.0000,0.0000,0.4345
+source and action,"tagged, modify",aggregate_shares,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"tagged, modify",any field,wrong or missing,0,5,0.0000,0.0000,0.4345
+source and action,"tagged, modify",any field,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"tagged, modify",any field but share count,wrong or missing,0,5,0.0000,0.0000,0.4345
+source and action,"tagged, modify",any field but share count,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"tagged, terminate",is_a_plan,wrong or missing,0,45,0.0000,0.0000,0.0787
+source and action,"tagged, terminate",is_a_plan,wrong,0,45,0.0000,0.0000,0.0787
+source and action,"tagged, terminate",insider_name,wrong or missing,0,45,0.0000,0.0000,0.0787
+source and action,"tagged, terminate",insider_name,wrong,0,45,0.0000,0.0000,0.0787
+source and action,"tagged, terminate",action,wrong or missing,3,45,0.0667,0.0229,0.1786
+source and action,"tagged, terminate",action,wrong,3,45,0.0667,0.0229,0.1786
+source and action,"tagged, terminate",intended_only,wrong or missing,0,45,0.0000,0.0000,0.0787
+source and action,"tagged, terminate",intended_only,wrong,0,45,0.0000,0.0000,0.0787
+source and action,"tagged, terminate",adoption_date,wrong or missing,5,44,0.1136,0.0495,0.2398
+source and action,"tagged, terminate",adoption_date,wrong,2,44,0.0455,0.0126,0.1514
+source and action,"tagged, terminate",termination_date,wrong or missing,1,44,0.0227,0.0040,0.1181
+source and action,"tagged, terminate",termination_date,wrong,0,44,0.0000,0.0000,0.0803
+source and action,"tagged, terminate",plan_end_date,wrong or missing,17,31,0.5484,0.3777,0.7084
+source and action,"tagged, terminate",plan_end_date,wrong,1,31,0.0323,0.0057,0.1619
+source and action,"tagged, terminate",direction,wrong or missing,4,45,0.0889,0.0351,0.2073
+source and action,"tagged, terminate",direction,wrong,1,45,0.0222,0.0039,0.1157
+source and action,"tagged, terminate",aggregate_shares,wrong or missing,3,36,0.0833,0.0287,0.2183
+source and action,"tagged, terminate",aggregate_shares,wrong,2,36,0.0556,0.0154,0.1814
+source and action,"tagged, terminate",any field,wrong or missing,21,45,0.4667,0.3293,0.6092
+source and action,"tagged, terminate",any field,wrong,7,45,0.1556,0.0775,0.2878
+source and action,"tagged, terminate",any field but share count,wrong or missing,20,45,0.4444,0.3094,0.5882
+source and action,"tagged, terminate",any field but share count,wrong,6,45,0.1333,0.0626,0.2618
+source and action,"text since the 2023 amendments, adopt",is_a_plan,wrong or missing,0,33,0.0000,0.0000,0.1408
+source and action,"text since the 2023 amendments, adopt",is_a_plan,wrong,0,33,0.0000,0.0000,0.1408
+source and action,"text since the 2023 amendments, adopt",insider_name,wrong or missing,0,33,0.0000,0.0000,0.1408
+source and action,"text since the 2023 amendments, adopt",insider_name,wrong,0,33,0.0000,0.0000,0.1408
+source and action,"text since the 2023 amendments, adopt",action,wrong or missing,0,33,0.0000,0.0000,0.1408
+source and action,"text since the 2023 amendments, adopt",action,wrong,0,33,0.0000,0.0000,0.1408
+source and action,"text since the 2023 amendments, adopt",intended_only,wrong or missing,0,33,0.0000,0.0000,0.1408
+source and action,"text since the 2023 amendments, adopt",intended_only,wrong,0,33,0.0000,0.0000,0.1408
+source and action,"text since the 2023 amendments, adopt",adoption_date,wrong or missing,2,30,0.0306,0.0055,0.1534
+source and action,"text since the 2023 amendments, adopt",adoption_date,wrong,2,30,0.0306,0.0055,0.1534
+source and action,"text since the 2023 amendments, adopt",plan_end_date,wrong or missing,0,31,0.0000,0.0000,0.1479
+source and action,"text since the 2023 amendments, adopt",plan_end_date,wrong,0,31,0.0000,0.0000,0.1479
+source and action,"text since the 2023 amendments, adopt",direction,wrong or missing,4,33,0.0533,0.0164,0.1595
+source and action,"text since the 2023 amendments, adopt",direction,wrong,0,33,0.0000,0.0000,0.1408
+source and action,"text since the 2023 amendments, adopt",aggregate_shares,wrong or missing,0,28,0.0000,0.0000,0.1624
+source and action,"text since the 2023 amendments, adopt",aggregate_shares,wrong,0,28,0.0000,0.0000,0.1624
+source and action,"text since the 2023 amendments, adopt",any field,wrong or missing,6,33,0.0800,0.0317,0.1877
+source and action,"text since the 2023 amendments, adopt",any field,wrong,2,33,0.0267,0.0048,0.1357
+source and action,"text since the 2023 amendments, adopt",any field but share count,wrong or missing,6,33,0.0800,0.0317,0.1877
+source and action,"text since the 2023 amendments, adopt",any field but share count,wrong,2,33,0.0267,0.0048,0.1357
+source and action,"text since the 2023 amendments, modify",is_a_plan,wrong or missing,0,5,0.0000,0.0000,0.4345
+source and action,"text since the 2023 amendments, modify",is_a_plan,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"text since the 2023 amendments, modify",insider_name,wrong or missing,0,5,0.0000,0.0000,0.4345
+source and action,"text since the 2023 amendments, modify",insider_name,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"text since the 2023 amendments, modify",action,wrong or missing,0,5,0.0000,0.0000,0.4345
+source and action,"text since the 2023 amendments, modify",action,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"text since the 2023 amendments, modify",intended_only,wrong or missing,0,5,0.0000,0.0000,0.4345
+source and action,"text since the 2023 amendments, modify",intended_only,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"text since the 2023 amendments, modify",other_action_date,wrong or missing,0,5,0.0000,0.0000,0.4345
+source and action,"text since the 2023 amendments, modify",other_action_date,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"text since the 2023 amendments, modify",plan_end_date,wrong or missing,0,5,0.0000,0.0000,0.4345
+source and action,"text since the 2023 amendments, modify",plan_end_date,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"text since the 2023 amendments, modify",direction,wrong or missing,0,5,0.0000,0.0000,0.4345
+source and action,"text since the 2023 amendments, modify",direction,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"text since the 2023 amendments, modify",aggregate_shares,wrong or missing,0,5,0.0000,0.0000,0.4345
+source and action,"text since the 2023 amendments, modify",aggregate_shares,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"text since the 2023 amendments, modify",any field,wrong or missing,0,5,0.0000,0.0000,0.4345
+source and action,"text since the 2023 amendments, modify",any field,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"text since the 2023 amendments, modify",any field but share count,wrong or missing,0,5,0.0000,0.0000,0.4345
+source and action,"text since the 2023 amendments, modify",any field but share count,wrong,0,5,0.0000,0.0000,0.4345
+source and action,"text since the 2023 amendments, terminate",is_a_plan,wrong or missing,0,45,0.0000,0.0000,0.0787
+source and action,"text since the 2023 amendments, terminate",is_a_plan,wrong,0,45,0.0000,0.0000,0.0787
+source and action,"text since the 2023 amendments, terminate",insider_name,wrong or missing,0,45,0.0000,0.0000,0.0787
+source and action,"text since the 2023 amendments, terminate",insider_name,wrong,0,45,0.0000,0.0000,0.0787
+source and action,"text since the 2023 amendments, terminate",action,wrong or missing,3,45,0.0667,0.0229,0.1786
+source and action,"text since the 2023 amendments, terminate",action,wrong,3,45,0.0667,0.0229,0.1786
+source and action,"text since the 2023 amendments, terminate",intended_only,wrong or missing,0,45,0.0000,0.0000,0.0787
+source and action,"text since the 2023 amendments, terminate",intended_only,wrong,0,45,0.0000,0.0000,0.0787
+source and action,"text since the 2023 amendments, terminate",adoption_date,wrong or missing,3,38,0.0789,0.0272,0.2080
+source and action,"text since the 2023 amendments, terminate",adoption_date,wrong,3,38,0.0789,0.0272,0.2080
+source and action,"text since the 2023 amendments, terminate",termination_date,wrong or missing,1,40,0.0250,0.0044,0.1288
+source and action,"text since the 2023 amendments, terminate",termination_date,wrong,0,40,0.0000,0.0000,0.0876
+source and action,"text since the 2023 amendments, terminate",plan_end_date,wrong or missing,24,28,0.8571,0.6851,0.9430
+source and action,"text since the 2023 amendments, terminate",plan_end_date,wrong,0,28,0.0000,0.0000,0.1206
+source and action,"text since the 2023 amendments, terminate",direction,wrong or missing,0,45,0.0000,0.0000,0.0787
+source and action,"text since the 2023 amendments, terminate",direction,wrong,0,45,0.0000,0.0000,0.0787
+source and action,"text since the 2023 amendments, terminate",aggregate_shares,wrong or missing,5,30,0.1667,0.0734,0.3356
+source and action,"text since the 2023 amendments, terminate",aggregate_shares,wrong,0,30,0.0000,0.0000,0.1135
+source and action,"text since the 2023 amendments, terminate",any field,wrong or missing,28,45,0.6222,0.4763,0.7489
+source and action,"text since the 2023 amendments, terminate",any field,wrong,6,45,0.1333,0.0626,0.2618
+source and action,"text since the 2023 amendments, terminate",any field but share count,wrong or missing,28,45,0.6222,0.4763,0.7489
+source and action,"text since the 2023 amendments, terminate",any field but share count,wrong,6,45,0.1333,0.0626,0.2618

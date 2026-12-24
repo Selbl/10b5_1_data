@@ -235,7 +235,25 @@ def _order_by(table: Table) -> str:
     return ", ".join(f'"{c}"' for c in table.primary_key)
 
 
-def write_tables(con: duckdb.DuckDBPyConnection, out: Path) -> dict[str, dict]:
+def _same_table(con: duckdb.DuckDBPyConnection, a: Path, b: Path) -> bool:
+    """Whether two Parquet files hold the same columns, types and rows."""
+    x, y = (f"read_parquet('{p.as_posix()}')" for p in (a, b))
+    if (
+        con.execute(f"DESCRIBE SELECT * FROM {x}").fetchall()
+        != con.execute(f"DESCRIBE SELECT * FROM {y}").fetchall()
+    ):
+        return False
+    differ = f"SELECT 1 FROM (SELECT * FROM {x} EXCEPT ALL SELECT * FROM {y}) LIMIT 1"
+    counts = con.execute(f"SELECT (SELECT count(*) FROM {x}) = (SELECT count(*) FROM {y})").fetchone()[0]
+    return counts and con.execute(differ).fetchone() is None
+
+
+def write_tables(con: duckdb.DuckDBPyConnection, out: Path, like: Path | None = None) -> dict[str, dict]:
+    """Write every table. A table that is the same in the release folder ``like`` keeps that Parquet file.
+
+    DuckDB can split the same rows into row groups differently from one run to the next, so without this
+    an unchanged table would get a new checksum and would have to be uploaded again.
+    """
     files: dict[str, dict] = {}
     for name, table in TABLES.items():
         pq = out / f"{name}.parquet"
@@ -255,6 +273,10 @@ def write_tables(con: duckdb.DuckDBPyConnection, out: Path) -> dict[str, dict]:
             with gzip.GzipFile(filename=f"{name}.csv", mode="wb", fileobj=raw, mtime=0) as dst:
                 shutil.copyfileobj(src, dst)
         csv_plain.unlink()
+        old_gz, old_pq = (like / gz.name, like / pq.name) if like else (None, None)
+        if like and old_gz.exists() and old_pq.exists() and _sha256(old_gz) == _sha256(gz):
+            if _same_table(con, old_pq, pq):
+                shutil.copyfile(old_pq, pq)
         rows = con.execute(f'SELECT count(*) FROM "{name}"').fetchone()[0]
         files[name] = {
             "rows": rows,
@@ -580,6 +602,7 @@ def build_release(
     allow_errors: bool = False,
     eightk: Path | Sequence[Path] | None = None,
     trusts: Path | Sequence[Path] | None = None,
+    like: Path | None = None,
 ) -> ReleaseResult:
     """Build release ``version`` from ``database`` into ``out_root/version``.
 
@@ -623,7 +646,7 @@ def build_release(
             shutil.rmtree(out)
             raise ReleaseError("release blocked by validation errors:\n  " + "\n  ".join(errors))
         problems += errors
-        files = write_tables(con, out)
+        files = write_tables(con, out, like)
         extraction = write_extraction(con, out)
         stats = release_stats(con)
     finally:

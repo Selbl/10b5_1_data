@@ -380,7 +380,11 @@ and are listed in the release notes.
 - **Wording that leaves a plan open.** "Has adopted or intends to adopt", said of several people together, is kept as adopted.
   A statement that insiders "have plans in place" counts as an adoption without a date. When a plan covers only options and the
   filing gives no other end, `plan_end_date` may be the day they expire.
-- **Error rates.** `validation/` has the random samples read against the filings, by source and version.
+- **Company tags can be wrong or incomplete**, so rows from tags are not free of errors either.
+- **Error rates.** In a random sample of 500 plans of v2026.12.10, weighted to all plans, 13% (95% range 9 to 19) had some field wrong
+  or missing and 9% (6 to 14) had one wrong. [The report](../validation/error_sample_v2026.12.10/README.md) gives each field on its own.
+  Terminations are much less complete than adoptions.
+- [Improving the data](improving.md) lists where the known errors come from and what would find more.
 
 ### Check of the December 2026 backfill (Claude Haiku 5.5)
 

@@ -1,0 +1,172 @@
+# One line per finding: sample row number, field, verdict, right value ("-" = the filing gives none), causes, comment.
+# Rows that were read and are not listed had no finding. Fields: plan name action intended adopted ended end direction shares
+251 direction missing sale our_rules
+275 end wrong 2025-05-23 company_tag | tagged with the end date of his other plan
+284 plan wrong - company_tag | the filing's text mentions no trading plan at all
+285 shares wrong 100000 company_tag | 50,000 for each of two entities
+289 shares wrong 51818 company_tag | tagged with the count of the plan she ended
+289 direction missing sale our_rules
+298 shares wrong 60000 company_tag | tagged with the count of a plan he ended
+298 direction missing sale our_rules
+303 shares unclear - ambiguous | one count for three family trusts
+336 end missing 2025-01-31 auto
+338 end missing 2024-08-09 auto
+345 end missing 2024-08-01 auto
+346 end missing 2024-12-31 auto
+346 adopted missing 2022-10-10 our_rules
+347 end missing 2025-05-02 auto
+352 end missing 2027-06-01 auto
+356 end missing 2024-12-16 auto
+357 end missing 2024-06-30 auto
+357 adopted missing 2023-03-30 our_rules
+360 end missing 2024-02-15 auto
+361 action wrong - company_tag;our_rules | ended on its scheduled last day
+361 end missing 2024-12-10 auto
+362 end missing 2024-08-14 auto
+373 end missing 2025-06-05 auto
+374 end missing 2024-12-14 auto
+374 shares missing 120000 our_rules
+372 end missing 2026-08-22 auto
+351 end wrong 2028-02-28 company_tag | tagged with the end date of the new plan
+351 adopted wrong - our_rules | taken from an older plan that had run out in June 2025
+351 direction missing sale our_rules
+354 action wrong - company_tag | ended by itself when all shares were sold
+354 end missing 2025-05-29 auto
+354 direction missing sale our_rules
+355 direction wrong sale model_misread
+358 shares wrong 1190000 company_tag | the count adds two plans
+367 action wrong - company_tag | ended by its own terms
+367 adopted missing 2023-12-13 our_rules
+367 direction unclear - ambiguous
+370 adopted wrong 2024-05-15 our_rules | took the date of the plan that replaced it
+370 shares wrong 591667 company_tag
+370 direction missing sale our_rules
+370 end missing 2028-07-31 auto
+375 ended missing 2024-12-02 our_rules;company_text | the filing prints "December 2. 2024"
+380 adopted wrong - model_misread | the day the plan takes effect
+441 adopted wrong - model_misread | the day the plan takes effect
+383 direction missing sale model_misread
+394 direction missing sale model_misread
+419 direction missing sale model_misread
+449 direction missing sale model_misread
+382 shares unclear - our_rules | 37,474 bought and 92,859 sold, added together
+437 direction unclear - ambiguous
+456 action wrong - model_misread | ran out on its scheduled last day
+456 end missing 2025-10-13 auto
+457 end missing 2026-12-31 auto
+459 end missing 2026-05-22 auto
+460 end missing 2024-04-12 auto
+462 end missing 2025-12-23 auto
+464 end missing 2024-04-14 auto
+458 adopted unclear - ambiguous | several plans ended together
+465 name unclear - company_text | the filing gives only a title
+466 end missing 2027-08-31 auto
+468 action unclear - ambiguous | listed as a termination, a week before its last day or when all was sold
+470 shares missing 106917 model_misread
+470 end missing 2025-04-30 auto
+471 end missing 2025-04-07 auto
+473 end missing 2027-05-19 auto
+474 end missing 2025-05-30 auto
+475 ended missing 2025-12-02 model_misread
+476 adopted wrong 2022-11-15 our_rules | matched to a plan of 2019; the filing gives the date
+477 adopted wrong 2025-01-22 our_rules;company_text | the filing says the plan ended before it was adopted
+477 ended unclear - company_text
+477 end missing 2026-07-22 auto
+480 end missing 2025-11-21 auto
+482 adopted wrong 2025-02-27 our_rules | matched to the plan before
+484 end missing 2024-11-15 auto
+486 end missing 2026-07-14 auto
+488 shares missing 20000 model_misread
+488 end missing 2025-06-16 auto
+489 shares missing 273872 model_misread
+489 end missing 2025-10-03 auto
+490 end missing 2027-05-19 auto
+491 end missing 2025-06-06 auto
+492 end missing 2023-12-29 auto
+493 action wrong - model_misread | ended by itself with the last sale
+493 end missing 2025-08-19 auto
+493 shares missing 100000 model_misread
+495 shares missing 592652 model_misread
+495 end missing 2026-05-27 auto
+496 action wrong - model_misread | ended by its own terms
+498 end missing 2023-12-31 auto
+500 end missing 2025-02-20 auto
+11 adopted wrong - model_misread | the day of the announcement
+16 adopted wrong - model_misread | the day the fund handed out its shares
+31 plan wrong - model_misread | the company's own buyback
+32 shares wrong - our_rules | monthly amounts added up; known and marked share_sum_unclear, but the count is still there
+38 shares unclear - ambiguous | one count for the plans of the officer and a spouse
+41 direction wrong unknown model_misread | read from a general description of trading plans
+42 direction missing sale model_misread
+44 direction unclear - ambiguous
+45 direction wrong unknown model_misread | read from a general description of trading plans
+48 plan wrong - model_misread | the underwriter's plan
+69 shares wrong - our_rules | monthly amounts added up; known and marked share_sum_unclear, but the count is still there
+70 intended wrong true model_misread
+70 shares missing 250000 our_rules | removed by a mistaken hand correction
+72 name unclear - company_text | the filing gives only a title
+80 direction missing sale model_misread
+83 adopted wrong - our_rules | matched to a plan of 2006; the data hold later plans without a day
+85 adopted unclear - company_text | the company's filings give February 9 and February 17, 2009
+90 action wrong - model_misread | ended by its own terms
+90 adopted unclear - our_rules | matched to a change of the plan
+93 adopted unclear - our_rules | matched to a plan of 2006; the data hold a later one without a day
+94 plan wrong - model_misread | the company's own buyback
+98 action wrong - model_misread | ran out on its scheduled last day
+100 shares missing 500000 model_misread
+102 action wrong - model_misread | ended by its own terms
+102 direction wrong purchase model_misread
+102 shares wrong - our_rules | shares already bought
+103 direction missing sale model_misread
+104 direction missing sale model_misread
+110 direction missing sale model_misread
+107 adopted unclear - ambiguous
+108 adopted missing 2008-05-05 our_rules
+111 action wrong - model_misread | the officer only intends to cancel
+112 action wrong - model_misread | purchases suspended, later resumed
+112 shares wrong - model_misread | the filing gives $10 million
+113 action wrong - model_misread | ran out on its scheduled last day
+115 end missing 2003-01-31 auto
+116 action wrong - model_misread | ended by itself with the last sale
+117 ended unclear - ambiguous
+118 plan wrong - model_misread | the filing names no plan of this person
+120 action wrong - model_misread | ran out
+124 action wrong - model_misread | purchases suspended
+129 shares wrong - our_rules | total for six officers; known and marked share_sum_unclear, but the count is still there
+132 direction wrong sale model_misread | sales and gifts read as sales and purchases
+149 direction unclear - ambiguous
+155 shares wrong - model_misread | units held, not shares in the plan
+164 adopted wrong - model_misread | the day of the announcement
+172 plan wrong - model_misread | the pension trust's plan
+174 direction unclear - ambiguous
+175 shares unclear - ambiguous | one count for two plans
+177 adopted wrong - model_misread | the first day of trading
+178 name wrong - model_misread | the officer who signed; the filing names nobody
+178 shares wrong - model_misread | total for all officers
+180 adopted unclear - ambiguous | three days for two officers
+183 shares missing 24000 model_misread
+183 end missing 2006-12-29 auto
+195 direction wrong purchase model_misread
+206 end missing 2009-08-26 auto
+207 ended unclear - ambiguous | the day the company was told
+208 adopted missing 2006-05-25 our_rules
+208 ended unclear - ambiguous | ended on September 18, effective September 20
+209 plan wrong - model_misread | the company's own buyback
+210 ended unclear - ambiguous | the day the company was told
+213 action wrong - model_misread | ran out
+213 direction unclear - ambiguous
+214 end missing 2009-05-31 auto
+217 adopted wrong 2008-05-30 our_rules | took the date of the plan that replaced it
+228 adopted unclear - our_rules | matched to a change of the plan
+229 adopted missing 2007-03-07 our_rules
+230 adopted wrong 2009-10-28 our_rules | took the date of the plan that replaced it
+232 direction missing sale model_misread
+237 direction missing sale model_misread
+238 ended wrong - model_misread | the day of the announcement
+241 name unclear - company_text | the filing gives only a title
+241 direction missing sale model_misread
+242 adopted wrong - our_rules | took the date of the plan that replaced it
+242 end missing 2007-05-04 auto
+247 adopted missing 2004-04-09 our_rules
+249 action unclear - ambiguous | completed all sales and terminated
+250 adopted wrong 2007-08-27 our_rules | the day the plan was changed

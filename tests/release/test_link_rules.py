@@ -304,3 +304,11 @@ def test_intended_only_and_direction_can_be_corrected():
     fixes = [fix(1, 1, "intended_only", "false", "true"), fix(2, 1, "direction", "sale", "unknown")]
     assert _correct_plans([e], fixes) == {"C1", "C2"}
     assert e["intended_only"] is True and e["direction"] == "unknown"
+
+
+def test_a_corrected_name_drops_what_was_known_about_the_first_person():
+    e = event(1, "adopt", D) | {"possible_repeat_of": None, "insider_name": "Jo Signer", "why": []}
+    e |= {"insider_id": "cik:5", "insider_cik": 5, "insider_title": "Chief Financial Officer"}
+    assert _correct_plans([e], [fix(1, 1, "insider_name", "Jo Signer", "Ann Seller")]) == {"C1"}
+    assert e["insider_name"] == "Ann Seller" and e["insider_cik"] is None and e["insider_title"] is None
+    assert e["insider_id"].startswith("name:1:")

@@ -44,5 +44,8 @@ and the README badge.
 
 ## Fixes
 
+To upload less when only some tables changed, add `--like dist/releases/<last version>` to `release build`. A table with the same
+rows then keeps the earlier Parquet file byte for byte.
+
 Never replace files in a published release. Build `vYYYY.MM.1` with the fix and
 publish it as a new Zenodo version; its release notes should say what changed.
