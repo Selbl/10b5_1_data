@@ -167,6 +167,14 @@ class _Server(BaseHTTPRequestHandler):
             return None
         body = self.rfile.read(size)
         self.server.log.append(("PUT", name))
+        if name in self.server.late:  # stored, but the gateway stops waiting for the answer
+            self.server.late.remove(name)
+            self.server.stored[name] = body
+            return self._json({}, 504)
+        if name in self.server.partial:
+            self.server.partial.remove(name)
+            self.server.stored[name] = body[: size // 2]
+            return self._json({}, 504)
         self.server.stored[name] = body
         return self._json({"checksum": "md5:" + hashlib.md5(body).hexdigest()})
 
@@ -177,7 +185,7 @@ class _Server(BaseHTTPRequestHandler):
 @pytest.fixture
 def server():
     s = ThreadingHTTPServer(("127.0.0.1", 0), _Server)
-    s.stored, s.log, s.drop = {}, [], []
+    s.stored, s.log, s.drop, s.late, s.partial = {}, [], [], [], []
     threading.Thread(target=s.serve_forever, daemon=True).start()
     yield s
     s.shutdown()
@@ -221,3 +229,12 @@ def test_gives_up_with_a_clear_error(tmp_path, server):
     md = json.loads((REPO / "zenodo.json").read_text())
     with pytest.raises(ZenodoError, match=r"plans\.parquet: gave up after 6 attempts"):
         _client(server, sleep=lambda s: None).archive(_release(tmp_path), md, None)
+
+
+def test_gateway_timeout_checks_what_arrived(tmp_path, server):
+    out, md = _release(tmp_path), json.loads((REPO / "zenodo.json").read_text())
+    server.late, server.partial = ["plan_trade_links.csv.gz"], ["insiders.parquet"]
+    _client(server, sleep=lambda s: None).archive(out, md, None)
+    assert server.log.count(("PUT", "plan_trade_links.csv.gz")) == 1  # it had arrived: not sent again
+    assert ("DELETE", "insiders.parquet") in server.log
+    assert all(server.stored[f.name] == f.read_bytes() for f in release_files(out))

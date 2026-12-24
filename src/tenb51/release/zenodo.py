@@ -206,7 +206,18 @@ class Zenodo:
                 shown = pct
                 self.progress(f"{label}: {sent / MB:,.1f} of {size / MB:,.1f} MB ({pct}%)")
 
+        tried = False
+
         def attempt() -> dict:
+            nonlocal tried
+            if tried:  # a gateway timeout can come after the file has arrived, whole or in part
+                now = self._req("GET", f"/deposit/depositions/{draft['id']}")
+                for f in now.get("files", []):
+                    if f.get("filename") == path.name:
+                        if _checksum(f) == checksum:
+                            return f
+                        self._delete(draft, f)
+            tried = True
             with _Reader(path, show) as fh:
                 got = self._req("PUT", f"{draft['links']['bucket']}/{path.name}", data=fh)
             if _checksum(got) not in ("", checksum):
