@@ -60,7 +60,7 @@ QUERIES = {
         from by_role group by rollup (role) order by 1""",
     "role_titles": """
         select role, insider_title, count(*) plans from by_role group by 1, 2
-        qualify row_number() over (partition by role order by count(*) desc, insider_title) <= 12 order by 1, 3 desc""",
+        qualify row_number() over (partition by role order by count(*) desc, insider_title) <= 12 order by 1, 3 desc, 2""",
     # Table: one plan and its trades. Candidates to choose from: complete, tag and text agree, linked by footnote date only.
     "example_plans": f"""
         select p.*, s.trade_days, s.sold, s.first_trade, s.last_trade from (
