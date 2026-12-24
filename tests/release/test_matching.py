@@ -201,12 +201,12 @@ def test_one_plan_read_from_two_passages_of_a_filing():
 
 
 def test_different_type_company_or_person_is_not_a_repeat():
-    for other in (
-        rec(1, arrangement_type=NON_RULE),
-        rec(1, cik=2),
-        rec(1, name="John Roe"),
-    ):
+    for other in (rec(1, cik=2), rec(1, name="John Roe")):
         assert len(release(rec(0), other)[0]) == 2
+    events, stats = release(
+        rec(0), rec(1, arrangement_type=NON_RULE)
+    )  # another plan, and not a Rule 10b5-1 one
+    assert len(events) == 1 and (stats.duplicate_events_dropped, stats.non_rule_plans_left_out) == (0, 1)
 
 
 def test_same_day_plans_terminated_separately():

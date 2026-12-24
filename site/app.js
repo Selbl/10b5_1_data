@@ -122,6 +122,8 @@ function renderReleaseLine() {
     `<a href="#/download">Download and cite</a>`;
   $("footer-release").textContent = `Release ${r.version}, schema ${r.schema_version}.`;
   $("nav-repo").href = repoUrl();
+  // Releases from schema 3 on have Rule 10b5-1 plans only.
+  if (parseInt(r.schema_version, 10) >= 3) $("f-type").querySelector('[value="non_rule10b5_1"]')?.remove();
   $("nav-methodology").href = `${repoUrl()}/blob/main/docs/methodology.md`;
   $("correction-link").href = `${repoUrl()}/issues/new?template=correction.yml`;
 }

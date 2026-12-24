@@ -1,4 +1,4 @@
-# Price checks (v2026.12.3)
+# Price checks (same-day comparison v2026.12.3, closing prices v2026.12.8)
 
 Open-market (P and S), non-derivative, priced trades. Amended rows and joint-filer copies are left out.
 
@@ -38,31 +38,31 @@ trading day's close; on a sample, that alignment gave the smallest differences.
 
 | | All | Linked to a plan |
 |---|---|---|
-| Trades | 3,370,392 | 167,574 |
-| From April 2007 | 2,859,531 | 152,617 |
-| Checked | 1,315,633 | 60,248 |
-| Within 5% of the close | 91.8% | 93.5% |
-| Within 10% | 96.8% | 98.7% |
-| Within 25% | 98.9% | 99.8% |
-| Off by more than 2x | 5,642 | 42 |
-| Same trades, close 60 trading days later: within 10% | 41.4% | 36.0% |
+| Trades | 3,433,109 | 193,580 |
+| From April 2007 | 2,922,246 | 178,604 |
+| Checked | 1,340,198 | 70,740 |
+| Within 5% of the close | 91.7% | 93.2% |
+| Within 10% | 96.8% | 98.6% |
+| Within 25% | 98.9% | 99.9% |
+| Off by more than 2x | 6,091 | 44 |
+| Same trades, close 60 trading days later: within 10% | 41.2% | 35.1% |
+
+"All" is `trades` and `other_trades` together. On v2026.12.3 the linked trades gave 93.5% within 5% and 98.7% within 10%, with 60,248 checked.
 
 The last row shows the check has power: with the wrong date, most trades fail it.
 Trades that could not be checked are not known to be right or wrong.
 
-`closing_price_misses.csv` lists the 94 linked trades more than 25% away, with a rule-based
+`closing_price_misses.csv` lists the 99 linked trades more than 25% away, with a rule-based
 cause (`closing_price.json` has the counts for all trades). The causes are guesses from patterns,
 not readings of each filing:
 
-- 22: ordinary shares priced against a US-listed ADS (all Verona Pharma, 8 shares per ADS).
-- 20: fit a close within 5 trading days. Includes splits (Texas Pacific Land, Dorman) and
-  volatile stocks (MicroStrategy, Scholar Rock), so these are not all date errors.
-- 7: a big move that day; the price lies between the two closes.
+- 22: ordinary shares priced against a US-listed ADS.
+- 20: fit a close within 5 trading days. Includes splits and volatile stocks, so these are not all date errors.
+- 8: a big move that day; the price lies between the two closes.
 - 5: preferred stock, not the common stock.
-- 4: other insiders report the same price. Samsara's founders filed under the ticker DAKT
-  (Daktronics); one of the filings was read and says DAKT. 12 Samsara rows carry it.
-- 5: a decimal point, an option exercise price, or a year typed wrong.
-- 31: unexplained. 12 are Wave Life Sciences on one day, 2025-12-08.
+- 4: other insiders report the same price.
+- 7: a decimal point, an option exercise price, or a year typed wrong.
+- 33: unexplained.
 
 Among all trades, misses also include purchases at an IPO or offering price, other share classes
 filed under the main ticker, and tickers that belong to another company. For 303 misses at 59
@@ -79,6 +79,6 @@ No outside prices are stored in this repository.
 ## The `price_check` column (from v2026.12.5)
 
 The rule uses only other Form 4s, never a closing price. `price_flag.py` tests it against the closes used above and writes
-`price_flag.json` and `price_flag_linked.csv` (v2026.12.6). Of the 193,598 open-market trades linked to a plan, 19 are `unusual`, 137,619
-`in_line` and 55,960 `not_checked`. Nine of the 19 can be compared with a close, and all nine are more than 1.5 times off.
+`price_flag.json` and `price_flag_linked.csv` (v2026.12.8). Of the 193,580 open-market trades linked to a plan, 19 are `unusual`, 137,615
+`in_line` and 55,946 `not_checked`. Nine of the 19 can be compared with a close, and all nine are more than 1.5 times off.
 The rule misses 43 linked trades that are that far off, so `in_line` and `not_checked` do not mean correct.

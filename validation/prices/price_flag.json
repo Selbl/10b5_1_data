@@ -1,7 +1,7 @@
 {
-  "release": "v2026.12.7",
+  "release": "v2026.12.8",
   "linked_to_plan": {
-    "open_market_trades": 193598,
+    "open_market_trades": 193580,
     "flagged": 19,
     "flagged_with_a_close": 9,
     "flagged_and_over_1.5x_off": 9,
@@ -9,8 +9,8 @@
     "over_1.5x_off": 52,
     "over_1.5x_off_not_flagged": 43,
     "price_check": {
-      "in_line": 137619,
-      "not_checked": 55960,
+      "in_line": 137615,
+      "not_checked": 55946,
       "unusual": 19
     },
     "reasons": {

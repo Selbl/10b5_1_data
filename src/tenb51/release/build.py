@@ -492,8 +492,12 @@ def render_release_notes(
             f"{rstats.announced_dates:,} event(s) have an `announced_date` and "
             f"{rstats.events_with_notes:,} have `notes`.",
             "",
+            f"{rstats.non_rule_plans_left_out:,} row(s) on a trading arrangement that is not under Rule 10b5-1 were left "
+            "out of `plans`, before trades were linked. `extraction_records` still has the readings.",
+            "",
             f"Tags corrected from the text: {rstats.shares_rescaled:,} share count(s) tagged 1,000 or 1,000,000 times "
             f"too high; {rstats.double_tags_folded:,} plan(s) tagged both as Rule 10b5-1 and non-Rule kept once; "
+            f"{rstats.types_from_text:,} plan type(s) taken from the text; "
             f"{rstats.modifications_from_text:,} tag(s) of an adoption or termination that the text calls a "
             f"modification; {rstats.scheduled_ends_tagged_as_terminations:,} scheduled end date(s) tagged as a "
             f"termination dropped; {rstats.names_from_text:,} name(s) taken from the text; "

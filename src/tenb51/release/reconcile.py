@@ -43,7 +43,7 @@ import duckdb
 from tenb51.fetch.form4 import not_adoption_dates, plan_made_date
 from tenb51.schema import make_insider_id, make_plan_id, normalize_name
 
-from .context import ended_plan_dates, is_buyback, notes, read_context, says_when
+from .context import ended_plan_dates, is_buyback, notes, read_context, says_when, type_marked_in_table
 from .corrections import DELETE, Correction, same_value
 from .eightk_source import has_eightk
 from .matching import (
@@ -133,6 +133,8 @@ class ReconcileStats:
     double_tags_folded: int = 0
     names_from_text: int = 0
     modifications_from_text: int = 0
+    types_from_text: int = 0
+    non_rule_plans_left_out: int = 0
     scheduled_ends_tagged_as_terminations: int = 0
     terminations_after_filing: int = 0
     empty_tags_dropped: int = 0
@@ -224,6 +226,8 @@ def _merge_pair(x: dict, lr: dict | None, llm_ran: bool, xbrl_present: bool) -> 
         row["why"] = [why for f, why in DIFFERS.items() if not _same_value(x.get(f), lr.get(f))]
         if lr.get("needs_review"):
             row["why"].append("reading_check")
+        if "type_differs" in row["why"]:
+            row["read_type"], row["read_passage"] = lr.get("arrangement_type"), lr.get("passage_sha256")
         return row
     if x:
         row = dict(x)
@@ -705,6 +709,8 @@ def build_plans(
                         "tagged_name",
                         "tagged_shares",
                         "end_tagged_as_termination",
+                        "read_type",
+                        "read_passage",
                     )
                 },
                 "arrangement_type": r.get("arrangement_type") or "unknown",
@@ -755,6 +761,7 @@ def build_plans(
 
     _read_contexts(con, tables, events, stats)
     _fix_scale_from_text(con, tables, events, stats)
+    _settle_types(con, tables, events, stats)
     _assign_insiders(events, owners, stats)
     for e in events:
         if e.get("owner_cik"):  # a trust's plan: the insider is known from Form 4
@@ -767,6 +774,7 @@ def build_plans(
     unsure, checks = _unsure_8ks(con), _failed_checks(con, tables)
     events, stats.duplicate_events_dropped = collapse_repeats(events)
     stats.corrected_early = _correct_plans(events, corrections)
+    stats.non_rule_plans_left_out = _leave_out_non_rule(events)
     for e in events:
         e["notes"] = notes(e)
         e["review_reason"] = _review_reason(e, unsure, checks)
@@ -824,6 +832,58 @@ def _read_contexts(con, tables: set[str], events: list[dict], stats: ReconcileSt
                     context = read_context(text, e["insider_name"], e["action"], **args)
                 e.update(vars(context))
     con.execute("DROP TABLE context_keys")
+
+
+def _settle_types(con, tables: set[str], events: list[dict], stats: ReconcileStats) -> None:
+    """Take the type from the text where a tag and the reading paired with it disagree.
+
+    A table with a column for each type settles it by the column that is marked. Otherwise a reading that says
+    Rule 10b5-1 goes before a tag that says non-Rule, the common mistake in tagging; the row stays flagged.
+    """
+    both = {"rule10b5_1", "non_rule10b5_1"}
+    odd = [e for e in events if {e["arrangement_type"], e.get("read_type")} == both]
+    tagged = defaultdict(list)
+    for e in events:
+        tagged[e["filing_accession"]].append(e)
+    texts = {}
+    if odd and "llm_queue" in tables:
+        texts = {
+            (acc, sha): text
+            for acc, sha, text in con.execute(
+                "SELECT DISTINCT accession, passage_sha256, passage_text FROM wh.llm_queue "
+                "WHERE accession IN (SELECT unnest(?::VARCHAR[]))",
+                [sorted({e["filing_accession"] for e in odd})],
+            ).fetchall()
+        }
+    for e in odd:
+        text = texts.get((e["filing_accession"], e["read_passage"])) or ""
+        marked = type_marked_in_table(text, e["insider_name"], e["action"], e["action_date"])
+        settled = marked or ("rule10b5_1" if e["read_type"] == "rule10b5_1" else e["arrangement_type"])
+        # a plan tagged once as each type already has its row
+        twin = settled == "rule10b5_1" and any(
+            o is not e
+            and o["extraction_method"] == "xbrl"
+            and all(o[k] == e[k] for k in ("insider_name", "action", "action_date"))
+            and (o["aggregate_shares"], o["arrangement_type"]) == (e["aggregate_shares"], settled)
+            for o in tagged[e["filing_accession"]]
+        )
+        if settled != e["arrangement_type"] and not twin:
+            e["tagged_type"], e["arrangement_type"] = e["arrangement_type"], settled
+            stats.types_from_text += 1
+
+
+def _leave_out_non_rule(events: list[dict]) -> int:
+    """Drop the arrangements that are not under Rule 10b5-1, once tags, text and corrections have settled the type.
+
+    They go before plans get their IDs and trades are linked, so nothing in the release points to one. Rows of
+    unknown type stay. The readings are still in the extraction files.
+    """
+    out = {e["plan_event_id"] for e in events if e["arrangement_type"] == "non_rule10b5_1"}
+    events[:] = [e for e in events if e["plan_event_id"] not in out]
+    for e in events:
+        if e["possible_repeat_of"] in out:
+            e["possible_repeat_of"] = None
+    return len(out)
 
 
 def _fix_scale_from_text(con, tables: set[str], events: list[dict], stats: ReconcileStats) -> None:
@@ -999,11 +1059,12 @@ EARLY = {
     "action_date": {"dates_differ", "date_not_in_text", "date_after_filing", "termination_after_filing"},
     "adoption_date": set(),
     "aggregate_shares": {"shares_differ", "shares_rescaled"},
+    "arrangement_type": {"type_differs"},
 }
 
 
 def _correct_plans(events: list[dict], corrections: list[Correction]) -> set[str]:
-    """Put accepted corrections of dates and shares in, and drop removed rows, before plans get their IDs.
+    """Put accepted corrections of dates, shares and type in, and drop removed rows, before plans get their IDs.
 
     A removed row can then no longer give its plan ID or date to another row. Returns the correction IDs used.
 
@@ -1030,11 +1091,11 @@ def _correct_plans(events: list[dict], corrections: list[Correction]) -> set[str
                 used.add(c.correction_id)
             continue
         now = e[c.field]
-        kind = "number" if c.field == "aggregate_shares" else "date"
+        kind = {"aggregate_shares": "number", "arrangement_type": "string"}.get(c.field, "date")
         if c.old_value and not same_value("" if now is None else str(now), c.old_value, kind):
             continue
-        if not c.new_value:
-            e[c.field] = None
+        if not c.new_value or kind == "string":
+            e[c.field] = c.new_value or None
         else:
             e[c.field] = float(c.new_value) if kind == "number" else dt.date.fromisoformat(c.new_value)
         e["corrected"] = True

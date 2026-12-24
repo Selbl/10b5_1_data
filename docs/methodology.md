@@ -14,6 +14,9 @@ trading arrangement during the quarter, with the person's name and title, the da
 the plan's duration and the aggregate number of securities covered. Some companies
 made similar disclosures voluntarily before then.
 
+The dataset is about Rule 10b5-1 plans, so `plans` leaves out trading arrangements that are not under the
+Rule (section 4 says how the type is settled).
+
 The dataset has eight tables. Most work needs only plan trades, so Form 4 trades are split in two:
 **`trades` has the plan trades, `other_trades` has all the rest and is optional.**
 
@@ -113,8 +116,16 @@ Other reconciliation rules:
   | A termination dated after its own filing that the text does not explain | kept, but the plan does not count as terminated |
   | An adoption, a termination or both, where the text says the plan was modified that day | one `modify` row |
   | One plan tagged as both Rule 10b5-1 and non-Rule 10b5-1 | one row, with the type read in the text |
+  | Non-Rule 10b5-1, where the text says a Rule 10b5-1 plan | Rule 10b5-1, flagged `type_differs` |
+  | A type other than the one marked in the text's table (a column for each type) | the type marked in the table |
   | Another person's name, with the date and share count of the text's plan | the name in the text |
   | A name and nothing else, when that person has a full row in the filing | dropped |
+- **Arrangements that are not under Rule 10b5-1.** A row whose type is non-Rule once tags, text and
+  corrections have settled it is left out of `plans`. This happens before plans get their IDs and trades are
+  linked, so no link, outcome or `possible_repeat_of` points to one, and a trade with no other sign of a plan
+  goes to `other_trades`. Rows of `unknown` type stay. The readings stay in `extraction_records`, with
+  `arrangement_type` as tagged or read, and the release notes give the number left out. Every build does this,
+  also those of the scheduled jobs.
 - **Plans of an insider's trust or company.** The model's answers about "the Doe Family Trust" were
   first set aside, because a trust is not an insider. `scripts/recover_trust_plans.py` goes back to the saved
   answers (no model call) and keeps those where the passage ties the trust or company to one named
@@ -212,6 +223,12 @@ Other reconciliation rules:
   in one context counts once. If the same person ended one plan and adopted another, each amount goes to the
   plan whose date it follows in the text. Minus signs are dropped (filers use them for sales). Two parts with
   the same number in different contexts are still added, which can count shares twice.
+- **Share counts added up from the text.** When a plan has no tags, the model lists the amounts in the text and the
+  code adds them. That counts shares twice when one amount is part of another ("4,000 shares each month, at most
+  40,000 in total"). All 824 such sums in v2026.12.6 were read again: 302 were corrected in `corrections.csv` and 88 whose
+  text does not settle the total are flagged `share_sum_unclear`. Each share counts once: options exercised and the
+  sale of the same shares are one amount. Sums in filings read later are not checked this way
+  (`validation/text_double_counting`).
 - **Unusual prices.** `trades.price_check` compares each open-market price with other Form 4s for the
   same security within 10 days. It is `unusual` when more than 1.5 times above or below all of them,
   `in_line` when not, and `not_checked` unless at least two other Form 4s, on both sides of the trade,

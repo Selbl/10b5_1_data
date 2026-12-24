@@ -353,6 +353,8 @@ def notes(e: dict) -> str | None:
         parts.append(
             f"The filing's tag gives {e['tagged_shares']:,.0f} shares; the text gives {e['aggregate_shares']:,.0f}."
         )
+    if e.get("tagged_type") == "non_rule10b5_1":
+        parts.append("The filing's tag says a non-Rule 10b5-1 arrangement; the text says a Rule 10b5-1 plan.")
     if e.get("end_tagged_as_termination"):
         parts.append(
             f"The filing tags {e['end_tagged_as_termination']}, the plan's scheduled end, as a termination."
@@ -365,6 +367,43 @@ def notes(e: dict) -> str | None:
     if e.get("named_only_as"):
         parts.append(f'The filing names only "{e["named_only_as"]}".')
     return " ".join(parts) or None
+
+
+_NON_RULE_HEAD = re.compile(r"\bnon.{0,2}rule\s*10b5", re.I)
+_RULE_HEAD = re.compile(r"\brule\s*10b5", re.I)
+_MARK = re.compile(r"^[x✓✔☒√]\W*(\(\w\)|\[\w\])?\W*$", re.I)
+_ACTION_IN_TABLE = {"adopt": "adopt|enter", "terminate": "terminat", "modify": "modif|amend"}
+
+
+def type_marked_in_table(text: str, name: str, action: str, day: dt.date | None) -> str | None:
+    """The type marked for this plan in a table with one column for each type, or None.
+
+    ``table_to_text`` keeps one line per row and " | " between cells, so a mark's place is its column.
+    """
+    words = [w for w in normalize_name(name).split() if len(w) > 1]
+    columns, found = None, set()
+    for line in text.split("\n"):
+        cells = [c.strip() for c in line.split("|")]
+        heads = [(i, c) for i, c in enumerate(cells) if len(c) < 60 and _RULE_HEAD.search(c)]
+        if len(cells) > 2 and len(heads) == 2:
+            non = [i for i, c in heads if _NON_RULE_HEAD.search(c)]
+            columns = (next(i for i, _ in heads if i not in non), non[0]) if len(non) == 1 else None
+            continue
+        if not columns or len(cells) <= max(columns) or not words:
+            continue
+        here = normalize_name(line).split()
+        if (
+            words[0] not in here
+            or words[-1] not in here
+            or not re.search(_ACTION_IN_TABLE[action], line, re.I)
+        ):
+            continue
+        if day and day not in {_as_date(m) for m in _DATE.finditer(line)}:
+            continue
+        rule, non_rule = (bool(_MARK.match(cells[i])) for i in columns)
+        if rule != non_rule:
+            found.add("rule10b5_1" if rule else "non_rule10b5_1")
+    return found.pop() if len(found) == 1 else None
 
 
 _MADE = r"(?:adopted|adoption|entered\s+into|established|dated|executed|signed|put\s+in\s+place)"

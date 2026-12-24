@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
 
-RELEASE_SCHEMA_VERSION = "2.0.0"
+RELEASE_SCHEMA_VERSION = "3.0.0"
 
 EDGAR_ARCHIVE = "https://www.sec.gov/Archives/edgar/data"
 
@@ -192,10 +192,12 @@ REVIEW_REASONS = (
 PLANS = Table(
     name="plans",
     description=(
-        "One row per disclosed adoption, modification or termination of a Rule 10b5-1 plan or non-Rule "
-        "10b5-1 trading arrangement, from 10-Ks and 10-Qs (since 2023 under Item 408(a) of Regulation S-K) "
+        "One row per disclosed adoption, modification or termination of a Rule 10b5-1 plan, "
+        "from 10-Ks and 10-Qs (since 2023 under Item 408(a) of Regulation S-K) "
         "and, where the release includes them, 8-Ks and their press releases. "
-        "A plan disclosed again in later filings is one row."
+        "A plan disclosed again in later filings is one row. "
+        "Trading arrangements that are not under Rule 10b5-1 are left out; the readings of them are in "
+        "extraction_records."
     ),
     primary_key=("plan_event_id",),
     foreign_keys=(("filing_accession", "filings", "accession"), ("insider_id", "insiders", "insider_id")),
@@ -245,9 +247,10 @@ PLANS = Table(
         Column(
             "arrangement_type",
             "string",
-            "rule10b5_1 for a Rule 10b5-1(c) plan, non_rule10b5_1 for a non-Rule 10b5-1 trading arrangement.",
+            "rule10b5_1 for a Rule 10b5-1(c) plan; unknown where the filing does not say whether the plan is under "
+            "the Rule. Non-Rule 10b5-1 trading arrangements are not in this table.",
             required=True,
-            enum=("rule10b5_1", "non_rule10b5_1", "unknown"),
+            enum=("rule10b5_1", "unknown"),
         ),
         Column(
             "action_date",
@@ -330,7 +333,8 @@ PLANS = Table(
             "or a company. surname_only: the filing gives no first name there. adopted_or_intended: the 8-K may speak of a plan still "
             "to come. quote_not_in_text, date_not_in_text, end_date_not_in_text: a check found the model's quote, or a date it gave, not "
             "word for word in the text; a date that fails is left empty. date_after_filing: the model's date is after the filing. In a "
-            "filing with several plans these four may be about another of them. other_check: "
+            "filing with several plans these four may be about another of them. share_sum_unclear: aggregate_shares adds up several "
+            "amounts in the text, and a reading of it does not settle the plan's total (monthly amounts, or several people's plans together). other_check: "
             "none of these; mostly rows that a first comparison flagged and on which tag and text now agree.",
         ),
         Column(

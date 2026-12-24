@@ -15,9 +15,12 @@ rel, here = Path(sys.argv[1]), Path(__file__).parent
 c = duckdb.connect()
 c.execute(f"attach '{sys.argv[2]}' as p (read_only)")
 q = lambda s: c.execute(s).fetchall()
+# from v2026.12.7 the trades without a sign of a plan are in a second file
+files = [str(f) for f in (rel / "trades.parquet", rel / "other_trades.parquet") if f.exists()]
+trades = f"read_parquet({files}, union_by_name=true)"
 c.execute(f"""create table t as select *, regexp_replace(upper(regexp_replace(trim(ticker),'^[A-Za-z ]+:','')),'[^A-Z0-9]','','g') as sym,
   trade_id in (select trade_id from '{rel}/plan_trade_links.parquet') as linked
-from '{rel}/trades.parquet' where transaction_code in ('P','S') and not is_derivative and price > 0
+from {trades} where transaction_code in ('P','S') and not is_derivative and price > 0
   and superseded_by is null and not coalesce(is_joint_filer_copy, false)""")
 # "N/A" and the like would otherwise match real tickers such as NA (Nano Labs)
 c.execute("update t set sym='' where sym in ('NA','NONE','NULL','NOTAPPLICABLE') and upper(trim(ticker))<>'NA'")
@@ -49,7 +52,7 @@ for name, w in {"linked_to_plan": "linked", "all": "true"}.items():
                    avg((abs(ratio-1)<=.10)::int) from m where {w} group by 1 order by 1""")}}
 
 # What the misses (more than 25% from the close) have in common; the first match wins.
-c.execute(f"""create table opt as select distinct accession, price from '{rel}/trades.parquet'
+c.execute(f"""create table opt as select distinct accession, price from {trades}
 where transaction_code in ('M','X','C') and price > 0""")
 c.execute("""create table peers as select issuer_cik, transaction_date, median(price) as med, count(distinct insider_id) as ni
 from t group by all""")

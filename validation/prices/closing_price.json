@@ -1,39 +1,39 @@
 {
-  "release": "v2026.12.3",
+  "release": "v2026.12.8",
   "linked_to_plan": {
-    "open_market_trades": 167574,
-    "from_april_2007": 152617,
-    "checked": 60248,
-    "within_5pct": 0.93548,
-    "within_10pct": 0.9869,
-    "within_25pct": 0.99844,
-    "off_by_more_than_2x": 42,
+    "open_market_trades": 193580,
+    "from_april_2007": 178604,
+    "checked": 70740,
+    "within_5pct": 0.93152,
+    "within_10pct": 0.98629,
+    "within_25pct": 0.9986,
+    "off_by_more_than_2x": 44,
     "placebo_60_days_later": {
-      "checked": 29834,
-      "within_5pct": 0.19427,
-      "within_10pct": 0.35999,
-      "within_25pct": 0.69019,
-      "off_by_more_than_2x": 2471
+      "checked": 33534,
+      "within_5pct": 0.18921,
+      "within_10pct": 0.3506,
+      "within_25pct": 0.67657,
+      "off_by_more_than_2x": 2917
     },
     "by_year": {
       "2007": [
-        2930,
-        0.9894
+        2952,
+        0.9895
       ],
       "2008": [
-        1801,
-        0.9822
+        1814,
+        0.9824
       ],
       "2009": [
-        1040,
-        0.9865
+        1047,
+        0.9866
       ],
       "2010": [
-        1076,
-        0.9851
+        1080,
+        0.9852
       ],
       "2011": [
-        3193,
+        3197,
         0.9962
       ],
       "2012": [
@@ -41,28 +41,28 @@
         0.9966
       ],
       "2013": [
-        1651,
+        1659,
         0.997
       ],
       "2014": [
-        1630,
+        1642,
         0.9963
       ],
       "2015": [
-        646,
+        658,
         0.9954
       ],
       "2016": [
-        561,
+        566,
         1.0
       ],
       "2017": [
-        463,
+        467,
         1.0
       ],
       "2018": [
-        482,
-        0.9979
+        490,
+        0.998
       ],
       "2019": [
         351,
@@ -73,7 +73,7 @@
         1.0
       ],
       "2021": [
-        572,
+        575,
         0.993
       ],
       "2022": [
@@ -81,48 +81,48 @@
         0.9955
       ],
       "2023": [
-        3054,
+        2964,
         0.9987
       ],
       "2024": [
-        16617,
+        16613,
         0.9816
       ],
       "2025": [
-        17693,
+        17807,
         0.9846
       ],
       "2026": [
-        4202,
-        0.9822
+        14572,
+        0.9825
       ]
     },
     "misses_over_25pct": {
-      "unexplained": 31,
+      "unexplained": 33,
       "ordinary shares priced against an ADS": 22,
       "fits a close within 5 trading days (split or date)": 20,
-      "big price move that day (between the two closes)": 7,
+      "big price move that day (between the two closes)": 8,
       "another security, not the common stock": 5,
       "other insiders report the same price": 4,
-      "decimal point (factor of 10, 100 or 1,000)": 3,
-      "equals an option exercise price in the filing": 1,
-      "fits the close a year or more later, near the filing date": 1
+      "decimal point (factor of 10, 100 or 1,000)": 4,
+      "fits the close a year or more later, near the filing date": 2,
+      "equals an option exercise price in the filing": 1
     }
   },
   "all": {
-    "open_market_trades": 3370392,
-    "from_april_2007": 2859531,
-    "checked": 1315633,
-    "within_5pct": 0.9184,
-    "within_10pct": 0.96828,
-    "within_25pct": 0.98881,
-    "off_by_more_than_2x": 5642,
+    "open_market_trades": 3433109,
+    "from_april_2007": 2922246,
+    "checked": 1340198,
+    "within_5pct": 0.91745,
+    "within_10pct": 0.96782,
+    "within_25pct": 0.9885,
+    "off_by_more_than_2x": 6091,
     "placebo_60_days_later": {
-      "checked": 761273,
-      "within_5pct": 0.22323,
-      "within_10pct": 0.41382,
-      "within_25pct": 0.73994,
-      "off_by_more_than_2x": 35212
+      "checked": 769988,
+      "within_5pct": 0.22227,
+      "within_10pct": 0.41214,
+      "within_25pct": 0.73776,
+      "off_by_more_than_2x": 36542
     },
     "by_year": {
       "2007": [
@@ -170,7 +170,7 @@
         0.9601
       ],
       "2018": [
-        49354,
+        49355,
         0.9709
       ],
       "2019": [
@@ -186,38 +186,38 @@
         0.9637
       ],
       "2022": [
-        49236,
+        49239,
         0.9633
       ],
       "2023": [
-        43097,
+        43100,
         0.9645
       ],
       "2024": [
-        42621,
+        42632,
         0.9571
       ],
       "2025": [
-        38584,
-        0.9622
+        38667,
+        0.9616
       ],
       "2026": [
-        9229,
-        0.9601
+        33693,
+        0.9483
       ]
     },
     "misses_over_25pct": {
-      "other insiders report the same price": 4353,
-      "unexplained": 3915,
-      "another security, not the common stock": 2657,
-      "big price move that day (between the two closes)": 1359,
-      "fits a close within 5 trading days (split or date)": 1123,
-      "share count or total value in the price field": 382,
-      "decimal point (factor of 10, 100 or 1,000)": 233,
-      "equals an option exercise price in the filing": 203,
-      "ordinary shares priced against an ADS": 181,
-      "fits the close a year or more later, near the filing date": 163,
-      "direction contradicts the code": 147
+      "other insiders report the same price": 4680,
+      "unexplained": 4049,
+      "another security, not the common stock": 2690,
+      "big price move that day (between the two closes)": 1437,
+      "fits a close within 5 trading days (split or date)": 1144,
+      "share count or total value in the price field": 383,
+      "decimal point (factor of 10, 100 or 1,000)": 260,
+      "ordinary shares priced against an ADS": 242,
+      "equals an option exercise price in the filing": 207,
+      "fits the close a year or more later, near the filing date": 167,
+      "direction contradicts the code": 149
     }
   }
 }
