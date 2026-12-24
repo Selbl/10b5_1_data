@@ -331,7 +331,7 @@ and text differed. A corrected row that now repeats another filing's row gets `p
 
 ## 8. Versions and citation
 
-Releases are monthly and named `vYYYY.MM` (`vYYYY.MM.N` for a fix within a month).
+Releases are quarterly and named `vYYYY.MM` after the month they are built in (`vYYYY.MM.N` for a fix).
 A release is immutable once published: its files, checksums (`manifest.json`) and
 DOI never change. Each release is archived on Zenodo as a version of one record:
 cite the version DOI for replication, or the concept DOI for the dataset in
