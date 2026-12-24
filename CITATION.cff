@@ -8,8 +8,8 @@ type: dataset
 title: "Rule 10b5-1 Plan Disclosures and Insider Trades (EDGAR)"
 abstract: >-
   An open, versioned research dataset of Rule 10b5-1 trading plan adoptions,
-  modifications and terminations disclosed under Item 408(a) of Regulation S-K,
-  linked to Form 4 insider trades. Built entirely from public SEC EDGAR filings,
+  modifications and terminations disclosed in Forms 10-K, 10-Q and 8-K, including
+  disclosures under Item 408(a) of Regulation S-K, linked to Form 4 insider trades. Built entirely from public SEC EDGAR filings,
   with a source-filing link and extraction provenance on every row.
 authors:
   - family-names: "Elbl Droguett"
@@ -26,6 +26,7 @@ keywords:
   - SEC EDGAR
   - Regulation S-K Item 408
   - Form 4
+  - Form 8-K
 # identifiers:
 #   - type: doi
 #     value: "10.5281/zenodo.TODO"
