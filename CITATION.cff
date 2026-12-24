@@ -14,7 +14,6 @@ abstract: >-
 authors:
   - family-names: "Elbl Droguett"
     given-names: "Stefan"
-    affiliation: "Stanford Graduate School of Business"
     # orcid: "https://orcid.org/0000-0000-0000-0000"
 repository-code: "https://github.com/Selbl/10b5_1_data"
 url: "https://selbl.github.io/10b5_1_data/"
