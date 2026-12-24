@@ -1,0 +1,476 @@
+plan_event_id,issuer_name,insider_name,action,action_date,filing_form,extraction_method,aggregate_shares,needs_review,problem,source_url
+0000019149-08-000009:01,CHAMPION INDUSTRIES INC,Philip E. Cline,adopt,2008-01-25,8-K,llm,300,False,per_period,https://www.sec.gov/Archives/edgar/data/19149/000001914908000009/e8k.htm
+0000104169-24-000105:01,Walmart Inc.,Daniel J. Bartlett,adopt,2024-03-28,10-Q,xbrl,4000000,False,dollars,https://www.sec.gov/Archives/edgar/data/104169/000010416924000105/wmt-20240430.htm
+0000350737-06-000042:01,OCEAN BIO CHEM INC,Edward Anchel,adopt,2006-12-26,8-K,llm,143000,False,group_total,https://www.sec.gov/Archives/edgar/data/350737/000035073706000042/form8k-saleoptions1206.txt
+0000350737-06-000042:02,OCEAN BIO CHEM INC,Gregor M. Dornau,adopt,2006-12-26,8-K,llm,143000,False,group_total,https://www.sec.gov/Archives/edgar/data/350737/000035073706000042/form8k-saleoptions1206.txt
+0000350737-06-000042:03,OCEAN BIO CHEM INC,Jeffrey J. Tieger,adopt,2006-12-26,8-K,llm,143000,False,group_total,https://www.sec.gov/Archives/edgar/data/350737/000035073706000042/form8k-saleoptions1206.txt
+0000350737-06-000042:04,OCEAN BIO CHEM INC,Peter G. Dornau,adopt,2006-12-26,8-K,llm,143000,False,group_total,https://www.sec.gov/Archives/edgar/data/350737/000035073706000042/form8k-saleoptions1206.txt
+0000813298-04-000106:01,CASUAL MALE RETAIL GROUP INC,Seymour Holtzman,terminate,2004-08-06,8-K,llm,150000,False,per_period,https://www.sec.gov/Archives/edgar/data/813298/000081329804000106/form8kjmi10b.txt
+0000857855-26-000008:01,UNITED COMMUNITY BANKS INC,Richard Bradshaw,adopt,2025-12-04,10-K,xbrl,200000,False,dollars,https://www.sec.gov/Archives/edgar/data/857855/000085785526000008/ucbi-20251231.htm
+0000876523-20-000029:01,EZCORP INC,Jason A. Kulas,adopt,2020-05-15,8-K,llm,1000,False,per_period,https://www.sec.gov/Archives/edgar/data/876523/000087652320000029/a2020-q3kulaspurchaseagree.htm
+0000881790-13-000022:01,HF FINANCIAL CORP,Natalie A. Sundvold,adopt,2013-05-29,8-K,llm,257,False,group_total,https://www.sec.gov/Archives/edgar/data/881790/000088179013000022/a2013053010b5-1tradingplans.htm
+0000881790-13-000022:02,HF FINANCIAL CORP,Wendy A. Wills,adopt,2013-05-29,8-K,llm,257,False,group_total,https://www.sec.gov/Archives/edgar/data/881790/000088179013000022/a2013053010b5-1tradingplans.htm
+0000891092-07-004963:01,Alternative Asset Management Acquisition Corp.,Michael J. Levitt,adopt,,10-Q,llm,30000000,False,dollars,https://www.sec.gov/Archives/edgar/data/1393816/000089109207004963/e29206_10q.htm
+0000891092-07-004963:02,Alternative Asset Management Acquisition Corp.,Michael S. Gross,adopt,,10-Q,llm,10000000,False,dollars,https://www.sec.gov/Archives/edgar/data/1393816/000089109207004963/e29206_10q.htm
+0000891618-03-004922:01,HANDSPRING INC,Donna L. Dubinsky,adopt,2003-08-29,8-K,llm,3000,True,per_period,https://www.sec.gov/Archives/edgar/data/1091822/000089161803004922/f93304e8vk.htm
+0000892569-02-000266:01,SMITH MICRO SOFTWARE INC,Rhonda Smith,adopt,,8-K,llm,50000,False,per_period,https://www.sec.gov/Archives/edgar/data/948708/000089256902000266/a79059e8-k.htm
+0000892569-02-000266:02,SMITH MICRO SOFTWARE INC,William Smith,adopt,,8-K,llm,50000,False,per_period,https://www.sec.gov/Archives/edgar/data/948708/000089256902000266/a79059e8-k.htm
+0000892569-02-001070:02,"SMITH MICRO SOFTWARE, INC.",Rhonda L. Smith,adopt,,10-Q,llm,50000,False,per_period,https://www.sec.gov/Archives/edgar/data/948708/000089256902001070/a81590e10-q.htm
+0000892569-02-001070:04,"SMITH MICRO SOFTWARE, INC.",William W. Smith Jr.,adopt,,10-Q,llm,50000,False,per_period,https://www.sec.gov/Archives/edgar/data/948708/000089256902001070/a81590e10-q.htm
+0000892569-02-001774:01,"SMITH MICRO SOFTWARE, INC.",Rhonda L. Smith,adopt,,10-Q,llm,50000,False,per_period,https://www.sec.gov/Archives/edgar/data/948708/000089256902001774/a83679e10vq.htm
+0000892569-02-001774:02,"SMITH MICRO SOFTWARE, INC.","William W. Smith, Jr.",adopt,,10-Q,llm,50000,False,per_period,https://www.sec.gov/Archives/edgar/data/948708/000089256902001774/a83679e10vq.htm
+0000892569-02-002270:01,"SMITH MICRO SOFTWARE, INC.","William W. Smith, Jr. and Rhonda L. Smith",adopt,,10-Q,llm,50000,False,per_period,https://www.sec.gov/Archives/edgar/data/948708/000089256902002270/a85987e10vq.htm
+0000892712-17-000242:01,DULUTH HOLDINGS INC.,Chief Executive Officer,adopt,2017-03-27,8-K,llm,404004,False,group_total,https://www.sec.gov/Archives/edgar/data/1649744/000089271217000242/dlth8k.htm
+0000892712-17-000242:02,DULUTH HOLDINGS INC.,Senior Vice President,adopt,2017-03-27,8-K,llm,404004,False,group_total,https://www.sec.gov/Archives/edgar/data/1649744/000089271217000242/dlth8k.htm
+0000899797-04-000038:01,ASTRONICS CORP,Kevin T. Keane,adopt,2004-02-09,8-K,llm,1000,False,per_period,https://www.sec.gov/Archives/edgar/data/8063/000089979704000038/form8k.htm
+0000899797-04-000040:01,MOD PAC CORP,Kevin T. Keane,adopt,2004-02-09,8-K,llm,500,False,per_period,https://www.sec.gov/Archives/edgar/data/1191857/000089979704000040/form8k.htm
+0000906280-03-000410:01,TRICO MARINE SERVICES INC,Ronald O. Palmer,adopt,,8-K,llm,405000,False,group_total,https://www.sec.gov/Archives/edgar/data/921549/000090628003000410/exhibit-99.htm
+0000906280-03-000410:02,TRICO MARINE SERVICES INC,Thomas E. Fairley,adopt,,8-K,llm,405000,False,group_total,https://www.sec.gov/Archives/edgar/data/921549/000090628003000410/exhibit-99.htm
+0000910647-04-000398:01,BOSTON BEER CO INC,Martin F. Roper,adopt,,8-K,llm,300000,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000091064704000398/bbc-8k9.htm
+0000910647-04-000398:02,BOSTON BEER CO INC,Robert H. Hall,adopt,,8-K,llm,300000,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000091064704000398/bbc-8k9.htm
+0000912057-01-539349:01,WEBSENSE INC,Douglas C. Wride,adopt,,10-Q,llm,2000,True,per_period,https://www.sec.gov/Archives/edgar/data/1098277/000091205701539349/a2062910z10-q.htm
+0000912057-01-539349:02,WEBSENSE INC,John B. Carrington,adopt,,10-Q,llm,6057,True,per_period,https://www.sec.gov/Archives/edgar/data/1098277/000091205701539349/a2062910z10-q.htm
+0000912057-02-026551:01,PETCO ANIMAL SUPPLIES INC,Brian K. Devine,adopt,,8-K,llm,706000,False,group_total,https://www.sec.gov/Archives/edgar/data/888455/000091205702026551/a2083983z8-k.htm
+0000912057-02-026551:02,PETCO ANIMAL SUPPLIES INC,Bruce C. Hall,adopt,,8-K,llm,706000,False,group_total,https://www.sec.gov/Archives/edgar/data/888455/000091205702026551/a2083983z8-k.htm
+0000912057-02-026551:03,PETCO ANIMAL SUPPLIES INC,Frederick W. Major,adopt,,8-K,llm,706000,False,group_total,https://www.sec.gov/Archives/edgar/data/888455/000091205702026551/a2083983z8-k.htm
+0000912057-02-026551:04,PETCO ANIMAL SUPPLIES INC,James M. Myers,adopt,,8-K,llm,706000,False,group_total,https://www.sec.gov/Archives/edgar/data/888455/000091205702026551/a2083983z8-k.htm
+0000912057-02-026551:05,PETCO ANIMAL SUPPLIES INC,Janet D. Mitchell,adopt,,8-K,llm,706000,False,group_total,https://www.sec.gov/Archives/edgar/data/888455/000091205702026551/a2083983z8-k.htm
+0000912057-02-026551:06,PETCO ANIMAL SUPPLIES INC,Keith G. Martin,adopt,,8-K,llm,706000,False,group_total,https://www.sec.gov/Archives/edgar/data/888455/000091205702026551/a2083983z8-k.htm
+0000912057-02-026551:07,PETCO ANIMAL SUPPLIES INC,Robert E. Brann,adopt,,8-K,llm,706000,False,group_total,https://www.sec.gov/Archives/edgar/data/888455/000091205702026551/a2083983z8-k.htm
+0000912057-02-026551:08,PETCO ANIMAL SUPPLIES INC,William M. Woodard,adopt,,8-K,llm,706000,False,group_total,https://www.sec.gov/Archives/edgar/data/888455/000091205702026551/a2083983z8-k.htm
+0000912282-14-000514:01,PROFIRE ENERGY INC,Andrew W. Limpert,adopt,,8-K,llm,2800000,True,group_total,https://www.sec.gov/Archives/edgar/data/1289636/000091228214000514/profile8k_08292014.htm
+0000912282-14-000514:02,PROFIRE ENERGY INC,Brenton W. Hatch,adopt,,8-K,llm,2800000,True,group_total,https://www.sec.gov/Archives/edgar/data/1289636/000091228214000514/profile8k_08292014.htm
+0000912282-14-000514:03,PROFIRE ENERGY INC,Harold Albert,adopt,,8-K,llm,2800000,True,group_total,https://www.sec.gov/Archives/edgar/data/1289636/000091228214000514/profile8k_08292014.htm
+0000914427-02-000154:01,BOSTON BEER CO INC,C. James Koch,adopt,,8-K,llm,292634,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000091442702000154/bos8k1.txt
+0000914427-02-000154:02,BOSTON BEER CO INC,Jeffrey D. White,adopt,,8-K,llm,292634,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000091442702000154/bos8k1.txt
+0000914427-02-000154:03,BOSTON BEER CO INC,Martin F. Roper,adopt,,8-K,llm,292634,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000091442702000154/bos8k1.txt
+0000914427-02-000154:04,BOSTON BEER CO INC,Robert H. Hall,adopt,,8-K,llm,292634,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000091442702000154/bos8k1.txt
+0000922423-04-000524:01,CASUAL MALE RETAIL GROUP INC,Seymour Holtzman,adopt,,8-K,llm,150000,False,per_period,https://www.sec.gov/Archives/edgar/data/813298/000092242304000524/kl04035_8k.txt
+0000928054-21-000092:01,FLOTEK INDUSTRIES INC/CN/,"John W. Gibson, Jr.",adopt,2021-05-21,8-K,llm,2000,False,per_period,https://www.sec.gov/Archives/edgar/data/928054/000092805421000092/usgaap-20210521.htm
+0000930413-09-004364:01,NRDC Acquisition Corp.,Stuart Tanz,adopt,,8-K,llm,5000000,False,dollars,https://www.sec.gov/Archives/edgar/data/1407623/000093041309004364/c58556_8-k.htm
+0000930661-02-003176:02,FIRST STATE BANCORPORATION,H. Patrick Dee,adopt,2002-08-29,8-K,llm,35000,False,per_period,https://www.sec.gov/Archives/edgar/data/897861/000093066102003176/d8k.txt
+0000936392-08-000622:03,NUVASIVE INC,Kevin C. O'Boyle,adopt,,8-K,llm,6000,False,per_period,https://www.sec.gov/Archives/edgar/data/1142596/000093639208000622/a43851e8vk.htm
+0000950123-02-005316:01,"AMICAS, Inc.",Joseph M. Walsh,adopt,,10-Q,llm,90000,False,per_period,https://www.sec.gov/Archives/edgar/data/1028584/000095012302005316/y60821e10-q.txt
+0000950123-02-007869:01,"AMICAS, Inc.",Joseph M. Walsh,adopt,,10-Q,llm,90000,False,per_period,https://www.sec.gov/Archives/edgar/data/1028584/000095012302007869/y63001e10vq.txt
+0000950123-03-006095:01,"AMICAS, Inc.",Joseph M. Walsh,adopt,,10-Q,llm,90000,False,per_period,https://www.sec.gov/Archives/edgar/data/1028584/000095012303006095/y86687e10vq.txt
+0000950123-03-012641:01,"AMICAS, Inc.",Joseph M. Walsh,adopt,,10-Q,llm,90000,True,per_period,https://www.sec.gov/Archives/edgar/data/1028584/000095012303012641/y91437qe10vq.txt
+0000950123-09-031356:02,NUVASIVE INC,Jason Hannon,adopt,,10-Q,llm,25000,True,dollars,https://www.sec.gov/Archives/edgar/data/1142596/000095012309031356/a53335e10vq.htm
+0000950123-09-031356:03,NUVASIVE INC,Keith Valentine,adopt,,10-Q,llm,10000,True,per_period,https://www.sec.gov/Archives/edgar/data/1142596/000095012309031356/a53335e10vq.htm
+0000950123-09-031356:05,NUVASIVE INC,Patrick Miles,adopt,,10-Q,llm,7500,True,dollars,https://www.sec.gov/Archives/edgar/data/1142596/000095012309031356/a53335e10vq.htm
+0000950123-09-034785:01,BELO CORP,Robert W. Decherd,adopt,2009-08-13,8-K,llm,120000,False,per_period,https://www.sec.gov/Archives/edgar/data/356080/000095012309034785/c89336e8vk.htm
+0000950129-07-004175:01,Superior Offshore International Inc.,James J. Mermis,adopt,2007-08-20,8-K,llm,359332,False,group_total,https://www.sec.gov/Archives/edgar/data/1372326/000095012907004175/h49395e8vk.htm
+0000950129-07-004175:02,Superior Offshore International Inc.,John F. Guarisco,adopt,2007-08-20,8-K,llm,359332,False,group_total,https://www.sec.gov/Archives/edgar/data/1372326/000095012907004175/h49395e8vk.htm
+0000950129-07-004175:03,Superior Offshore International Inc.,"R. Joshua Koch, Jr.",adopt,2007-08-20,8-K,llm,359332,False,group_total,https://www.sec.gov/Archives/edgar/data/1372326/000095012907004175/h49395e8vk.htm
+0000950129-07-004175:04,Superior Offshore International Inc.,Roger D. Burks,adopt,2007-08-20,8-K,llm,359332,False,group_total,https://www.sec.gov/Archives/edgar/data/1372326/000095012907004175/h49395e8vk.htm
+0000950133-04-000926:01,UNITED THERAPEUTICS CORP,Bina Aspen Rothblatt,adopt,,8-K,llm,2000,False,per_period,https://www.sec.gov/Archives/edgar/data/1082554/000095013304000926/w95235exv99.htm
+0000950133-05-005494:02,SAFENET INC,Thomas A. Brooks,adopt,2005-12-07,8-K,llm,2000,True,per_period,https://www.sec.gov/Archives/edgar/data/850313/000095013305005494/w15394e8vk.htm
+0000950134-05-004147:01,ASSURANT INC,J. Kerry Clayton,adopt,2005-02-28,8-K,llm,1000,False,per_period,https://www.sec.gov/Archives/edgar/data/1267238/000095013405004147/c92760e8vk.htm
+0000950134-05-015842:01,ACTEL CORP,John C. East,adopt,2005-07-06,10-Q,llm,75000,False,per_period,https://www.sec.gov/Archives/edgar/data/907687/000095013405015842/f11721e10vq.htm
+0000950134-06-012152:01,INTERPHASE CORP,Deborah Shute,adopt,,8-K,llm,640000,False,group_total,https://www.sec.gov/Archives/edgar/data/728249/000095013406012152/d37360exv99w1.htm
+0000950134-06-012152:02,INTERPHASE CORP,Felix V. Diaz,adopt,,8-K,llm,640000,False,group_total,https://www.sec.gov/Archives/edgar/data/728249/000095013406012152/d37360exv99w1.htm
+0000950134-06-012152:03,INTERPHASE CORP,Gregory B. Kalush,adopt,,8-K,llm,640000,False,group_total,https://www.sec.gov/Archives/edgar/data/728249/000095013406012152/d37360exv99w1.htm
+0000950134-06-012152:04,INTERPHASE CORP,James W. Gragg,adopt,,8-K,llm,640000,False,group_total,https://www.sec.gov/Archives/edgar/data/728249/000095013406012152/d37360exv99w1.htm
+0000950134-06-012152:05,INTERPHASE CORP,Randall E. McComas,adopt,,8-K,llm,640000,False,group_total,https://www.sec.gov/Archives/edgar/data/728249/000095013406012152/d37360exv99w1.htm
+0000950134-06-012152:06,INTERPHASE CORP,"Thomas N. Tipton, Jr.",adopt,,8-K,llm,640000,False,group_total,https://www.sec.gov/Archives/edgar/data/728249/000095013406012152/d37360exv99w1.htm
+0000950134-06-018463:01,Bank of Commerce Holdings,Customer,adopt,2006-09-29,8-K,llm,20000,True,per_period,https://www.sec.gov/Archives/edgar/data/702513/000095013406018463/f23987exv99w1.htm
+0000950134-07-008979:01,CARRIZO OIL & GAS INC,S.P. Johnson IV,adopt,,8-K,llm,3000,False,per_period,https://www.sec.gov/Archives/edgar/data/1040593/000095013407008979/h45811e8vk.htm
+0000950134-09-009938:01,BELO CORP,Robert W. Decherd,adopt,2009-05-06,8-K,llm,100000,False,per_period,https://www.sec.gov/Archives/edgar/data/356080/000095013409009938/d67628e8vk.htm
+0000950135-03-005752:01,BOSTON BEER CO INC,James C. Kautz,adopt,,8-K,llm,66150,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095013503005752/b48546bbe8vk.htm
+0000950135-03-005752:02,BOSTON BEER CO INC,Martin F. Roper,adopt,,8-K,llm,66150,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095013503005752/b48546bbe8vk.htm
+0000950136-07-003484:02,Courtside Acquisition Corp,Bruce M. Greenwald,adopt,,8-K,llm,1500000,True,group_total,https://www.sec.gov/Archives/edgar/data/1321544/000095013607003484/file1.htm
+0000950136-07-003484:05,Courtside Acquisition Corp,Richard D. Goldstein,adopt,,8-K,llm,1500000,True,group_total,https://www.sec.gov/Archives/edgar/data/1321544/000095013607003484/file1.htm
+0000950137-08-003778:01,HILLENBRAND INDUSTRIES INC,Peter H. Soderberg,adopt,,8-K,llm,500000,True,dollars,https://www.sec.gov/Archives/edgar/data/47518/000095013708003778/c24920e8vk.htm
+0000950144-01-506354:01,S1 CORP /DE/,"James S. Mahan, III",adopt,,8-K,llm,2380,False,per_period,https://www.sec.gov/Archives/edgar/data/1063254/000095014401506354/g71415e8-k.txt
+0000950144-04-006256:01,AMERICAS CARMART INC,"T. J. (""Skip"") Falgout, III",adopt,,8-K,llm,5000,True,per_period,https://www.sec.gov/Archives/edgar/data/799850/000095014404006256/g89631exv99w1.htm
+0000950144-05-006059:01,BANKATLANTIC BANCORP INC,Alan B. Levan,adopt,2005-05-13,8-K,llm,7500,False,per_period,https://www.sec.gov/Archives/edgar/data/921768/000095014405006059/g95662e8vk.htm
+0000950144-05-006059:02,BANKATLANTIC BANCORP INC,John E. Abdo,adopt,2005-05-13,8-K,llm,7500,False,per_period,https://www.sec.gov/Archives/edgar/data/921768/000095014405006059/g95662e8vk.htm
+0000950144-05-007324:01,AMERICAS CARMART INC,"T.J. (""Skip"") Falgout, III",adopt,2005-07-07,8-K,llm,2500,False,per_period,https://www.sec.gov/Archives/edgar/data/799850/000095014405007324/g96260e8vk.htm
+0000950149-01-500284:01,ADVANCED FIBRE COMMUNICATIONS INC,Gregory Steele,adopt,,10-K,llm,2000,False,per_period,https://www.sec.gov/Archives/edgar/data/898805/000095014901500284/f70206e10-k.txt
+0000950149-01-500284:02,ADVANCED FIBRE COMMUNICATIONS INC,John Schofield,adopt,,10-K,llm,6000,True,per_period,https://www.sec.gov/Archives/edgar/data/898805/000095014901500284/f70206e10-k.txt
+0000950149-01-501612:01,ADVANCED FIBRE COMMUNICATIONS INC,John Schofield,adopt,,10-Q,llm,3000,False,per_period,https://www.sec.gov/Archives/edgar/data/898805/000095014901501612/f76634e10-q.htm
+0000950149-01-501612:02,ADVANCED FIBRE COMMUNICATIONS INC,Keith Pratt,adopt,,10-Q,llm,6000,False,per_period,https://www.sec.gov/Archives/edgar/data/898805/000095014901501612/f76634e10-q.htm
+0000950149-03-000573:01,ADVANCED FIBRE COMMUNICATIONS INC,John Schofield,adopt,,10-K,llm,1500,False,per_period,https://www.sec.gov/Archives/edgar/data/898805/000095014903000573/f87895e10vk.htm
+0000950149-03-000573:02,ADVANCED FIBRE COMMUNICATIONS INC,Keith Pratt,adopt,,10-K,llm,15000,False,per_period,https://www.sec.gov/Archives/edgar/data/898805/000095014903000573/f87895e10vk.htm
+0000950149-03-002577:01,ADVANCED FIBRE COMMUNICATIONS INC,John Schofield,adopt,,10-Q,llm,5000,False,per_period,https://www.sec.gov/Archives/edgar/data/898805/000095014903002577/f94214e10vq.htm
+0000950149-03-002577:02,ADVANCED FIBRE COMMUNICATIONS INC,Keith Pratt,adopt,,10-Q,llm,20000,False,per_period,https://www.sec.gov/Archives/edgar/data/898805/000095014903002577/f94214e10vq.htm
+0000950149-04-000616:01,ADVANCED FIBRE COMMUNICATIONS INC,Jack L. Ermey,adopt,,10-K,llm,23217,False,per_period,https://www.sec.gov/Archives/edgar/data/898805/000095014904000616/f97020e10vk.htm
+0000950149-04-000616:02,ADVANCED FIBRE COMMUNICATIONS INC,R. Leon Blackburn,adopt,,10-K,llm,6800,False,per_period,https://www.sec.gov/Archives/edgar/data/898805/000095014904000616/f97020e10vk.htm
+0000950152-02-004570:01,LIBBEY INC,Arthur H. Smith,adopt,,8-K,llm,434920,False,group_total,https://www.sec.gov/Archives/edgar/data/902274/000095015202004570/l94638ae8vk.txt
+0000950152-02-004570:02,LIBBEY INC,John F. Meier,adopt,,8-K,llm,434920,False,group_total,https://www.sec.gov/Archives/edgar/data/902274/000095015202004570/l94638ae8vk.txt
+0000950152-02-004570:03,LIBBEY INC,Kenneth G. Wilkes,adopt,,8-K,llm,434920,False,group_total,https://www.sec.gov/Archives/edgar/data/902274/000095015202004570/l94638ae8vk.txt
+0000950152-02-004570:04,LIBBEY INC,Richard I. Reynolds,adopt,,8-K,llm,434920,False,group_total,https://www.sec.gov/Archives/edgar/data/902274/000095015202004570/l94638ae8vk.txt
+0000950152-02-006383:01,LIBBEY INC,Arthur H. Smith,adopt,,10-Q,llm,434920,False,group_total,https://www.sec.gov/Archives/edgar/data/902274/000095015202006383/l95286ae10vq.txt
+0000950152-02-006383:02,LIBBEY INC,John F. Meier,adopt,,10-Q,llm,434920,False,group_total,https://www.sec.gov/Archives/edgar/data/902274/000095015202006383/l95286ae10vq.txt
+0000950152-02-006383:03,LIBBEY INC,Kenneth G. Wilkes,adopt,,10-Q,llm,434920,False,group_total,https://www.sec.gov/Archives/edgar/data/902274/000095015202006383/l95286ae10vq.txt
+0000950152-02-006383:04,LIBBEY INC,Richard I. Reynolds,adopt,,10-Q,llm,434920,False,group_total,https://www.sec.gov/Archives/edgar/data/902274/000095015202006383/l95286ae10vq.txt
+0000950152-03-004489:01,LIBBEY INC,Arthur H. Smith,adopt,,8-K,llm,312520,True,group_total,https://www.sec.gov/Archives/edgar/data/902274/000095015203004489/l00507aexv99w1.txt
+0000950152-03-004489:02,LIBBEY INC,John F. Meier,adopt,,8-K,llm,312520,True,group_total,https://www.sec.gov/Archives/edgar/data/902274/000095015203004489/l00507aexv99w1.txt
+0000950152-03-004489:03,LIBBEY INC,Kenneth G. Wilkes,adopt,,8-K,llm,312520,True,group_total,https://www.sec.gov/Archives/edgar/data/902274/000095015203004489/l00507aexv99w1.txt
+0000950152-03-004489:04,LIBBEY INC,Richard I. Reynolds,adopt,,8-K,llm,312520,True,group_total,https://www.sec.gov/Archives/edgar/data/902274/000095015203004489/l00507aexv99w1.txt
+0000950156-06-000619:01,BOSTON BEER CO INC,Martin F. Roper,adopt,,8-K,llm,113040,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015606000619/d66145_8k.htm
+0000950156-06-000619:02,BOSTON BEER CO INC,"Pearson C. Cummin, III",adopt,,8-K,llm,113040,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015606000619/d66145_8k.htm
+0000950156-06-000619:03,BOSTON BEER CO INC,William F. Urich,adopt,,8-K,llm,113040,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015606000619/d66145_8k.htm
+0000950156-11-000047:01,BOSTON BEER CO INC,Jean-Michel Valette,adopt,2011-03-24,8-K,llm,50000,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015611000047/d76438_bbc8k.htm
+0000950156-11-000047:02,BOSTON BEER CO INC,Martin F. Roper,adopt,2011-03-24,8-K,llm,50000,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015611000047/d76438_bbc8k.htm
+0000950156-11-000107:01,BOSTON BEER CO INC,John C. Geist,adopt,,8-K,llm,47808,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015611000107/d77269_8k.htm
+0000950156-11-000107:02,BOSTON BEER CO INC,William F. Urich,adopt,,8-K,llm,47808,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015611000107/d77269_8k.htm
+0000950156-12-000014:01,BOSTON BEER CO INC,Jean-Michel Valette,adopt,2012-03-01,8-K,llm,113000,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015612000014/d78472_bbc8k.htm
+0000950156-12-000014:02,BOSTON BEER CO INC,Martin F. Roper,adopt,2012-02-29,8-K,llm,113000,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015612000014/d78472_bbc8k.htm
+0000950156-12-000014:03,BOSTON BEER CO INC,William F. Urich,adopt,2012-02-29,8-K,llm,113000,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015612000014/d78472_bbc8k.htm
+0000950156-12-000017:01,BOSTON BEER CO INC,C. James Koch,adopt,2012-03-09,8-K,llm,65000,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015612000017/d78506_bbc8k.htm
+0000950156-12-000017:02,BOSTON BEER CO INC,"Pearson C. Cummin, III",adopt,2012-03-09,8-K,llm,65000,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015612000017/d78506_bbc8k.htm
+0000950156-12-000051:01,BOSTON BEER CO INC,C. James Koch,adopt,2012-05-17,8-K,llm,54399,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015612000051/d79025_bbc8k.htm
+0000950156-12-000051:02,BOSTON BEER CO INC,John C. Geist,adopt,2012-05-15,8-K,llm,54399,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015612000051/d79025_bbc8k.htm
+0000950156-12-000070:01,BOSTON BEER CO INC,C. James Koch,adopt,2012-08-16,8-K,llm,156975,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015612000070/d79607_bbc8k.htm
+0000950156-12-000070:02,BOSTON BEER CO INC,David A. Grinnell,adopt,2012-08-16,8-K,llm,156975,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015612000070/d79607_bbc8k.htm
+0000950156-12-000070:03,BOSTON BEER CO INC,Kathleen H. Wade,adopt,2012-08-16,8-K,llm,156975,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015612000070/d79607_bbc8k.htm
+0000950156-12-000070:04,BOSTON BEER CO INC,Thomas W. Lance,adopt,2012-08-16,8-K,llm,156975,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015612000070/d79607_bbc8k.htm
+0000950156-12-000070:05,BOSTON BEER CO INC,William F. Urich,adopt,2012-08-16,8-K,llm,156975,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015612000070/d79607_bbc8k.htm
+0000950156-12-000085:01,BOSTON BEER CO INC,C. James Koch,adopt,,8-K,llm,73772,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015612000085/form8knovember10b51plans.htm
+0000950156-12-000085:02,BOSTON BEER CO INC,David A. Grinnell,adopt,,8-K,llm,73772,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015612000085/form8knovember10b51plans.htm
+0000950156-12-000085:03,BOSTON BEER CO INC,Kathleen H. Wade,adopt,,8-K,llm,73772,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015612000085/form8knovember10b51plans.htm
+0000950156-12-000085:04,BOSTON BEER CO INC,"Pearson C. Cummin, III",adopt,,8-K,llm,73772,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015612000085/form8knovember10b51plans.htm
+0000950156-13-000050:01,BOSTON BEER CO INC,David A. Grinnell,adopt,,8-K,llm,7200,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015613000050/form8kmay201310b51plans.htm
+0000950156-13-000050:02,BOSTON BEER CO INC,"Pearson C. Cummin, III",adopt,,8-K,llm,7200,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015613000050/form8kmay201310b51plans.htm
+0000950156-13-000082:01,BOSTON BEER CO INC,Ai-Li Lim,adopt,2013-11-13,8-K,llm,52875,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015613000082/d902136_bbc8k.htm
+0000950156-13-000082:03,BOSTON BEER CO INC,David L. Grinnell,adopt,2013-11-13,8-K,llm,52875,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015613000082/d902136_bbc8k.htm
+0000950156-13-000082:04,BOSTON BEER CO INC,John Geist,adopt,2013-11-13,8-K,llm,52875,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015613000082/d902136_bbc8k.htm
+0000950156-13-000082:05,BOSTON BEER CO INC,Kathleen H. Wade,adopt,2013-11-13,8-K,llm,52875,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015613000082/d902136_bbc8k.htm
+0000950156-13-000082:06,BOSTON BEER CO INC,Thomas W. Lance,adopt,2013-11-13,8-K,llm,52875,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015613000082/d902136_bbc8k.htm
+0000950156-13-000082:07,BOSTON BEER CO INC,William F. Urich,adopt,2013-11-13,8-K,llm,52875,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015613000082/d902136_bbc8k.htm
+0000950156-14-000014:01,BOSTON BEER CO INC,Martin F. Roper,adopt,2014-03-11,8-K,llm,93000,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015614000014/d902786_bbc8k.htm
+0000950156-14-000014:02,BOSTON BEER CO INC,Robert P. Pagano,adopt,2014-03-11,8-K,llm,93000,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015614000014/d902786_bbc8k.htm
+0000950156-14-000060:01,BOSTON BEER CO INC,David L. Grinnell,adopt,2014-08-14,8-K,llm,31689,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015614000060/d903662_bbc8k.htm
+0000950156-14-000060:03,BOSTON BEER CO INC,William F. Urich,adopt,2014-08-08,8-K,llm,31689,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015614000060/d903662_bbc8k.htm
+0000950156-14-000077:02,BOSTON BEER CO INC,John C. Geist,adopt,2014-11-12,8-K,llm,5626,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015614000077/d904210_bbc8k.htm
+0000950156-14-000077:03,BOSTON BEER CO INC,Kathleen H. Wade,adopt,2014-11-12,8-K,llm,5626,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015614000077/d904210_bbc8k.htm
+0000950156-14-000077:04,BOSTON BEER CO INC,"Pearson C. Cummin, III",adopt,2014-11-14,8-K,llm,5626,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015614000077/d904210_bbc8k.htm
+0000950156-15-000006:01,BOSTON BEER CO INC,Ai-Li Lim,adopt,2015-03-11,8-K,llm,211565,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015615000006/d904792_bbc8k.htm
+0000950156-15-000006:02,BOSTON BEER CO INC,C. James Koch,adopt,2015-03-10,8-K,llm,211565,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015615000006/d904792_bbc8k.htm
+0000950156-15-000006:03,BOSTON BEER CO INC,David A. Burwick,adopt,2015-03-09,8-K,llm,211565,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015615000006/d904792_bbc8k.htm
+0000950156-15-000006:04,BOSTON BEER CO INC,Jay Margolis,adopt,2015-03-06,8-K,llm,211565,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015615000006/d904792_bbc8k.htm
+0000950156-15-000006:05,BOSTON BEER CO INC,Kathleen H. Wade,adopt,2015-03-12,8-K,llm,211565,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015615000006/d904792_bbc8k.htm
+0000950156-15-000006:06,BOSTON BEER CO INC,Martin F. Roper,adopt,2015-03-12,8-K,llm,211565,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015615000006/d904792_bbc8k.htm
+0000950156-15-000006:07,BOSTON BEER CO INC,Robert P. Pagano,adopt,2015-03-12,8-K,llm,211565,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015615000006/d904792_bbc8k.htm
+0000950156-15-000021:01,BOSTON BEER CO INC,Jay Margolis,adopt,2015-08-12,8-K,llm,86500,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015615000021/d905540_8k.htm
+0000950156-15-000021:03,BOSTON BEER CO INC,William F. Urich,adopt,2015-08-13,8-K,llm,86500,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000095015615000021/d905540_8k.htm
+0000950170-23-035952:01,Ryerson Holding Corp,Ryerson,adopt,2023-03-02,10-Q,llm,20217000,True,dollars,https://www.sec.gov/Archives/edgar/data/1481582/000095017023035952/ryi-20230630.htm
+0000950170-23-040555:01,"Crescent Capital BDC, Inc.",George Hawley,adopt,,10-Q,xbrl,50000,False,dollars,https://www.sec.gov/Archives/edgar/data/1633336/000095017023040555/ccap-20230630.htm
+0000950170-23-040555:03,"Crescent Capital BDC, Inc.",Jason Breaux,adopt,,10-Q,xbrl,100000,False,dollars,https://www.sec.gov/Archives/edgar/data/1633336/000095017023040555/ccap-20230630.htm
+0000950170-23-056356:01,Ryerson Holding Corp,Ryerson,adopt,2023-08-11,10-Q,llm,25000000,True,dollars,https://www.sec.gov/Archives/edgar/data/1481582/000095017023056356/ryi-20230930.htm
+0000950170-24-025423:01,"SmartRent, Inc.",Daryl Stemm,adopt,2023-11-21,10-K,xbrl,50000,False,dollars,https://www.sec.gov/Archives/edgar/data/1837014/000095017024025423/smrt-20231231.htm
+0000950170-24-025423:02,"SmartRent, Inc.",Daryl Stemm,terminate,2023-12-15,10-K,xbrl,50000,False,dollars,https://www.sec.gov/Archives/edgar/data/1837014/000095017024025423/smrt-20231231.htm
+0000950170-24-038807:01,MARCHEX INC,Edwin Miller,adopt,2023-11-15,10-K,xbrl,50000,True,dollars,https://www.sec.gov/Archives/edgar/data/1224133/000095017024038807/mchx-20231231.htm
+0000950170-24-122734:01,"Commerce.com, Inc.",Brent Bellm,adopt,2024-09-06,10-Q,xbrl,50000,True,dollars,https://www.sec.gov/Archives/edgar/data/1626450/000095017024122734/bigc-20240930.htm
+0000950170-25-066792:03,MKS INC,James A. Schreiner,adopt,2025-03-12,10-Q,xbrl,300000,False,dollars,https://www.sec.gov/Archives/edgar/data/1049502/000095017025066792/mksi-20250331.htm
+0000950172-01-501331:01,ENDO PHARMACEUTICALS HOLDINGS INC,John W. Lyle,adopt,,8-K,llm,85000,False,per_period,https://www.sec.gov/Archives/edgar/data/1100962/000095017201501331/s8kpr.txt
+0001010549-07-001038:01,CUBIC ENERGY INC,Herbert A. Bayer,adopt,2007-12-10,8-K,llm,190000,False,group_total,https://www.sec.gov/Archives/edgar/data/319156/000101054907001038/cubic8k121007.txt
+0001010549-07-001038:02,CUBIC ENERGY INC,Jon S. Ross,adopt,2007-12-10,8-K,llm,190000,False,group_total,https://www.sec.gov/Archives/edgar/data/319156/000101054907001038/cubic8k121007.txt
+0001012870-01-501723:01,VIDAMED INC,Randy D. Lindholm,adopt,,8-K,llm,15000,False,per_period,https://www.sec.gov/Archives/edgar/data/929900/000101287001501723/d8k.txt
+0001019687-02-001150:01,ACACIA RESEARCH CORP,Paul Ryan,terminate,,8-K,llm,4000,False,per_period,https://www.sec.gov/Archives/edgar/data/934549/000101968702001150/acaciares_8k-061102.txt
+0001021408-02-002785:01,MULTILINK TECHNOLOGY CORP,Dr. Richard Nottenburg,terminate,2002-02-25,8-K,llm,100000,True,per_period,https://www.sec.gov/Archives/edgar/data/1114068/000102140802002785/dex991.txt
+0001021408-03-007382:01,MTC TECHNOLOGIES INC,Mr. Solley,terminate,,10-Q,llm,10000,True,per_period,https://www.sec.gov/Archives/edgar/data/1172243/000102140803007382/d10q.htm
+0001024478-24-000107:02,"ROCKWELL AUTOMATION, INC",Isaac R. Woods,adopt,2024-08-26,10-K,xbrl,250000,False,dollars,https://www.sec.gov/Archives/edgar/data/1024478/000102447824000107/rok-20240930.htm
+0001024478-25-000010:08,"ROCKWELL AUTOMATION, INC",Tessa M. Myers,adopt,2024-11-29,10-Q,xbrl,350000,True,dollars,https://www.sec.gov/Archives/edgar/data/1024478/000102447825000010/rok-20241231.htm
+0001024478-25-000083:02,"ROCKWELL AUTOMATION, INC",Cyril Perducat,adopt,2025-05-30,10-Q,xbrl,500000,False,dollars,https://www.sec.gov/Archives/edgar/data/1024478/000102447825000083/rok-20250630.htm
+0001028918-17-000057:01,PACIFIC PREMIER BANCORP INC,Steven R. Gardner,adopt,2017-02-17,8-K,llm,200000,False,dollars,https://www.sec.gov/Archives/edgar/data/1028918/000102891817000057/a8k_ppbixsgx10b5-1xplan.htm
+0001041803-09-000025:01,PRICESMART INC,John M. Heffner,adopt,2009-02-04,8-K,llm,3200,False,per_period,https://www.sec.gov/Archives/edgar/data/1041803/000104180309000025/form8k.htm
+0001041803-09-000025:02,PRICESMART INC,Jose Luis Laparte,adopt,2009-05-11,8-K,llm,10000,False,per_period,https://www.sec.gov/Archives/edgar/data/1041803/000104180309000025/form8k.htm
+0001043382-11-000018:05,SOLUTIA INC,Jeffry N. Quinn,adopt,,8-K/A,llm,12500,True,per_period,https://www.sec.gov/Archives/edgar/data/1043382/000104338211000018/body_8-ka.htm
+0001047469-09-007493:01,Clean Energy Fuels Corp.,Warren I. Mitchell,adopt,2008-12-01,10-Q,llm,2000,True,per_period,https://www.sec.gov/Archives/edgar/data/1368265/000104746909007493/a2193886z10-q.htm
+0001059404-02-000030:01,PATH 1 NETWORK TECHNOLOGIES INC,Dr. Ronald Fellman,adopt,,10-Q,llm,500,False,per_period,https://www.sec.gov/Archives/edgar/data/1059404/000105940402000030/path110q020814.txt
+0001059404-02-000138:01,PATH 1 NETWORK TECHNOLOGIES INC,Dr. Ronald Fellman,adopt,,10-Q,llm,500,False,per_period,https://www.sec.gov/Archives/edgar/data/1059404/000105940402000138/path110q020930.txt
+0001078782-21-000356:01,"Mentor Capital, Inc.",Chet Billingsley,adopt,2021-01-26,10-K,llm,16000,True,per_period,https://www.sec.gov/Archives/edgar/data/1599117/000107878221000356/f10k123120_10k.htm
+0001078782-21-000510:01,AMERICAN BATTERY METALS CORP,Douglas Cole,adopt,2021-04-21,8-K,llm,750000,False,per_period,https://www.sec.gov/Archives/edgar/data/1576873/000107878221000510/f8k052821_8k.htm
+0001078782-21-000510:02,AMERICAN BATTERY METALS CORP,Douglas MacLellan,adopt,2021-04-21,8-K,llm,750000,False,per_period,https://www.sec.gov/Archives/edgar/data/1576873/000107878221000510/f8k052821_8k.htm
+0001078782-21-000510:03,AMERICAN BATTERY METALS CORP,William Hunter,adopt,2021-04-21,8-K,llm,750000,False,per_period,https://www.sec.gov/Archives/edgar/data/1576873/000107878221000510/f8k052821_8k.htm
+0001084717-07-000029:01,PACIFIC CONTINENTAL CORP,Michael Heijer,adopt,2007-11-14,8-K,llm,28500,True,dollars,https://www.sec.gov/Archives/edgar/data/1084717/000108471707000029/pcbkform8-k111407.htm
+0001104659-01-501996:01,HORIZON PHARMACEUTICAL LLC,Michael M. Strage,adopt,2001-06-13,10-Q/A,llm,350,False,per_period,https://www.sec.gov/Archives/edgar/data/1070698/000110465901501996/j1566_10qa.htm
+0001104659-01-501996:02,HORIZON PHARMACEUTICAL LLC,Michael R. Espey,adopt,2001-06-13,10-Q/A,llm,350,False,per_period,https://www.sec.gov/Archives/edgar/data/1070698/000110465901501996/j1566_10qa.htm
+0001104659-03-027740:01,PETCO ANIMAL SUPPLIES INC,Brian K. Devine,adopt,,10-Q,llm,847000,False,group_total,https://www.sec.gov/Archives/edgar/data/888455/000110465903027740/a03-5836_110q.htm
+0001104659-03-027740:02,PETCO ANIMAL SUPPLIES INC,Bruce C. Hall,adopt,,10-Q,llm,847000,False,group_total,https://www.sec.gov/Archives/edgar/data/888455/000110465903027740/a03-5836_110q.htm
+0001104659-03-027740:03,PETCO ANIMAL SUPPLIES INC,Frederick W. Major,adopt,,10-Q,llm,847000,False,group_total,https://www.sec.gov/Archives/edgar/data/888455/000110465903027740/a03-5836_110q.htm
+0001104659-03-027740:04,PETCO ANIMAL SUPPLIES INC,James M. Myers,adopt,,10-Q,llm,847000,False,group_total,https://www.sec.gov/Archives/edgar/data/888455/000110465903027740/a03-5836_110q.htm
+0001104659-03-027740:05,PETCO ANIMAL SUPPLIES INC,Janet D. Mitchell,adopt,,10-Q,llm,847000,False,group_total,https://www.sec.gov/Archives/edgar/data/888455/000110465903027740/a03-5836_110q.htm
+0001104659-03-027740:06,PETCO ANIMAL SUPPLIES INC,Keith G. Martin,adopt,,10-Q,llm,847000,False,group_total,https://www.sec.gov/Archives/edgar/data/888455/000110465903027740/a03-5836_110q.htm
+0001104659-03-027740:07,PETCO ANIMAL SUPPLIES INC,Robert E. Brann,adopt,,10-Q,llm,847000,False,group_total,https://www.sec.gov/Archives/edgar/data/888455/000110465903027740/a03-5836_110q.htm
+0001104659-03-027740:08,PETCO ANIMAL SUPPLIES INC,William M. Woodard,adopt,,10-Q,llm,847000,False,group_total,https://www.sec.gov/Archives/edgar/data/888455/000110465903027740/a03-5836_110q.htm
+0001104659-04-037352:02,PROVIDIAN FINANCIAL CORP,Warren Wilcox,adopt,,8-K,llm,100000,False,per_period,https://www.sec.gov/Archives/edgar/data/1035713/000110465904037352/a04-14101_18k.htm
+0001104659-05-053110:01,PLAINS ALL AMERICAN PIPELINE LP,George Coiner,adopt,2005-11-02,10-Q,llm,170000,False,group_total,https://www.sec.gov/Archives/edgar/data/1070423/000110465905053110/a05-18449_110q.htm
+0001104659-05-053110:02,PLAINS ALL AMERICAN PIPELINE LP,Harry Pefanis,adopt,2005-11-02,10-Q,llm,170000,True,group_total,https://www.sec.gov/Archives/edgar/data/1070423/000110465905053110/a05-18449_110q.htm
+0001104659-05-053110:03,PLAINS ALL AMERICAN PIPELINE LP,Phil Kramer,adopt,2005-11-02,10-Q,llm,170000,False,group_total,https://www.sec.gov/Archives/edgar/data/1070423/000110465905053110/a05-18449_110q.htm
+0001104659-06-056952:01,UNITED THERAPEUTICS CORP,Bina Aspen Rothblatt,terminate,2006-08-18,8-K,llm,2000,False,per_period,https://www.sec.gov/Archives/edgar/data/1082554/000110465906056952/a06-18480_18k.htm
+0001104659-06-078765:01,"iPCS, INC",Alan G. Morse,adopt,,8-K,llm,281000,False,group_total,https://www.sec.gov/Archives/edgar/data/1108727/000110465906078765/a06-24809_1ex99d1.htm
+0001104659-06-078765:02,"iPCS, INC",Craig A. Kinley,adopt,,8-K,llm,281000,False,group_total,https://www.sec.gov/Archives/edgar/data/1108727/000110465906078765/a06-24809_1ex99d1.htm
+0001104659-06-078765:03,"iPCS, INC","Edmund L. Quatmann, Jr.",adopt,,8-K,llm,281000,False,group_total,https://www.sec.gov/Archives/edgar/data/1108727/000110465906078765/a06-24809_1ex99d1.htm
+0001104659-06-078765:04,"iPCS, INC",John J. Peterman,adopt,,8-K,llm,281000,False,group_total,https://www.sec.gov/Archives/edgar/data/1108727/000110465906078765/a06-24809_1ex99d1.htm
+0001104659-06-078765:05,"iPCS, INC",Patricia M. Greteman,adopt,,8-K,llm,281000,False,group_total,https://www.sec.gov/Archives/edgar/data/1108727/000110465906078765/a06-24809_1ex99d1.htm
+0001104659-06-078765:06,"iPCS, INC","Stebbins B. Chandor, Jr.",adopt,,8-K,llm,281000,False,group_total,https://www.sec.gov/Archives/edgar/data/1108727/000110465906078765/a06-24809_1ex99d1.htm
+0001104659-06-078765:07,"iPCS, INC",Timothy M. Yager,adopt,,8-K,llm,281000,False,group_total,https://www.sec.gov/Archives/edgar/data/1108727/000110465906078765/a06-24809_1ex99d1.htm
+0001104659-07-004539:01,Paramount Acquisition Corp,J. Jay Lobell,adopt,,8-K,llm,1000000,False,group_total,https://www.sec.gov/Archives/edgar/data/1330487/000110465907004539/a07-2611_18k.htm
+0001104659-07-004539:02,Paramount Acquisition Corp,Dr. Lindsay Rosenwald,adopt,,8-K,llm,1000000,False,group_total,https://www.sec.gov/Archives/edgar/data/1330487/000110465907004539/a07-2611_18k.htm
+0001104659-07-049160:02,"ITERIS, INC.",Francis Memole,adopt,,10-K,llm,150000,False,group_total,https://www.sec.gov/Archives/edgar/data/350868/000110465907049160/a07-16543_110k.htm
+0001104659-07-049160:03,"ITERIS, INC.",Greg McKhann,adopt,,10-K,llm,150000,False,group_total,https://www.sec.gov/Archives/edgar/data/350868/000110465907049160/a07-16543_110k.htm
+0001104659-07-085781:01,"iPCS, INC",Conrad J. Hunter,adopt,,8-K,llm,113000,True,group_total,https://www.sec.gov/Archives/edgar/data/1108727/000110465907085781/a07-30313_18k.htm
+0001104659-07-085781:02,"iPCS, INC",John J. Peterman,adopt,,8-K,llm,113000,True,group_total,https://www.sec.gov/Archives/edgar/data/1108727/000110465907085781/a07-30313_18k.htm
+0001104659-07-085781:03,"iPCS, INC",Timothy M. Yager,adopt,,8-K,llm,113000,True,group_total,https://www.sec.gov/Archives/edgar/data/1108727/000110465907085781/a07-30313_18k.htm
+0001104659-08-015859:01,HF FINANCIAL CORP,Darrel L. Posegate,adopt,2008-02-29,8-K,llm,8061,False,group_total,https://www.sec.gov/Archives/edgar/data/881790/000110465908015859/a08-7197_18k.htm
+0001104659-08-015859:02,HF FINANCIAL CORP,David A. Brown,adopt,2008-02-29,8-K,llm,8061,False,group_total,https://www.sec.gov/Archives/edgar/data/881790/000110465908015859/a08-7197_18k.htm
+0001104659-08-015859:03,HF FINANCIAL CORP,Natalie A. Solberg,adopt,2008-02-29,8-K,llm,8061,False,group_total,https://www.sec.gov/Archives/edgar/data/881790/000110465908015859/a08-7197_18k.htm
+0001104659-08-017322:02,FLUOR CORP,Alan L. Boeckmann,adopt,2008-03-12,8-K,llm,20000,True,per_period,https://www.sec.gov/Archives/edgar/data/1124198/000110465908017322/a08-7792_18k.htm
+0001104659-08-077630:01,CUBIC ENERGY INC,Herbert A. Bayer,adopt,2008-12-16,8-K,llm,210000,False,group_total,https://www.sec.gov/Archives/edgar/data/319156/000110465908077630/a08-30667_18k.htm
+0001104659-08-077630:02,CUBIC ENERGY INC,Jon S. Ross,adopt,2008-12-16,8-K,llm,210000,False,group_total,https://www.sec.gov/Archives/edgar/data/319156/000110465908077630/a08-30667_18k.htm
+0001104659-09-014700:01,HF FINANCIAL CORP,Brent R. Olthoff,adopt,2009-02-27,8-K,llm,6445,False,group_total,https://www.sec.gov/Archives/edgar/data/881790/000110465909014700/a09-6834_18k.htm
+0001104659-09-014700:02,HF FINANCIAL CORP,Darrel L. Posegate,adopt,2009-02-27,8-K,llm,6445,True,group_total,https://www.sec.gov/Archives/edgar/data/881790/000110465909014700/a09-6834_18k.htm
+0001104659-09-014700:03,HF FINANCIAL CORP,David A. Brown,adopt,2009-02-27,8-K,llm,6445,False,group_total,https://www.sec.gov/Archives/edgar/data/881790/000110465909014700/a09-6834_18k.htm
+0001104659-09-014700:04,HF FINANCIAL CORP,Mary F. Hitzemann,adopt,2009-02-27,8-K,llm,6445,False,group_total,https://www.sec.gov/Archives/edgar/data/881790/000110465909014700/a09-6834_18k.htm
+0001104659-09-014700:05,HF FINANCIAL CORP,Michael Westberg,adopt,2009-02-27,8-K,llm,6445,False,group_total,https://www.sec.gov/Archives/edgar/data/881790/000110465909014700/a09-6834_18k.htm
+0001104659-09-014700:06,HF FINANCIAL CORP,Natalie A. Sundvold,adopt,2009-02-27,8-K,llm,6445,False,group_total,https://www.sec.gov/Archives/edgar/data/881790/000110465909014700/a09-6834_18k.htm
+0001104659-10-005459:01,HF FINANCIAL CORP,Brent R. Olthoff,adopt,2010-02-05,8-K,llm,6120,True,group_total,https://www.sec.gov/Archives/edgar/data/881790/000110465910005459/a10-3221_18k.htm
+0001104659-10-005459:02,HF FINANCIAL CORP,Darrel L. Posegate,adopt,2010-02-05,8-K,llm,6120,True,group_total,https://www.sec.gov/Archives/edgar/data/881790/000110465910005459/a10-3221_18k.htm
+0001104659-10-005459:03,HF FINANCIAL CORP,David A. Brown,adopt,2010-02-05,8-K,llm,6120,True,group_total,https://www.sec.gov/Archives/edgar/data/881790/000110465910005459/a10-3221_18k.htm
+0001104659-10-005459:04,HF FINANCIAL CORP,Mary F. Hitzemann,adopt,2010-02-05,8-K,llm,6120,True,group_total,https://www.sec.gov/Archives/edgar/data/881790/000110465910005459/a10-3221_18k.htm
+0001104659-10-005459:05,HF FINANCIAL CORP,Michael Westberg,adopt,2010-02-05,8-K,llm,6120,True,group_total,https://www.sec.gov/Archives/edgar/data/881790/000110465910005459/a10-3221_18k.htm
+0001104659-10-005459:06,HF FINANCIAL CORP,Natalie A. Sundvold,adopt,2010-02-05,8-K,llm,6120,True,group_total,https://www.sec.gov/Archives/edgar/data/881790/000110465910005459/a10-3221_18k.htm
+0001104659-10-034822:01,"Willdan Group, Inc.",Linda L. Heil,adopt,2010-06-18,8-K,llm,20000,False,per_period,https://www.sec.gov/Archives/edgar/data/1370450/000110465910034822/a10-12314_18k.htm
+0001104659-10-059629:01,NORTHERN TECHNOLOGIES INTERNATIONAL CORP,Inter Alia,adopt,,10-K,llm,5000,True,per_period,https://www.sec.gov/Archives/edgar/data/875582/000110465910059629/a10-21679_110k.htm
+0001104659-10-060026:02,PRICELINE COM INC,Jeffery H. Boyd,adopt,2010-11-22,8-K,llm,2000,False,per_period,https://www.sec.gov/Archives/edgar/data/1075531/000110465910060026/a10-21810_18k.htm
+0001104659-11-066120:01,"Willdan Group, Inc.",Linda L. Heil,adopt,2011-11-22,8-K,llm,20000,False,per_period,https://www.sec.gov/Archives/edgar/data/1370450/000110465911066120/a11-30086_18k.htm
+0001104659-11-071782:01,Clean Energy Fuels Corp.,Andrew J. Littlefair,adopt,,8-K,llm,1060318,False,group_total,https://www.sec.gov/Archives/edgar/data/1368265/000110465911071782/a11-32438_18k.htm
+0001104659-11-071782:02,Clean Energy Fuels Corp.,Barclay Corbus,adopt,,8-K,llm,1060318,False,group_total,https://www.sec.gov/Archives/edgar/data/1368265/000110465911071782/a11-32438_18k.htm
+0001104659-11-071782:03,Clean Energy Fuels Corp.,James N. Harger,adopt,,8-K,llm,1060318,False,group_total,https://www.sec.gov/Archives/edgar/data/1368265/000110465911071782/a11-32438_18k.htm
+0001104659-11-071782:04,Clean Energy Fuels Corp.,Mitchell W. Pratt,adopt,,8-K,llm,1060318,False,group_total,https://www.sec.gov/Archives/edgar/data/1368265/000110465911071782/a11-32438_18k.htm
+0001104659-11-071782:05,Clean Energy Fuels Corp.,Warren I. Mitchell,adopt,,8-K,llm,1060318,False,group_total,https://www.sec.gov/Archives/edgar/data/1368265/000110465911071782/a11-32438_18k.htm
+0001104659-16-102990:01,INSMED Inc,William H. Lewis,terminate,,8-K,llm,50000,True,per_period,https://www.sec.gov/Archives/edgar/data/1104506/000110465916102990/a16-5486_18k.htm
+0001107694-09-000031:04,"RACKSPACE HOSTING, INC.",Lanham Napier,adopt,,8-K,llm,350000,False,dollars,https://www.sec.gov/Archives/edgar/data/1107694/000110769409000031/rax8k-1209.htm
+0001109355-01-500033:04,MULTILINK TECHNOLOGY CORP,Richard Nottenburg,adopt,,8-K,llm,100000,False,per_period,https://www.sec.gov/Archives/edgar/data/1114068/000110935501500033/pressrlse.txt
+0001109355-01-500084:01,ACACIA RESEARCH CORP,Paul Ryan,adopt,,8-K,llm,4000,False,per_period,https://www.sec.gov/Archives/edgar/data/934549/000110935501500084/form8-k122101.txt
+0001110803-24-000010:01,"ILLUMINA, INC.",Caroline Dorsa,adopt,2023-11-16,10-K,xbrl,200000,False,dollars,https://www.sec.gov/Archives/edgar/data/1110803/000111080324000010/ilmn-20231231.htm
+0001110803-24-000010:02,"ILLUMINA, INC.",Jacob Thaysen,adopt,2023-11-22,10-K,xbrl,1000000,False,dollars,https://www.sec.gov/Archives/edgar/data/1110803/000111080324000010/ilmn-20231231.htm
+0001116502-02-002064:01,SFBC INTERNATIONAL INC,Mr. Arnold Hantman,adopt,,8-K,llm,25000,False,per_period,https://www.sec.gov/Archives/edgar/data/1089542/000111650202002064/sfbc8k.txt
+0001116502-02-002064:02,SFBC INTERNATIONAL INC,Dr. Lisa Krinsky,adopt,,8-K,llm,50000,False,per_period,https://www.sec.gov/Archives/edgar/data/1089542/000111650202002064/sfbc8k.txt
+0001124140-23-000082:01,EXACT SCIENCES CORP,Brian Baranick,adopt,2023-05-24,10-Q,xbrl,260000,False,dollars,https://www.sec.gov/Archives/edgar/data/1124140/000112414023000082/exas-20230630.htm
+0001136893-24-000015:01,"Fidelity National Information Services, Inc.",Mr. Jeffrey Goldstein,adopt,2023-11-16,10-K,xbrl,220000,False,dollars,https://www.sec.gov/Archives/edgar/data/1136893/000113689324000015/fis-20231231.htm
+0001136893-25-000117:01,"Fidelity National Information Services, Inc.",Ms. Caroline Tsai,adopt,2025-05-29,10-Q,xbrl,500000,False,dollars,https://www.sec.gov/Archives/edgar/data/1136893/000113689325000117/fis-20250630.htm
+0001140003-05-000016:01,PREMIER DEVELOPMENT & INVESTMENT INC,Andrew L. Jones,adopt,2005-04-15,8-K,llm,2000,False,per_period,https://www.sec.gov/Archives/edgar/data/1140003/000114000305000016/doc1.txt
+0001144204-06-030364:01,Answers CORP,Bob,adopt,,8-K,llm,4000,True,per_period,https://www.sec.gov/Archives/edgar/data/1283073/000114420406030364/v048606_ex99-2.htm
+0001144204-06-030364:02,Answers CORP,Jeff Schneiderman,adopt,,8-K,llm,1500,False,per_period,https://www.sec.gov/Archives/edgar/data/1283073/000114420406030364/v048606_ex99-2.htm
+0001144204-06-030364:03,Answers CORP,Steve Steinberg,adopt,,8-K,llm,2500,False,per_period,https://www.sec.gov/Archives/edgar/data/1283073/000114420406030364/v048606_ex99-2.htm
+0001144204-07-031264:01,"IONATRON, INC.",Joseph C. Hayden,adopt,2007-06-11,8-K,llm,800000,False,per_period,https://www.sec.gov/Archives/edgar/data/879911/000114420407031264/v078074_8-k.htm
+0001144204-07-031264:02,"IONATRON, INC.",Stephen McCahon,adopt,2007-06-11,8-K,llm,800000,False,per_period,https://www.sec.gov/Archives/edgar/data/879911/000114420407031264/v078074_8-k.htm
+0001144204-07-068084:01,ICAD INC,"Maha Sallam, PhD",adopt,2007-12-14,8-K,llm,30000,False,per_period,https://www.sec.gov/Archives/edgar/data/749660/000114420407068084/v097622_8k.htm
+0001144204-11-023921:01,"La Cortez Energy, Inc.",Nadine C. Smith,adopt,2011-04-25,8-K,llm,20000,False,per_period,https://www.sec.gov/Archives/edgar/data/1368964/000114420411023921/v219671_8k.htm
+0001144204-13-017605:01,"MMA Capital Holdings, LLC",Michael L. Falcone,adopt,2012-12-28,10-K,llm,100000,False,dollars,https://www.sec.gov/Archives/edgar/data/1003201/000114420413017605/v336863_10k.htm
+0001144204-15-066187:01,IMMUNE PHARMACEUTICALS INC,Dr. Daniel G. Teper,adopt,2015-09-15,10-Q,llm,250000,False,dollars,https://www.sec.gov/Archives/edgar/data/1208261/000114420415066187/v424216_10q.htm
+0001157523-05-001573:01,COMPASS MINERALS INTERNATIONAL INC,Keith Clark,adopt,,8-K,llm,12769,True,per_period,https://www.sec.gov/Archives/edgar/data/1227654/000115752305001573/a4825422ex991.txt
+0001157523-05-001573:03,COMPASS MINERALS INTERNATIONAL INC,Rodney Underdown,adopt,,8-K,llm,3500,True,per_period,https://www.sec.gov/Archives/edgar/data/1227654/000115752305001573/a4825422ex991.txt
+0001157523-07-003838:01,COURIER CORP,Edward J. Hoff,adopt,,8-K,llm,128000,True,group_total,https://www.sec.gov/Archives/edgar/data/25212/000115752307003838/a5382446ex99_1.txt
+0001157523-07-003838:02,COURIER CORP,James F. Conway III,adopt,,8-K,llm,128000,True,group_total,https://www.sec.gov/Archives/edgar/data/25212/000115752307003838/a5382446ex99_1.txt
+0001157523-07-003838:03,COURIER CORP,Kathleen Foley Curley,adopt,,8-K,llm,128000,True,group_total,https://www.sec.gov/Archives/edgar/data/25212/000115752307003838/a5382446ex99_1.txt
+0001157523-07-003838:04,COURIER CORP,Peter M. Folger,adopt,,8-K,llm,128000,True,group_total,https://www.sec.gov/Archives/edgar/data/25212/000115752307003838/a5382446ex99_1.txt
+0001157523-07-003838:05,COURIER CORP,"Robert P. Story, Jr.",adopt,,8-K,llm,128000,True,group_total,https://www.sec.gov/Archives/edgar/data/25212/000115752307003838/a5382446ex99_1.txt
+0001157523-10-007261:02,URANIUM RESOURCES INC /DE/,Mark S. Pelizza,adopt,,8-K,llm,942292,False,group_total,https://www.sec.gov/Archives/edgar/data/839470/000115752310007261/a6542145ex99_1.htm
+0001157523-10-007261:04,URANIUM RESOURCES INC /DE/,Mathew F. Lueras,adopt,,8-K,llm,942292,False,group_total,https://www.sec.gov/Archives/edgar/data/839470/000115752310007261/a6542145ex99_1.htm
+0001157523-10-007261:06,URANIUM RESOURCES INC /DE/,Paul K. Willmott,adopt,,8-K,llm,942292,False,group_total,https://www.sec.gov/Archives/edgar/data/839470/000115752310007261/a6542145ex99_1.htm
+0001157523-10-007261:08,URANIUM RESOURCES INC /DE/,Richard A. Van Horn,adopt,,8-K,llm,942292,False,group_total,https://www.sec.gov/Archives/edgar/data/839470/000115752310007261/a6542145ex99_1.htm
+0001157523-10-007261:10,URANIUM RESOURCES INC /DE/,Thomas H. Ehrlich,adopt,,8-K,llm,942292,False,group_total,https://www.sec.gov/Archives/edgar/data/839470/000115752310007261/a6542145ex99_1.htm
+0001167966-05-001598:01,"MobileSmith, Inc.",Smart Online officers and key employees,adopt,,10-Q,llm,650,True,per_period,https://www.sec.gov/Archives/edgar/data/1113513/000116796605001598/t8130_10q.htm
+0001169232-05-001088:01,ANGIODYNAMICS INC,David P. Meyers,adopt,,8-K,llm,110000,True,per_period,https://www.sec.gov/Archives/edgar/data/1275187/000116923205001088/d62502_8-k.htm
+0001169232-05-002445:01,EZ EM INC,David P. Meyers,adopt,2005-04-13,8-K,llm,107000,False,per_period,https://www.sec.gov/Archives/edgar/data/727008/000116923205002445/d63679_8k.htm
+0001171843-03-000164:01,TOTAL ENTERTAINMENT RESTAURANT CORP,"C. Wells Hall, III",adopt,,8-K,llm,161000,False,group_total,https://www.sec.gov/Archives/edgar/data/1035374/000117184303000164/f8k_coversheet.htm
+0001171843-03-000164:02,TOTAL ENTERTAINMENT RESTAURANT CORP,Gary M. Judd,adopt,,8-K,llm,161000,False,group_total,https://www.sec.gov/Archives/edgar/data/1035374/000117184303000164/f8k_coversheet.htm
+0001171843-03-000164:03,TOTAL ENTERTAINMENT RESTAURANT CORP,James K. Zielke,adopt,,8-K,llm,161000,False,group_total,https://www.sec.gov/Archives/edgar/data/1035374/000117184303000164/f8k_coversheet.htm
+0001171843-03-000164:04,TOTAL ENTERTAINMENT RESTAURANT CORP,Kenneth J. Syvarth,adopt,,8-K,llm,161000,False,group_total,https://www.sec.gov/Archives/edgar/data/1035374/000117184303000164/f8k_coversheet.htm
+0001171843-03-000164:05,TOTAL ENTERTAINMENT RESTAURANT CORP,Steven M. Johnson,adopt,,8-K,llm,161000,False,group_total,https://www.sec.gov/Archives/edgar/data/1035374/000117184303000164/f8k_coversheet.htm
+0001171843-04-000347:01,TOTAL ENTERTAINMENT RESTAURANT CORP,Gary M. Judd,adopt,,8-K,llm,79000,False,group_total,https://www.sec.gov/Archives/edgar/data/1035374/000117184304000347/f8k_11162004.htm
+0001171843-04-000347:02,TOTAL ENTERTAINMENT RESTAURANT CORP,James K. Zielke,adopt,,8-K,llm,79000,False,group_total,https://www.sec.gov/Archives/edgar/data/1035374/000117184304000347/f8k_11162004.htm
+0001171843-04-000347:03,TOTAL ENTERTAINMENT RESTAURANT CORP,Kenneth J. Syvarth,adopt,,8-K,llm,79000,False,group_total,https://www.sec.gov/Archives/edgar/data/1035374/000117184304000347/f8k_11162004.htm
+0001171843-04-000347:04,TOTAL ENTERTAINMENT RESTAURANT CORP,Steven M. Johnson,adopt,,8-K,llm,79000,False,group_total,https://www.sec.gov/Archives/edgar/data/1035374/000117184304000347/f8k_11162004.htm
+0001181431-06-040955:01,AMERICAS CARMART INC,"T.J. (""Skip"") Falgout, III",adopt,2006-07-07,8-K,llm,2500,False,per_period,https://www.sec.gov/Archives/edgar/data/799850/000118143106040955/rrd123737.htm
+0001181431-10-013644:01,INFOSPACE INC,Eric Emans,adopt,2010-02-26,8-K,llm,266948,False,group_total,https://www.sec.gov/Archives/edgar/data/1068875/000118143110013644/rrd268191.htm
+0001181431-10-013644:02,INFOSPACE INC,John Rodkin,adopt,2010-02-26,8-K,llm,266948,False,group_total,https://www.sec.gov/Archives/edgar/data/1068875/000118143110013644/rrd268191.htm
+0001181431-10-013644:03,INFOSPACE INC,Leo Chang,adopt,2010-02-26,8-K,llm,266948,False,group_total,https://www.sec.gov/Archives/edgar/data/1068875/000118143110013644/rrd268191.htm
+0001181431-10-013644:04,INFOSPACE INC,Michael Glover,adopt,2010-02-26,8-K,llm,266948,False,group_total,https://www.sec.gov/Archives/edgar/data/1068875/000118143110013644/rrd268191.htm
+0001181431-10-063565:01,Douglas Emmett Inc,Dan A. Emmett,adopt,2010-12-22,8-K,llm,140000,True,per_period,https://www.sec.gov/Archives/edgar/data/1364250/000118143110063565/rrd295367.htm
+0001181431-12-066930:01,Douglas Emmett Inc,Dan A. Emmett,adopt,2012-12-18,8-K,llm,140000,False,per_period,https://www.sec.gov/Archives/edgar/data/1364250/000118143112066930/rrd364768.htm
+0001188112-06-002076:01,"MobileSmith, Inc.","Ten of our officers and employees, including our Chief Executive Officer",adopt,,10-K,llm,650,True,per_period,https://www.sec.gov/Archives/edgar/data/1113513/000118811206002076/t10901_10k.htm
+0001188112-07-000445:01,THERAGENICS CORP,Patrick J. Ferguson,adopt,,8-K,llm,50000,False,per_period,https://www.sec.gov/Archives/edgar/data/795551/000118811207000445/t13063_8k.htm
+0001188112-09-002675:01,HEALTH DISCOVERY CORP,Dr. Stephen Barnhill,adopt,2009-12-30,8-K,llm,975000,False,per_period,https://www.sec.gov/Archives/edgar/data/1141788/000118811209002675/t66902_8k.htm
+0001193125-03-033021:01,"Coca-Cola Consolidated, Inc.","J. Frank Harrison, Jr.",adopt,,10-Q,llm,250000,False,group_total,https://www.sec.gov/Archives/edgar/data/317540/000119312503033021/d10q.htm
+0001193125-03-033021:02,"Coca-Cola Consolidated, Inc.","J. Frank Harrison, III",adopt,,10-Q,llm,250000,False,group_total,https://www.sec.gov/Archives/edgar/data/317540/000119312503033021/d10q.htm
+0001193125-04-000337:01,BIO IMAGING TECHNOLOGIES INC,"David E. Nowicki, D.M.D.",adopt,,8-K,llm,5000,True,per_period,https://www.sec.gov/Archives/edgar/data/822418/000119312504000337/d8k.htm
+0001193125-04-000337:02,BIO IMAGING TECHNOLOGIES INC,David M. Stack,adopt,,8-K,llm,6750,False,per_period,https://www.sec.gov/Archives/edgar/data/822418/000119312504000337/d8k.htm
+0001193125-04-000337:03,BIO IMAGING TECHNOLOGIES INC,"James A. Taylor, Ph.D.",adopt,,8-K,llm,2000,True,per_period,https://www.sec.gov/Archives/edgar/data/822418/000119312504000337/d8k.htm
+0001193125-04-001590:01,OPSWARE INC,Benjamin Horowitz,adopt,,8-K,llm,204000,False,per_period,https://www.sec.gov/Archives/edgar/data/1100813/000119312504001590/d8k.htm
+0001193125-04-016608:01,AQUANTIVE INC,Nicolas J. Hanauer,adopt,2004-02-06,8-K,llm,15000,False,per_period,https://www.sec.gov/Archives/edgar/data/1071806/000119312504016608/d8k.htm
+0001193125-04-035323:01,SRI SURGICAL EXPRESS INC,James T. Boosales,adopt,2004-03-05,8-K,llm,4000,True,per_period,https://www.sec.gov/Archives/edgar/data/1014041/000119312504035323/d8k.htm
+0001193125-04-088173:01,QUADRAMED CORP,Dean A. Souleles,adopt,,8-K,llm,110000,True,group_total,https://www.sec.gov/Archives/edgar/data/1018833/000119312504088173/d8k.htm
+0001193125-04-088173:02,QUADRAMED CORP,Lawrence P. English,adopt,,8-K,llm,110000,True,group_total,https://www.sec.gov/Archives/edgar/data/1018833/000119312504088173/d8k.htm
+0001193125-04-088173:03,QUADRAMED CORP,Michael S. Wilstead,adopt,,8-K,llm,110000,True,group_total,https://www.sec.gov/Archives/edgar/data/1018833/000119312504088173/d8k.htm
+0001193125-04-101409:01,"DESTINATION XL GROUP, INC.",Seymour Holtzman,modify,,10-Q,llm,150000,False,per_period,https://www.sec.gov/Archives/edgar/data/813298/000119312504101409/d10q.htm
+0001193125-04-158791:01,LOOKSMART LTD,Evan Thornley,adopt,,8-K,llm,125000,True,per_period,https://www.sec.gov/Archives/edgar/data/1077866/000119312504158791/d8k.htm
+0001193125-04-158791:02,LOOKSMART LTD,Tracey Ellery,adopt,,8-K,llm,125000,True,per_period,https://www.sec.gov/Archives/edgar/data/1077866/000119312504158791/d8k.htm
+0001193125-04-208813:01,PETCO ANIMAL SUPPLIES INC,Brian K. Devine,adopt,,10-Q,llm,809200,False,group_total,https://www.sec.gov/Archives/edgar/data/888455/000119312504208813/d10q.htm
+0001193125-04-208813:02,PETCO ANIMAL SUPPLIES INC,Bruce C. Hall,adopt,,10-Q,llm,809200,False,group_total,https://www.sec.gov/Archives/edgar/data/888455/000119312504208813/d10q.htm
+0001193125-04-208813:03,PETCO ANIMAL SUPPLIES INC,Frederick W. Major,adopt,,10-Q,llm,809200,False,group_total,https://www.sec.gov/Archives/edgar/data/888455/000119312504208813/d10q.htm
+0001193125-04-208813:04,PETCO ANIMAL SUPPLIES INC,James M. Myers,adopt,,10-Q,llm,809200,False,group_total,https://www.sec.gov/Archives/edgar/data/888455/000119312504208813/d10q.htm
+0001193125-04-208813:05,PETCO ANIMAL SUPPLIES INC,Janet D. Mitchell,adopt,,10-Q,llm,809200,False,group_total,https://www.sec.gov/Archives/edgar/data/888455/000119312504208813/d10q.htm
+0001193125-04-208813:06,PETCO ANIMAL SUPPLIES INC,Keith G. Martin,adopt,,10-Q,llm,809200,False,group_total,https://www.sec.gov/Archives/edgar/data/888455/000119312504208813/d10q.htm
+0001193125-04-208813:07,PETCO ANIMAL SUPPLIES INC,Razia Richter,adopt,,10-Q,llm,809200,False,group_total,https://www.sec.gov/Archives/edgar/data/888455/000119312504208813/d10q.htm
+0001193125-04-208813:08,PETCO ANIMAL SUPPLIES INC,William M. Woodard,adopt,,10-Q,llm,809200,True,group_total,https://www.sec.gov/Archives/edgar/data/888455/000119312504208813/d10q.htm
+0001193125-05-166878:01,ISC8 INC. /DE,Dr. Mel Brashears,adopt,,10-Q,llm,40000,True,per_period,https://www.sec.gov/Archives/edgar/data/357108/000119312505166878/d10q.htm
+0001193125-05-182201:01,PETCO ANIMAL SUPPLIES INC,Brian K. Devine,adopt,,10-Q,llm,805200,False,group_total,https://www.sec.gov/Archives/edgar/data/888455/000119312505182201/d10q.htm
+0001193125-05-182201:02,PETCO ANIMAL SUPPLIES INC,Bruce C. Hall,adopt,,10-Q,llm,805200,False,group_total,https://www.sec.gov/Archives/edgar/data/888455/000119312505182201/d10q.htm
+0001193125-05-182201:03,PETCO ANIMAL SUPPLIES INC,Frederick W. Major,adopt,,10-Q,llm,805200,False,group_total,https://www.sec.gov/Archives/edgar/data/888455/000119312505182201/d10q.htm
+0001193125-05-182201:04,PETCO ANIMAL SUPPLIES INC,James M. Myers,adopt,,10-Q,llm,805200,False,group_total,https://www.sec.gov/Archives/edgar/data/888455/000119312505182201/d10q.htm
+0001193125-05-182201:05,PETCO ANIMAL SUPPLIES INC,Janet D. Mitchell,adopt,,10-Q,llm,805200,False,group_total,https://www.sec.gov/Archives/edgar/data/888455/000119312505182201/d10q.htm
+0001193125-05-182201:06,PETCO ANIMAL SUPPLIES INC,Keith G. Martin,adopt,,10-Q,llm,805200,False,group_total,https://www.sec.gov/Archives/edgar/data/888455/000119312505182201/d10q.htm
+0001193125-05-182201:07,PETCO ANIMAL SUPPLIES INC,Razia Richter,adopt,,10-Q,llm,805200,False,group_total,https://www.sec.gov/Archives/edgar/data/888455/000119312505182201/d10q.htm
+0001193125-05-182201:08,PETCO ANIMAL SUPPLIES INC,William M. Woodard,adopt,,10-Q,llm,805200,False,group_total,https://www.sec.gov/Archives/edgar/data/888455/000119312505182201/d10q.htm
+0001193125-05-213308:01,RYERSON TULL INC /DE/,Gary J. Niederpruem,adopt,,8-K,llm,270000,False,shares_kept,https://www.sec.gov/Archives/edgar/data/790528/000119312505213308/dex991.htm
+0001193125-05-213308:02,RYERSON TULL INC /DE/,Jay M. Gratz,adopt,,8-K,llm,315167,False,shares_kept,https://www.sec.gov/Archives/edgar/data/790528/000119312505213308/dex991.htm
+0001193125-05-213308:03,RYERSON TULL INC /DE/,Neil S. Novich,adopt,,8-K,llm,750000,False,shares_kept,https://www.sec.gov/Archives/edgar/data/790528/000119312505213308/dex991.htm
+0001193125-06-117341:01,ISC8 INC. /DE,Dr. Mel Brashears,modify,,10-Q,llm,40000,True,per_period,https://www.sec.gov/Archives/edgar/data/357108/000119312506117341/d10q.htm
+0001193125-06-120088:02,"InfuSystem Holdings, Inc",Certain of our directors and officers,adopt,,10-Q,llm,1000000,True,dollars,https://www.sec.gov/Archives/edgar/data/1337013/000119312506120088/d10q.htm
+0001193125-06-129162:01,AXESSTEL INC,Mike H.P. Kwon,modify,2006-06-13,8-K,llm,10000,False,per_period,https://www.sec.gov/Archives/edgar/data/1092492/000119312506129162/d8k.htm
+0001193125-06-257290:01,NOVATEL WIRELESS INC,Robert M. Hadley,adopt,2006-12-15,8-K,llm,475000,False,group_total,https://www.sec.gov/Archives/edgar/data/1022652/000119312506257290/d8k.htm
+0001193125-06-257290:02,NOVATEL WIRELESS INC,Slim S. Souissi,adopt,2006-12-15,8-K,llm,475000,False,group_total,https://www.sec.gov/Archives/edgar/data/1022652/000119312506257290/d8k.htm
+0001193125-06-260481:01,AXESSTEL INC,Mike H.P. Kwon,modify,2006-12-26,8-K,llm,15000,False,per_period,https://www.sec.gov/Archives/edgar/data/1092492/000119312506260481/d8k.htm
+0001193125-07-146721:01,SPARK NETWORKS PLC,David E. Siminoff,adopt,2007-03-06,8-K,llm,50000,False,per_period,https://www.sec.gov/Archives/edgar/data/1314475/000119312507146721/d8k.htm
+0001193125-07-239714:01,ODYSSEY MARINE EXPLORATION INC,David A. Morris,adopt,2007-11-07,8-K,llm,120000,True,dollars,https://www.sec.gov/Archives/edgar/data/798528/000119312507239714/d8k.htm
+0001193125-09-117345:01,FMC CORP,William G. Walter,adopt,2009-05-20,8-K,llm,40000,True,per_period,https://www.sec.gov/Archives/edgar/data/37785/000119312509117345/d8k.htm
+0001193125-10-030601:01,"Ascent Solar Technologies, Inc.","Mohan Misra, Ph.D.",adopt,,8-K,llm,188000,True,group_total,https://www.sec.gov/Archives/edgar/data/1350102/000119312510030601/d8k.htm
+0001193125-10-030601:02,"Ascent Solar Technologies, Inc.",Ron Eller,adopt,,8-K,llm,188000,True,group_total,https://www.sec.gov/Archives/edgar/data/1350102/000119312510030601/d8k.htm
+0001193125-10-030601:03,"Ascent Solar Technologies, Inc.","T.W. Fraser Russell, Ph.D.",adopt,,8-K,llm,188000,True,group_total,https://www.sec.gov/Archives/edgar/data/1350102/000119312510030601/d8k.htm
+0001193125-10-262155:02,"CarParts.com, Inc.",Shane Evangelist,adopt,,10-Q,llm,1010100,False,dollars,https://www.sec.gov/Archives/edgar/data/1378950/000119312510262155/d10q.htm
+0001193125-11-273354:01,Transcept Pharmaceuticals Inc,Joseph T. Kennedy,adopt,,8-K,llm,358710,False,group_total,https://www.sec.gov/Archives/edgar/data/1178711/000119312511273354/d244607d8k.htm
+0001193125-11-273354:02,Transcept Pharmaceuticals Inc,Marilyn E. Wortzman,adopt,,8-K,llm,358710,False,group_total,https://www.sec.gov/Archives/edgar/data/1178711/000119312511273354/d244607d8k.htm
+0001193125-11-273354:03,Transcept Pharmaceuticals Inc,Nikhilesh N. Singh,adopt,,8-K,llm,358710,False,group_total,https://www.sec.gov/Archives/edgar/data/1178711/000119312511273354/d244607d8k.htm
+0001193125-11-273354:04,Transcept Pharmaceuticals Inc,Thomas P. Soloway,adopt,,8-K,llm,358710,False,group_total,https://www.sec.gov/Archives/edgar/data/1178711/000119312511273354/d244607d8k.htm
+0001193125-11-321413:01,Heckmann CORP,Richard J. Heckmann,adopt,2011-11-15,8-K,llm,75000,False,per_period,https://www.sec.gov/Archives/edgar/data/1403853/000119312511321413/d261395d8k.htm
+0001193125-12-496989:01,INVIVO THERAPEUTICS HOLDINGS CORP.,Frank M. Reynolds,adopt,2012-12-04,8-K,llm,4250,False,per_period,https://www.sec.gov/Archives/edgar/data/1292519/000119312512496989/d450534d8k.htm
+0001193125-13-256814:01,INVIVO THERAPEUTICS HOLDINGS CORP.,Frank M. Reynolds,adopt,2013-06-11,8-K,llm,12000,False,per_period,https://www.sec.gov/Archives/edgar/data/1292519/000119312513256814/d555521d8k.htm
+0001193125-13-364387:01,SPARK NETWORKS INC,Brett A. Zane,adopt,2013-09-11,8-K,llm,587500,False,group_total,https://www.sec.gov/Archives/edgar/data/1314475/000119312513364387/d596876d8k.htm
+0001193125-13-364387:02,SPARK NETWORKS INC,Gregory J. Franchina,adopt,2013-09-11,8-K,llm,587500,False,group_total,https://www.sec.gov/Archives/edgar/data/1314475/000119312513364387/d596876d8k.htm
+0001193125-13-364387:03,SPARK NETWORKS INC,Gregory R. Liberman,adopt,2013-09-11,8-K,llm,587500,False,group_total,https://www.sec.gov/Archives/edgar/data/1314475/000119312513364387/d596876d8k.htm
+0001193125-13-364387:04,SPARK NETWORKS INC,Joshua A. Kreinberg,adopt,2013-09-11,8-K,llm,587500,False,group_total,https://www.sec.gov/Archives/edgar/data/1314475/000119312513364387/d596876d8k.htm
+0001193125-13-369041:01,CU Bancorp,Anita Wolman,adopt,2013-09-13,8-K,llm,320764,False,group_total,https://www.sec.gov/Archives/edgar/data/1543643/000119312513369041/d600175d8k.htm
+0001193125-13-369041:02,CU Bancorp,Anne Williams,adopt,2013-09-13,8-K,llm,320764,False,group_total,https://www.sec.gov/Archives/edgar/data/1543643/000119312513369041/d600175d8k.htm
+0001193125-13-369041:03,CU Bancorp,David Rainer,adopt,2013-09-13,8-K,llm,320764,False,group_total,https://www.sec.gov/Archives/edgar/data/1543643/000119312513369041/d600175d8k.htm
+0001193125-13-369041:04,CU Bancorp,Robert Dennen,adopt,2013-09-13,8-K,llm,320764,False,group_total,https://www.sec.gov/Archives/edgar/data/1543643/000119312513369041/d600175d8k.htm
+0001193125-15-111498:01,NEOGEN CORP,James Herbert,adopt,,8-K,llm,10000,False,per_period,https://www.sec.gov/Archives/edgar/data/711377/000119312515111498/d898697d8k.htm
+0001193125-15-186991:01,"Goldman Sachs BDC, Inc.",Goldman Sachs,adopt,,10-Q,llm,25000,False,dollars,https://www.sec.gov/Archives/edgar/data/1572694/000119312515186991/d904930d10q.htm
+0001193125-15-313993:01,CU Bancorp,Anita Y. Wolman,adopt,2015-09-03,8-K,llm,182674,False,group_total,https://www.sec.gov/Archives/edgar/data/1543643/000119312515313993/d73348d8k.htm
+0001193125-15-313993:02,CU Bancorp,Anne A. Williams,adopt,2015-09-03,8-K,llm,182674,False,group_total,https://www.sec.gov/Archives/edgar/data/1543643/000119312515313993/d73348d8k.htm
+0001193125-15-313993:03,CU Bancorp,David Holman,adopt,2015-09-04,8-K,llm,182674,False,group_total,https://www.sec.gov/Archives/edgar/data/1543643/000119312515313993/d73348d8k.htm
+0001193125-15-313993:04,CU Bancorp,David I. Rainer,adopt,2015-09-03,8-K,llm,182674,False,group_total,https://www.sec.gov/Archives/edgar/data/1543643/000119312515313993/d73348d8k.htm
+0001193125-15-313993:05,CU Bancorp,K. Brian Horton,adopt,2015-09-04,8-K,llm,182674,False,group_total,https://www.sec.gov/Archives/edgar/data/1543643/000119312515313993/d73348d8k.htm
+0001193125-17-261358:01,ORBCOMM Inc.,Jerome Eisenberg,adopt,,8-K,llm,7000,True,per_period,https://www.sec.gov/Archives/edgar/data/1361983/000119312517261358/d444565d8k.htm
+0001193125-25-259049:01,Silvercrest Asset Management Group Inc.,John Allen Gray,adopt,2025-08-18,10-Q,xbrl,300000,False,dollars,https://www.sec.gov/Archives/edgar/data/1549966/000119312525259049/samg-20250930.htm
+0001193125-25-274391:01,"AST SpaceMobile, Inc.",Keith Larson,adopt,2025-09-08,10-Q,xbrl,150000,False,dollars,https://www.sec.gov/Archives/edgar/data/1780312/000119312525274391/asts-20250930.htm
+0001193125-25-304433:01,enCore Energy Corp.,William M. Sheriff,adopt,2024-01-01,8-K,llm,24000,False,per_period,https://www.sec.gov/Archives/edgar/data/1500881/000119312525304433/d96469d8k.htm
+0001193125-25-304433:02,enCore Energy Corp.,William M. Sheriff,modify,2025-08-27,8-K,llm,24000,False,per_period,https://www.sec.gov/Archives/edgar/data/1500881/000119312525304433/d96469d8k.htm
+0001193125-26-210373:03,"Lantheus Holdings, Inc.",Mary Anne Heino,adopt,2026-03-09,10-Q,xbrl,8000000,True,dollars,https://www.sec.gov/Archives/edgar/data/1521036/000119312526210373/lnth-20260331.htm
+0001193125-26-458395:01,GrabAGun Digital Holdings Inc.,Jonathan Terry,adopt,2026-08-10,10-Q,xbrl,300000,False,dollars,https://www.sec.gov/Archives/edgar/data/2051380/000119312526458395/pew-20260930.htm
+0001206774-10-002024:01,ADVANCED PHOTONIX INC,Richard D. Kurtz,adopt,2010-09-16,8-K,llm,1000,False,per_period,https://www.sec.gov/Archives/edgar/data/869986/000120677410002024/api_8k.htm
+0001213900-16-012174:02,NextDecade Corp,Eric S. Rosenfeld,adopt,,10-K,llm,500000,False,dollars,https://www.sec.gov/Archives/edgar/data/1612720/000121390016012174/f10k2015_harmonymerger.htm
+0001213900-17-002160:02,NextDecade Corp,Eric S. Rosenfeld,adopt,,10-K,llm,500000,True,dollars,https://www.sec.gov/Archives/edgar/data/1612720/000121390017002160/f10k2016_harmonymerger.htm
+0001213900-24-026069:01,ACTELIS NETWORKS INC,Tuvia Barlev,adopt,2023-12-15,10-K,xbrl,10000,False,dollars,https://www.sec.gov/Archives/edgar/data/1141284/000121390024026069/ea0202031-10k_actelis.htm
+0001213900-25-049008:01,FARADAY FUTURE INTELLIGENT ELECTRIC INC.,Jerry Wang,adopt,,8-K,llm,610000,True,dollars,https://www.sec.gov/Archives/edgar/data/1805521/000121390025049008/ea024379001ex99-1_faraday.htm
+0001213900-25-049008:02,FARADAY FUTURE INTELLIGENT ELECTRIC INC.,YT Jia,adopt,,8-K,llm,610000,True,dollars,https://www.sec.gov/Archives/edgar/data/1805521/000121390025049008/ea024379001ex99-1_faraday.htm
+0001299933-07-003107:01,GILEAD SCIENCES INC,John F. Milligan,adopt,2007-05-16,8-K,llm,30000,True,per_period,https://www.sec.gov/Archives/edgar/data/882095/000129993307003107/exhibit1.htm
+0001299933-10-003253:01,OLD DOMINION FREIGHT LINE INC/VA,David S. Congdon,adopt,,8-K,llm,839733,False,group_total,https://www.sec.gov/Archives/edgar/data/878927/000129993310003253/exhibit1.htm
+0001299933-10-003253:02,OLD DOMINION FREIGHT LINE INC/VA,Earl E. Congdon,adopt,,8-K,llm,839733,False,group_total,https://www.sec.gov/Archives/edgar/data/878927/000129993310003253/exhibit1.htm
+0001299933-10-003253:03,OLD DOMINION FREIGHT LINE INC/VA,John R. Congdon,adopt,,8-K,llm,839733,False,group_total,https://www.sec.gov/Archives/edgar/data/878927/000129993310003253/exhibit1.htm
+0001299933-15-001684:01,BOSTON BEER CO INC,C. James Koch,adopt,2015-11-16,8-K,llm,413603,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000129993315001684/htm_52742.htm
+0001299933-15-001684:02,BOSTON BEER CO INC,John Geist,adopt,2015-11-09,8-K,llm,413603,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000129993315001684/htm_52742.htm
+0001299933-15-001684:03,BOSTON BEER CO INC,Kathleen H. Wade,adopt,2015-11-13,8-K,llm,413603,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000129993315001684/htm_52742.htm
+0001299933-15-001684:04,BOSTON BEER CO INC,Martin F. Roper,adopt,2015-11-09,8-K,llm,413603,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000129993315001684/htm_52742.htm
+0001299933-15-001684:05,BOSTON BEER CO INC,Robert P. Pagano,adopt,2015-11-13,8-K,llm,413603,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000129993315001684/htm_52742.htm
+0001299933-16-002162:01,BOSTON BEER CO INC,Ai-Li Lim,adopt,2016-03-07,8-K,llm,22002,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000129993316002162/htm_53228.htm
+0001299933-16-002162:02,BOSTON BEER CO INC,Robert P. Pagano,adopt,2016-02-24,8-K,llm,22002,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000129993316002162/htm_53228.htm
+0001299933-16-002441:01,BOSTON BEER CO INC,David L. Grinnell,adopt,2016-05-09,8-K,llm,12200,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000129993316002441/htm_53499.htm
+0001299933-16-002441:02,BOSTON BEER CO INC,John C. Geist,adopt,2016-05-09,8-K,llm,12200,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000129993316002441/htm_53499.htm
+0001299933-16-003177:01,BOSTON BEER CO INC,C. James Koch,adopt,2016-11-07,8-K,llm,280342,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000129993316003177/htm_54243.htm
+0001299933-16-003177:02,BOSTON BEER CO INC,David A. Burwick,adopt,2016-10-31,8-K,llm,280342,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000129993316003177/htm_54243.htm
+0001299933-16-003177:03,BOSTON BEER CO INC,John C. Geist,adopt,2016-11-07,8-K,llm,280342,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000129993316003177/htm_54243.htm
+0001299933-16-003177:04,BOSTON BEER CO INC,Martin F. Roper,adopt,2016-11-07,8-K,llm,280342,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000129993316003177/htm_54243.htm
+0001299933-16-003177:05,BOSTON BEER CO INC,Quincy B. Troupe,adopt,2016-11-07,8-K,llm,280342,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000129993316003177/htm_54243.htm
+0001299933-16-003177:06,BOSTON BEER CO INC,Tara L. Heath,adopt,2016-11-07,8-K,llm,280342,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000129993316003177/htm_54243.htm
+0001299933-17-001157:01,BOSTON BEER CO INC,Cheryl A. Fisher,adopt,,8-K,llm,171595,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000129993317001157/htm_55568.htm
+0001299933-17-001157:02,BOSTON BEER CO INC,David A. Burwick,adopt,,8-K,llm,171595,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000129993317001157/htm_55568.htm
+0001299933-17-001157:03,BOSTON BEER CO INC,David A. Grinnell,adopt,,8-K,llm,171595,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000129993317001157/htm_55568.htm
+0001299933-17-001157:04,BOSTON BEER CO INC,John C. Geist,adopt,,8-K,llm,171595,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000129993317001157/htm_55568.htm
+0001299933-17-001157:05,BOSTON BEER CO INC,Martin F. Roper,adopt,,8-K,llm,171595,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000129993317001157/htm_55568.htm
+0001299933-17-001157:06,BOSTON BEER CO INC,Quincy B. Troupe,adopt,,8-K,llm,171595,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000129993317001157/htm_55568.htm
+0001299933-17-001157:07,BOSTON BEER CO INC,Tara L. Heath,adopt,,8-K,llm,171595,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000129993317001157/htm_55568.htm
+0001362310-07-000999:02,CRAY INC,"John B. Jones, Jr.",terminate,,8-K,llm,9501,False,group_total,https://www.sec.gov/Archives/edgar/data/949158/000136231007000999/c70626e8vk.htm
+0001362310-07-000999:04,CRAY INC,Sally G. Narodick,terminate,,8-K,llm,9501,False,group_total,https://www.sec.gov/Archives/edgar/data/949158/000136231007000999/c70626e8vk.htm
+0001362310-07-000999:05,CRAY INC,Stephen C. Kiely,terminate,,8-K,llm,9501,False,group_total,https://www.sec.gov/Archives/edgar/data/949158/000136231007000999/c70626e8vk.htm
+0001362310-07-000999:06,CRAY INC,Stephen C. Richards,terminate,,8-K,llm,9501,False,group_total,https://www.sec.gov/Archives/edgar/data/949158/000136231007000999/c70626e8vk.htm
+0001364250-16-000098:01,Douglas Emmett Inc,Dan A. Emmett,adopt,2016-11-23,8-K,llm,100000,False,per_period,https://www.sec.gov/Archives/edgar/data/1364250/000136425016000098/dansnew10b5-1plan.htm
+0001368993-09-000009:01,"WaferGen Bio-systems, Inc.",Alnoor Shivji,adopt,2008-11-14,10-K,llm,2000,False,per_period,https://www.sec.gov/Archives/edgar/data/1368993/000136899309000009/form10-k.htm
+0001368993-09-000009:02,"WaferGen Bio-systems, Inc.",Alnoor Shivji,modify,2008-12-15,10-K,llm,10000,False,per_period,https://www.sec.gov/Archives/edgar/data/1368993/000136899309000009/form10-k.htm
+0001368993-09-000009:03,"WaferGen Bio-systems, Inc.",Dr. Dean Hautamaki,adopt,2008-12-15,10-K,llm,2500,False,per_period,https://www.sec.gov/Archives/edgar/data/1368993/000136899309000009/form10-k.htm
+0001368993-09-000009:04,"WaferGen Bio-systems, Inc.",Nadine Smith,adopt,2008-12-15,10-K,llm,10000,False,per_period,https://www.sec.gov/Archives/edgar/data/1368993/000136899309000009/form10-k.htm
+0001370637-26-000019:01,ETSY INC,Charles Baker,adopt,2025-11-12,10-K,xbrl,790000,False,dollars,https://www.sec.gov/Archives/edgar/data/1370637/000137063726000019/etsy-20251231.htm
+0001381197-19-000005:01,"Interactive Brokers Group, Inc.",Thomas Peterffy,adopt,,8-K,llm,20000,True,per_period,https://www.sec.gov/Archives/edgar/data/1381197/000138119719000005/ibkr-20190110x8k.htm
+0001381197-23-000011:01,"Interactive Brokers Group, Inc.",Thomas Peterffy,adopt,2023-01-28,8-K,llm,20000,False,per_period,https://www.sec.gov/Archives/edgar/data/1381197/000138119723000011/ibkr-20230128x8k.htm
+0001393726-26-000026:01,TIPTREE INC.,Michael Barnes,adopt,2026-03-11,10-Q,xbrl,2000000,False,dollars,https://www.sec.gov/Archives/edgar/data/1393726/000139372626000026/tipt-20260331.htm
+0001398432-09-000105:02,Enterprise Acquisition Corp.,SBBC,terminate,,10-K,llm,10000000,True,dollars,https://www.sec.gov/Archives/edgar/data/1406391/000139843209000105/i10432.htm
+0001398432-09-000105:03,Enterprise Acquisition Corp.,SBBC,terminate,,10-K,llm,10000000,True,dollars,https://www.sec.gov/Archives/edgar/data/1406391/000139843209000105/i10432.htm
+0001437749-24-030271:01,"ReposiTrak, Inc.",Randall K. Fields,adopt,,10-K,llm,7500,True,per_period,https://www.sec.gov/Archives/edgar/data/50471/000143774924030271/trak20240630c_10k.htm
+0001437749-25-009469:01,"FITLIFE BRANDS, INC.",Todd Ordal,adopt,2024-10-03,10-K,llm,150,True,per_period,https://www.sec.gov/Archives/edgar/data/1374328/000143774925009469/ftlf20241231_10k.htm
+0001468010-12-000134:01,"Steadfast Income REIT, Inc.",Ella S. Neyland,adopt,,8-K,llm,600,True,per_period,https://www.sec.gov/Archives/edgar/data/1468010/000146801012000134/ex991purchaseplan.htm
+0001493152-21-023052:01,"urban-gro, Inc.",Bradley Nattrass,adopt,,8-K,llm,15000,True,per_period,https://www.sec.gov/Archives/edgar/data/1706524/000149315221023052/form8-k.htm
+0001511164-16-000885:01,"Endurance Exploration Group, Inc.",Christine Zitman,adopt,2016-06-01,8-K,llm,25000,False,per_period,https://www.sec.gov/Archives/edgar/data/1392902/000151116416000885/f8kenduranceexploration.htm
+0001517375-25-000142:01,"Sprout Social, Inc.",Aaron Rankin,adopt,2025-08-21,10-Q,xbrl,1000000,False,dollars,https://www.sec.gov/Archives/edgar/data/1517375/000151737525000142/spt-20250930.htm
+0001517375-25-000142:04,"Sprout Social, Inc.",Ryan Barretto,adopt,2025-09-05,10-Q,xbrl,1000000,False,dollars,https://www.sec.gov/Archives/edgar/data/1517375/000151737525000142/spt-20250930.htm
+0001562151-19-000059:01,"Crimson Wine Group, Ltd",John D. Cumming,adopt,2019-08-29,8-K,llm,500000,False,dollars,https://www.sec.gov/Archives/edgar/data/1562151/000156215119000059/form_8-kxxinsiderx10b5x1xp.htm
+0001562151-19-000059:02,"Crimson Wine Group, Ltd",Joseph S. Steinberg,adopt,2019-08-29,8-K,llm,500000,False,dollars,https://www.sec.gov/Archives/edgar/data/1562151/000156215119000059/form_8-kxxinsiderx10b5x1xp.htm
+0001564590-18-021911:01,BOSTON BEER CO INC,C. James Koch,adopt,,8-K,llm,56000,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000156459018021911/sam-8k_20180808.htm
+0001564590-18-021911:02,BOSTON BEER CO INC,David A. Burwick,adopt,,8-K,llm,56000,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000156459018021911/sam-8k_20180808.htm
+0001564590-18-021911:03,BOSTON BEER CO INC,Matthew D. Murphy,adopt,,8-K,llm,56000,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000156459018021911/sam-8k_20180808.htm
+0001564590-18-029573:01,BOSTON BEER CO INC,C. James Koch,adopt,,8-K,llm,113344,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000156459018029573/sam-8k_20181030.htm
+0001564590-18-029573:02,BOSTON BEER CO INC,Cheryl A. Fisher,adopt,,8-K,llm,113344,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000156459018029573/sam-8k_20181030.htm
+0001564590-18-029573:03,BOSTON BEER CO INC,David A. Burwick,adopt,,8-K,llm,113344,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000156459018029573/sam-8k_20181030.htm
+0001564590-18-029573:04,BOSTON BEER CO INC,David L. Grinnell,adopt,,8-K,llm,113344,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000156459018029573/sam-8k_20181030.htm
+0001564590-18-029573:05,BOSTON BEER CO INC,John C. Geist,adopt,,8-K,llm,113344,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000156459018029573/sam-8k_20181030.htm
+0001564590-18-029573:06,BOSTON BEER CO INC,Quincy B. Troupe,adopt,,8-K,llm,113344,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000156459018029573/sam-8k_20181030.htm
+0001564590-18-029573:07,BOSTON BEER CO INC,Tara L. Heath,adopt,,8-K,llm,113344,False,group_total,https://www.sec.gov/Archives/edgar/data/949870/000156459018029573/sam-8k_20181030.htm
+0001564590-19-006531:01,"First Eagle Alternative Capital BDC, Inc.",Advisor,adopt,2018-03-12,10-K,llm,10000,True,dollars,https://www.sec.gov/Archives/edgar/data/1464963/000156459019006531/tcrd-10k_20181231.htm
+0001564590-19-043873:01,BOSTON BEER CO INC,C. James Koch,adopt,,8-K,llm,153829,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000156459019043873/sam-8k_20191108.htm
+0001564590-19-043873:02,BOSTON BEER CO INC,David L. Grinnell,adopt,,8-K,llm,153829,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000156459019043873/sam-8k_20191108.htm
+0001564590-19-043873:03,BOSTON BEER CO INC,John C. Geist,adopt,,8-K,llm,153829,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000156459019043873/sam-8k_20191108.htm
+0001564590-19-043873:04,BOSTON BEER CO INC,Tara L. Heath,adopt,,8-K,llm,153829,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000156459019043873/sam-8k_20191108.htm
+0001564590-20-010443:01,BOSTON BEER CO INC,C. James Koch,adopt,,8-K,llm,105682,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000156459020010443/sam-8k_20200224.htm
+0001564590-20-010443:02,BOSTON BEER CO INC,David L. Grinnell,adopt,,8-K,llm,105682,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000156459020010443/sam-8k_20200224.htm
+0001564590-20-053569:01,BOSTON BEER CO INC,"C. James Koch, Sr.",adopt,,8-K,llm,225803,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000156459020053569/sam-8k_20201027.htm
+0001564590-20-053569:02,BOSTON BEER CO INC,Jean-Michelle Valette,adopt,,8-K,llm,225803,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000156459020053569/sam-8k_20201027.htm
+0001564590-20-053569:03,BOSTON BEER CO INC,John Geist,adopt,,8-K,llm,225803,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000156459020053569/sam-8k_20201027.htm
+0001564590-20-053569:04,BOSTON BEER CO INC,Quincy Troupe,adopt,,8-K,llm,225803,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000156459020053569/sam-8k_20201027.htm
+0001564590-21-056168:02,BOSTON BEER CO INC,David L. Grinnell,adopt,,8-K,llm,18061,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000156459021056168/sam-8k_20211026.htm
+0001564590-21-056168:03,BOSTON BEER CO INC,"John C. Geist, Sr.",adopt,,8-K,llm,18061,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000156459021056168/sam-8k_20211026.htm
+0001564590-21-056168:04,BOSTON BEER CO INC,Quincy B. Troupe,modify,,8-K,llm,18061,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000156459021056168/sam-8k_20211026.htm
+0001564590-22-037399:01,BOSTON BEER CO INC,David A. Burwick,adopt,,8-K,llm,3168,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000156459022037399/sam-8k_20221028.htm
+0001564590-22-037399:02,BOSTON BEER CO INC,John C. Geist,adopt,,8-K,llm,3168,True,group_total,https://www.sec.gov/Archives/edgar/data/949870/000156459022037399/sam-8k_20221028.htm
+0001580808-15-000030:01,"A10 Networks, Inc.",Lee Chen,adopt,2015-06-05,8-K,llm,2000000,False,dollars,https://www.sec.gov/Archives/edgar/data/1580808/000158080815000030/atentradingplan8kdoc080420.htm
+0001616707-24-000014:01,Wayfair Inc.,Jon Blotner,adopt,2023-11-30,10-K,xbrl,1870000,True,dollars,https://www.sec.gov/Archives/edgar/data/1616707/000161670724000014/w-20231231.htm
+0001616707-25-000127:03,Wayfair Inc.,Jon Blotner,adopt,2025-08-12,10-Q,xbrl,4000000,True,dollars,https://www.sec.gov/Archives/edgar/data/1616707/000161670725000127/w-20250930.htm
+0001616707-26-000150:02,Wayfair Inc.,Jonathan Blotner,adopt,2026-06-09,10-Q,xbrl,1200000,False,dollars,https://www.sec.gov/Archives/edgar/data/1616707/000161670726000150/w-20260630.htm
+0001628280-22-009098:01,"Backblaze, Inc.",Brian Wilson,adopt,,8-K,llm,2000,False,per_period,https://www.sec.gov/Archives/edgar/data/1462056/000162828022009098/ex991blze8-k2022033110b5x1.htm
+0001628280-22-009098:02,"Backblaze, Inc.",Gleb Budman,adopt,,8-K,llm,2000,True,per_period,https://www.sec.gov/Archives/edgar/data/1462056/000162828022009098/ex991blze8-k2022033110b5x1.htm
+0001628280-22-009098:03,"Backblaze, Inc.",Tim Nufire,adopt,,8-K,llm,2000,False,per_period,https://www.sec.gov/Archives/edgar/data/1462056/000162828022009098/ex991blze8-k2022033110b5x1.htm
+0001628280-24-022658:01,CUMBERLAND PHARMACEUTICALS INC,A.J. Kazimi,adopt,2024-03-13,10-Q,xbrl,10000,False,dollars,https://www.sec.gov/Archives/edgar/data/1087294/000162828024022658/cpix-20240331.htm
+0001628280-24-022658:03,CUMBERLAND PHARMACEUTICALS INC,Jamie R. Jones,adopt,2024-03-13,10-Q,xbrl,10000,False,dollars,https://www.sec.gov/Archives/edgar/data/1087294/000162828024022658/cpix-20240331.htm
+0001628280-24-022658:04,CUMBERLAND PHARMACEUTICALS INC,Kenneth J. Krogulski,adopt,2024-03-13,10-Q,xbrl,50000,False,dollars,https://www.sec.gov/Archives/edgar/data/1087294/000162828024022658/cpix-20240331.htm
+0001628280-25-024342:01,CUMBERLAND PHARMACEUTICALS INC,A.J. Kazimi,adopt,2024-11-14,10-Q,xbrl,10000,False,dollars,https://www.sec.gov/Archives/edgar/data/1087294/000162828025024342/cpix-20250331.htm
+0001628280-25-024342:03,CUMBERLAND PHARMACEUTICALS INC,Jamie R. Jones,adopt,2024-11-14,10-Q,xbrl,10000,False,dollars,https://www.sec.gov/Archives/edgar/data/1087294/000162828025024342/cpix-20250331.htm
+0001628280-25-024342:04,CUMBERLAND PHARMACEUTICALS INC,Kenneth J. Krogulski,adopt,2024-11-14,10-Q,xbrl,50000,False,dollars,https://www.sec.gov/Archives/edgar/data/1087294/000162828025024342/cpix-20250331.htm
+0001628280-25-040825:01,FARADAY FUTURE INTELLIGENT ELECTRIC INC.,Mr. Jerry Wang,adopt,2025-05-27,10-Q,xbrl,50000,False,dollars,https://www.sec.gov/Archives/edgar/data/1805521/000162828025040825/ffie-20250630.htm
+0001628280-25-040825:02,FARADAY FUTURE INTELLIGENT ELECTRIC INC.,Mr. Koti Meka,adopt,2025-06-12,10-Q,xbrl,20000,False,dollars,https://www.sec.gov/Archives/edgar/data/1805521/000162828025040825/ffie-20250630.htm
+0001628280-25-040825:03,FARADAY FUTURE INTELLIGENT ELECTRIC INC.,Mr. Yueting Jia,adopt,2025-05-27,10-Q,xbrl,560000,False,dollars,https://www.sec.gov/Archives/edgar/data/1805521/000162828025040825/ffie-20250630.htm
+0001660134-26-000020:02,"Okta, Inc.",David Schellhase,adopt,2026-01-15,10-K,xbrl,250000,False,dollars,https://www.sec.gov/Archives/edgar/data/1660134/000166013426000020/okta-20260131.htm
+0001682852-22-000033:02,"Moderna, Inc.",Stephane Bancel,adopt,,8-K,llm,40000,True,per_period,https://www.sec.gov/Archives/edgar/data/1682852/000168285222000033/a991blogpostentitledstocko.htm
+0001805284-25-000136:01,"Rocket Companies, Inc.",Matthew Rizik,adopt,2025-08-11,10-Q,xbrl,2000000,False,dollars,https://www.sec.gov/Archives/edgar/data/1805284/000180528425000136/rkt-20250930.htm
+0001855747-26-000057:01,"Blend Labs, Inc.",Nima Ghamsari,adopt,2026-06-15,10-Q,xbrl,650000,False,dollars,https://www.sec.gov/Archives/edgar/data/1855747/000185574726000057/blnd-20260630.htm
