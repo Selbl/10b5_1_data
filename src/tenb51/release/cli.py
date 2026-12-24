@@ -126,13 +126,20 @@ def dictionary_cmd(out):
     default=None,
     help="Deposition ID of the previous version (omit for the very first release).",
 )
+@click.option(
+    "--draft",
+    "draft_id",
+    type=int,
+    default=None,
+    help="Deposition ID of an unpublished draft: replace its files and details, keep its reserved DOI.",
+)
 @click.option("--sandbox", is_flag=True, help="Use sandbox.zenodo.org.")
 @click.option(
     "--publish",
     is_flag=True,
     help="Publish immediately. A published DOI cannot be deleted; default leaves a draft.",
 )
-def zenodo_cmd(release_dir, metadata, previous_id, sandbox, publish):
+def zenodo_cmd(release_dir, metadata, previous_id, draft_id, sandbox, publish):
     """Upload a built release to Zenodo as a new version (draft by default). Needs ZENODO_TOKEN."""
     import json
 
@@ -140,7 +147,7 @@ def zenodo_cmd(release_dir, metadata, previous_id, sandbox, publish):
 
     try:
         res = Zenodo(sandbox=sandbox).archive(
-            release_dir, json.loads(metadata.read_text()), previous_id, publish
+            release_dir, json.loads(metadata.read_text()), previous_id, publish, draft_id
         )
     except ZenodoError as e:
         raise click.ClickException(str(e)) from e

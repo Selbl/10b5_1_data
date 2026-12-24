@@ -98,15 +98,31 @@ class Zenodo:
             self._req("DELETE", f"/deposit/depositions/{draft['id']}/files/{f['id']}")
         return draft
 
+    def reopen(self, draft_id: int) -> dict:
+        """An unpublished draft, emptied of its files. It keeps its reserved DOI."""
+        draft = self._req("GET", f"/deposit/depositions/{draft_id}")
+        if draft.get("submitted"):
+            raise ZenodoError(f"{draft_id} is published already; use it as the previous version instead")
+        for f in draft.get("files", []):
+            self._req("DELETE", f"/deposit/depositions/{draft_id}/files/{f['id']}")
+        return draft
+
     def upload(self, draft: dict, path: Path) -> None:
         with path.open("rb") as fh:
             self._req("PUT", f"{draft['links']['bucket']}/{path.name}", data=fh)
 
     def archive(
-        self, release_dir: Path, base_metadata: dict, previous_id: int | None, publish: bool = False
+        self,
+        release_dir: Path,
+        base_metadata: dict,
+        previous_id: int | None,
+        publish: bool = False,
+        draft_id: int | None = None,
     ) -> ZenodoDraft:
+        if draft_id is not None and previous_id is not None:
+            raise ZenodoError("give a draft to refill or a previous version, not both")
         manifest = json.loads((release_dir / "manifest.json").read_text())
-        draft = self.draft_for(previous_id)
+        draft = self.reopen(draft_id) if draft_id is not None else self.draft_for(previous_id)
         for f in release_files(release_dir):
             self.upload(draft, f)
         dep = self._req(
