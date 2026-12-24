@@ -38,7 +38,10 @@ _10Q_START = re.compile(
 )
 _10Q_END = re.compile(rf"(?im)^\s*({_ITEM}6\s*[\.:\-–—]?\s*exhibits|{_ITEM}6\b|signatures?\s*$)")
 
-KEYWORDS = re.compile(r"(?i)10b5[\s\-‑–]*1|trading\s+arrangement|rule\s+10b5|10b-5-1|408\s*\(a\)")
+# 10b5-1, and as some companies write it: 10b-5-1, 10b-5(1), 10b(5)-1, 10b 5-1
+KEYWORDS = re.compile(
+    r"(?i)10b5[\s\-‑–]*1|10b[\s\-‑–(]{0,3}5[\s\-‑–()]{1,3}1(?!\d)|trading\s+arrangement|rule\s+10b5|408\s*\(a\)"
+)
 
 
 @dataclass

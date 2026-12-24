@@ -373,6 +373,15 @@ def release_stats(con: duckdb.DuckDBPyConnection) -> dict:
     s["plan_outcomes"] = con.execute(
         "SELECT plan_outcome, count(DISTINCT plan_id) FROM plans GROUP BY 1 ORDER BY 2 DESC, 1"
     ).fetchall()
+    # Undated adoptions often repeat one plan, each with its own plan_id. At the least, all of an insider's at one
+    # company are a single plan, or none that a dated adoption there does not already count.
+    s["undated_plans"] = con.execute("""
+        WITH a AS (SELECT plan_id, insider_id, issuer_cik, min(action_date) d, min(filing_date) f FROM plans
+                   WHERE action = 'adopt' GROUP BY ALL),
+             u AS (SELECT * FROM a WHERE d IS NULL)
+        SELECT count(DISTINCT plan_id), count(DISTINCT (insider_id, issuer_cik)) FILTER (WHERE NOT EXISTS (
+            SELECT 1 FROM a WHERE a.insider_id = u.insider_id AND a.issuer_cik = u.issuer_cik AND a.d <= u.f))
+        FROM u""").fetchone()
     s["footnote_plans"] = con.execute(
         "SELECT count(*), count(*) FILTER (WHERE plan_id IS NULL) FROM footnote_plans"
     ).fetchone()
@@ -450,6 +459,15 @@ def render_release_notes(
         "adoption shares that plan's `plan_id` and outcome.",
         "",
     ]
+    n_plans, (undated, fewest) = sum(n for _, n in stats["plan_outcomes"]), stats["undated_plans"]
+    if undated:
+        lines += [
+            f"That count is an upper bound. {undated:,} of these plans are adoptions with no date, and many repeat a "
+            f"plan another filing reports. If all of a person's undated adoptions at one company are one plan, or one "
+            f"already counted with a date, there are {n_plans - undated + fewest:,} plans. The true number is between "
+            "the two. Use rows with an `action_date` to count adoptions.",
+            "",
+        ]
     if stats["footnote_plans"][0]:
         n, unmatched = stats["footnote_plans"]
         lines += [
@@ -525,6 +543,13 @@ def render_release_notes(
     if warnings:
         lines += ["", "## Build warnings", "", *[f"- {w}" for w in warnings]]
     lines += [
+        "",
+        "## Known limits",
+        "",
+        "Section 9 of docs/methodology.md lists them, with the error rates measured in random samples. The main ones: "
+        "share counts and 8-K adoption dates read from text are wrong more often than the rest; plans held by trusts "
+        "and funds are sometimes missed; links by checkbox (`checkbox_window`) are inferences, best used at a "
+        "`link_confidence` of 0.8 or more.",
         "",
         "## Citation",
         "",

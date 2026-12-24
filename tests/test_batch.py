@@ -224,3 +224,11 @@ def test_a_server_that_was_down_is_tried_again():
     assert batch.settled(_run("a", "s")) and batch.settled(_run("a", "s", status="invalid_output"))
     assert batch.settled(_run("a", "s", status="error", error="truncated: too long"))
     assert not batch.settled(_run("a", "s", status="error", error="connection refused"))
+
+
+def test_older_filings_are_a_batch_too(tmp_path):
+    for name in ("2026-W51", "2001-2023-other-spelling", "notes"):
+        (tmp_path / name).mkdir()
+    for name in ("2026-W51", "2001-2023-other-spelling"):
+        batch.write_manifest(tmp_path / name, {"status": "done"})
+    assert [b.name for b in batch.list_batches(tmp_path)] == ["2001-2023-other-spelling", "2026-W51"]

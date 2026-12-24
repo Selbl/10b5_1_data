@@ -72,7 +72,7 @@ def fetch_cmd(start, end, no_periodic, no_form4, limit) -> None:
         if not no_periodic:
             for a, b in _quarters(start, end):
                 if b < ITEM408_START:
-                    entries = list(fts.primary_entries(client, '"10b5-1"', a, b))
+                    entries = list(fts.primary_entries(client, fts.PHRASE, a, b))
                     how = "full-text search"
                 else:
                     entries = list(index.discover(client, a, b, index.PERIODIC_FORMS))

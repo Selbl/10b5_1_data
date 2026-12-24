@@ -18,6 +18,9 @@ from tenb51.fetch.index import IndexEntry
 FTS = "https://efts.sec.gov/LATEST/search-index"
 FORMS = "10-K,10-Q"  # listing the /A forms as well makes EDGAR return almost nothing
 PRIMARY = {"10-K", "10-Q", "10-K/A", "10-Q/A", "10-KT", "10-QT", "10-KT/A", "10-QT/A"}
+# Some companies write the rule "10b-5-1". EDGAR reads "10b-5(1)", "10b(5)-1" and "10b 5-1" as that too.
+OTHER_SPELLING = '"10b-5-1"'
+PHRASE = f'"10b5-1" OR {OTHER_SPELLING}'
 PAGE = 100
 MAX_HITS = 10_000  # EDGAR serves no more than this for one query
 

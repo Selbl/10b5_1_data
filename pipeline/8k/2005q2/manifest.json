@@ -1,8 +1,9 @@
 {
   "complete": true,
-  "documents": 166,
+  "documents": 168,
   "errors": [],
-  "passages": 165,
+  "not_on_edgar": [],
+  "passages": 167,
   "quarter": "2005q2",
   "through": "2005-06-30"
 }

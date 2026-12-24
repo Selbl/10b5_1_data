@@ -39,7 +39,7 @@ folders, Claude's first (docs/automation.md).
 
 ## What is read
 
-EDGAR full-text search finds every 8-K document that mentions "10b5-1". The form and its press
+EDGAR full-text search finds every 8-K document that mentions "10b5-1" or "10b-5-1". The form and its press
 releases (Exhibit 99) are read; other exhibits (contracts, trading policies) are not. The text
 within 1,500 characters of each mention becomes one passage in the LLM queue, with the same
 prompt as 10-K/10-Q passages.

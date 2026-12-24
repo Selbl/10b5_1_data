@@ -2,6 +2,7 @@
   "complete": true,
   "documents": 46,
   "errors": [],
+  "not_on_edgar": [],
   "passages": 48,
   "quarter": "2002q3",
   "through": "2002-09-30"

@@ -31,16 +31,17 @@ The dataset has eight tables. Most work needs only plan trades, so Form 4 trades
 | `insider_companies` | insider and company, with title and first and last dates seen there |
 | `footnote_plans` | insider, company and plan adoption date given in a Form 4 footnote, with what was traded so far |
 
-Coverage starts in 2020, as in the dissertation the dataset builds on. Releases
-before Item 408 took effect contain only voluntary disclosures and are read by the
-language model alone (there are no XBRL tags before 2024).
+Coverage starts in 2001, the first year of EDGAR full-text search. Disclosures from before
+Item 408 took effect are voluntary and are read by the language model alone. The XBRL tags
+start with filings made in 2023.
 
 ## 2. Sources
 
 Only public SEC EDGAR data are used:
 
-- **10-K and 10-Q filings** (and amendments), found through the EDGAR full and daily
-  indexes. For each filing the pipeline extracts the Item 408 passage, and for Inline
+- **10-K and 10-Q filings** (and amendments). From July 2023 on, every one is found through the EDGAR
+  full and daily indexes. Before that, those that mention the rule are found through EDGAR full-text search,
+  which is asked for "10b5-1" and "10b-5-1" (the second also finds "10b-5(1)" and "10b(5)-1"). For each filing the pipeline extracts the Item 408 passage, and for Inline
   XBRL filings it reads the Executive Compensation Disclosure (ECD) taxonomy
   trading-arrangement tags (`Rule10b51ArrAdoptedFlag`, `Rule10b51ArrTrmntdFlag` and
   their non-Rule counterparts, `TrdArrIndName`, `TrdArrIndTitle`, `TrdArrAdoptionDate`,
@@ -50,8 +51,8 @@ Only public SEC EDGAR data are used:
   files, which include the Rule 10b5-1 checkbox `AFF10B5ONE` and footnotes) and,
   for quarters whose bulk file the SEC has not posted yet, the Form 4 XML itself.
   A quarter's bulk rows replace its XML rows once the file is out.
-- **Form 8-Ks** and their press releases that mention "10b5-1", found through EDGAR full-text
-  search ([eightk.md](eightk.md)). A release includes their plans when it is built with `--eightk`;
+- **Form 8-Ks** and their press releases that mention the rule, found through EDGAR full-text
+  search in both spellings ([eightk.md](eightk.md)). A release includes their plans when it is built with `--eightk`;
   plans someone only intends to adopt are marked `intended_only`.
 - **SEC company tickers**, to attach a ticker for convenience. Tickers change; merge
   on `issuer_cik`.
@@ -257,7 +258,8 @@ A trade is linked to a plan when either:
 2. the trade has the Rule 10b5-1 checkbox ticked and falls between the plan's
    adoption and its termination or scheduled end (`checkbox_window`, confidence
    0.8, divided by the number of the insider's plans that overlap the trade date). A trade whose own
-   footnote gives an adoption date more than 3 days from the plan's is not linked this way. Nor is a trade in the first 90 days
+   footnote gives an adoption date more than 3 days from the plan's is not linked this way. Nor is a trade without a date of its own when footnotes on other rows
+   of the same Form 4 give adoption dates and none is within 20 days of the plan's. Nor is a trade in the first 90 days
    of a plan adopted after February 27, 2023, when the amended rule does not let an officer or
    director trade.
 
@@ -364,6 +366,21 @@ and are listed in the release notes.
   `unknown` in such cases, because the text reports neither a sale nor a purchase, but a
   model may read the transfer as a `sale`, as the local model did here. Check
   `source_url` before treating these rows as open-market sales.
+
+- **The number of plans is an upper bound.** Many adoptions read from text have no date, because companies
+  repeat the same plan in filing after filing. Each such row has its own `plan_id`. The release notes give a range.
+  Use rows with an `action_date` to count adoptions.
+- **Share counts from text.** Counts that were a group's total, an amount per period, dollars or shares already
+  traded were searched for and emptied in v2026.12.9. Some are certainly left.
+- **8-K adoption dates.** About 1 in 13 (range 3 to 20%) is really the start of trading or an "as of" date.
+- **Plans held by trusts, funds and other entities** are sometimes missed, perhaps 100 in 8-Ks (range 12 to 340).
+- **Checkbox links.** Before v2026.12.9 about 1.4% of those with `link_confidence` 0.8 or more, and 24% of those at 0.4,
+  conflicted with a plan date in a footnote on another row of the same Form 4. Those links are gone, but half of the
+  forms give no date to check against, so prefer 0.8 or more.
+- **Wording that leaves a plan open.** "Has adopted or intends to adopt", said of several people together, is kept as adopted.
+  A statement that insiders "have plans in place" counts as an adoption without a date. When a plan covers only options and the
+  filing gives no other end, `plan_end_date` may be the day they expire.
+- **Error rates.** `validation/` has the random samples read against the filings, by source and version.
 
 ### Check of the December 2026 backfill (Claude Haiku 5.5)
 

@@ -28,7 +28,7 @@ class FakeClient:
 
     def get_json(self, url, **_):
         q = {k: v[0] for k, v in parse_qs(urlparse(url).query).items()}
-        assert q["forms"] == "8-K" and q["q"] == '"10b5-1"'
+        assert q["forms"] == "8-K" and q["q"] == eightk.PHRASE and '"10b-5-1"' in q["q"]
         found = [h for h in self.hits if q["startdt"] <= h["_source"]["file_date"] <= q["enddt"]]
         total = {"value": min(len(found), self.cap), "relation": "gte" if len(found) > self.cap else "eq"}
         off = int(q["from"])
@@ -77,9 +77,12 @@ def test_fetch_resumes_and_never_opens_the_warehouse(monkeypatch, tmp_path):
 
     client.read = []
     assert CliRunner().invoke(eightk.eightk, args).exit_code == 0 and client.read == []
+    client.hits.append(_hit(4, "8-K"))  # a complete quarter is searched again only when asked to
+    assert CliRunner().invoke(eightk.eightk, args).exit_code == 0 and client.read == []
+    assert CliRunner().invoke(eightk.eightk, [*args, "--again"]).exit_code == 0 and len(client.read) == 1
     queue = read_gz(root / "2014q4/queue.jsonl.gz", QueueItem)
-    assert len(queue) == 2 and all("Jane Doe" in q.passage_text for q in queue)
-    assert len(eightk.load_queue(root, main_only=True)) == 1
+    assert len(queue) == 3 and all("Jane Doe" in q.passage_text for q in queue)
+    assert len(eightk.load_queue(root, main_only=True)) == 2
     assert not list(tmp_path.rglob("*.duckdb"))
 
     res = CliRunner().invoke(eightk.eightk, ["price", "--root", str(root)])

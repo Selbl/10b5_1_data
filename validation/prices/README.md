@@ -1,4 +1,4 @@
-# Price checks (same-day comparison v2026.12.3, closing prices v2026.12.8)
+# Price checks (same-day comparison v2026.12.3, closing prices v2026.12.9)
 
 Open-market (P and S), non-derivative, priced trades. Amended rows and joint-filer copies are left out.
 
@@ -38,14 +38,14 @@ trading day's close; on a sample, that alignment gave the smallest differences.
 
 | | All | Linked to a plan |
 |---|---|---|
-| Trades | 3,433,109 | 193,580 |
-| From April 2007 | 2,922,246 | 178,604 |
-| Checked | 1,340,198 | 70,740 |
-| Within 5% of the close | 91.7% | 93.2% |
+| Trades | 3,433,109 | 193,618 |
+| From April 2007 | 2,922,246 | 178,642 |
+| Checked | 1,340,198 | 70,823 |
+| Within 5% of the close | 91.7% | 93.1% |
 | Within 10% | 96.8% | 98.6% |
 | Within 25% | 98.9% | 99.9% |
 | Off by more than 2x | 6,091 | 44 |
-| Same trades, close 60 trading days later: within 10% | 41.2% | 35.1% |
+| Same trades, close 60 trading days later: within 10% | 41.2% | 35.0% |
 
 "All" is `trades` and `other_trades` together. On v2026.12.3 the linked trades gave 93.5% within 5% and 98.7% within 10%, with 60,248 checked.
 
@@ -79,6 +79,6 @@ No outside prices are stored in this repository.
 ## The `price_check` column (from v2026.12.5)
 
 The rule uses only other Form 4s, never a closing price. `price_flag.py` tests it against the closes used above and writes
-`price_flag.json` and `price_flag_linked.csv` (v2026.12.8). Of the 193,580 open-market trades linked to a plan, 19 are `unusual`, 137,615
-`in_line` and 55,946 `not_checked`. Nine of the 19 can be compared with a close, and all nine are more than 1.5 times off.
+`price_flag.json` and `price_flag_linked.csv` (v2026.12.9). Of the 193,618 open-market trades linked to a plan, 19 are `unusual`, 137,643
+`in_line` and 55,956 `not_checked`. Nine of the 19 can be compared with a close, and all nine are more than 1.5 times off.
 The rule misses 43 linked trades that are that far off, so `in_line` and `not_checked` do not mean correct.

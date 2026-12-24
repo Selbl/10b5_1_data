@@ -271,18 +271,24 @@ PLANS = Table(
             "announced...'). Not the adoption date, which is usually earlier or not given. Empty when the filing "
             "gives no such date; first_disclosed_date is then the first date the plan is known to be public.",
         ),
-        Column("plan_end_date", "date", "Scheduled expiry of the plan, if disclosed."),
+        Column(
+            "plan_end_date",
+            "date",
+            "Scheduled expiry of the plan, if disclosed. For a plan that covers only options about to expire, it can be the "
+            "day the options expire, when the filing gives no other end.",
+        ),
         Column("duration_text", "string", "Duration as written (for example 'until all shares are sold')."),
         Column(
             "direction",
             "string",
-            "Whether the plan covers sales, purchases or both.",
+            "Whether the plan covers sales, purchases or both; unknown when the filing does not say or the plan covers only gifts.",
             enum=("sale", "purchase", "both", "unknown"),
         ),
         Column(
             "aggregate_shares",
             "number",
-            "Aggregate number of securities the plan covers, if disclosed as a number.",
+            "Aggregate number of securities the plan covers, if disclosed as a number. Empty when the filing gives only "
+            "a total for several people, an amount per week, month or quarter, a dollar amount, or shares already traded or left unsold.",
         ),
         Column(
             "filing_accession",

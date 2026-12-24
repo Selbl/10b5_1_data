@@ -97,7 +97,8 @@ def write_manifest(batch_dir: Path, manifest: dict) -> None:
 
 
 def list_batches(root: Path = BATCH_ROOT) -> list[Path]:
-    return sorted(p for p in root.glob("*-W*") if (p / "manifest.json").exists())
+    """Every batch: the weeks, and older filings brought in later (named by their years)."""
+    return sorted(p for p in root.glob("*") if (p / "manifest.json").exists())
 
 
 def model_slug(provider: str, model: str) -> str:

@@ -6,7 +6,7 @@ import duckdb
 import pytest
 
 from tenb51.fetch.form4 import plan_made_date
-from tenb51.release.context import ended_plan_dates, is_buyback
+from tenb51.release.context import ended_plan_dates, is_buyback, notes
 from tenb51.release.corrections import Correction
 from tenb51.release.reconcile import (
     ReconcileStats,
@@ -49,7 +49,7 @@ def test_checkbox_links_skip_the_cooling_off_period_and_grants():
     con = duckdb.connect()
     con.execute("""CREATE TABLE plans AS SELECT * FROM (VALUES ('old', DATE '2023-01-10'), ('new', DATE '2024-01-10')) v(plan_id, action_date),
         (SELECT 1 issuer_cik, 'i' insider_id, 'adopt' AS action, DATE '2024-02-01' filing_date, NULL::DATE plan_end_date, FALSE intended_only)""")
-    con.execute("""CREATE TABLE trades AS SELECT id trade_id, 1 issuer_cik, 'i' insider_id, fn::DATE footnote_plan_adoption_date,
+    con.execute("""CREATE TABLE trades AS SELECT id trade_id, id accession, 1 issuer_cik, 'i' insider_id, fn::DATE footnote_plan_adoption_date,
         d::DATE transaction_date, code transaction_code, TRUE rule_10b5_1_checkbox, NULL superseded_by
         FROM (VALUES ('early', '2024-04-08', 'S', NULL), ('later', '2024-04-09', 'S', NULL), ('early, old rules', '2023-01-20', 'S', NULL),
                      ('grant', '2024-06-01', 'A', NULL), ('tax', '2024-06-01', 'F', '2024-01-10'),
@@ -59,6 +59,21 @@ def test_checkbox_links_skip_the_cooling_off_period_and_grants():
         "SELECT trade_id, string_agg(plan_id, ' ' ORDER BY plan_id) FROM plan_trade_links GROUP BY 1"
     ).fetchall()
     assert dict(got) == {"early": "old", "later": "new old", "early, old rules": "old", "early, dated": "new"}
+
+
+def test_checkbox_links_give_way_to_the_plan_dates_elsewhere_on_the_form():
+    con = duckdb.connect()
+    con.execute("""CREATE TABLE plans AS SELECT 'p' plan_id, 1 issuer_cik, 'i' insider_id, 'adopt' AS action, DATE '2024-01-10' action_date,
+        DATE '2024-02-01' filing_date, NULL::DATE plan_end_date, FALSE intended_only""")
+    con.execute("""CREATE TABLE trades AS SELECT id trade_id, f accession, 1 issuer_cik, 'i' insider_id, fn::DATE footnote_plan_adoption_date,
+        DATE '2024-06-01' transaction_date, 'S' transaction_code, TRUE rule_10b5_1_checkbox, NULL superseded_by
+        FROM (VALUES ('no dates', 'a', NULL), ('other plan', 'b', NULL), ('b2', 'b', '2023-09-01'), ('near', 'c', NULL), ('c2', 'c', '2024-01-20'),
+                     ('both', 'd', NULL), ('d2', 'd', '2023-09-01'), ('d3', 'd', '2024-01-10')) v(id, f, fn)""")
+    _create_links(con)
+    got = con.execute(
+        "SELECT trade_id FROM plan_trade_links WHERE link_method = 'checkbox_window'"
+    ).fetchall()
+    assert {t for (t,) in got} == {"no dates", "near", "both"}
 
 
 @pytest.mark.parametrize(
@@ -275,3 +290,17 @@ def test_a_date_can_be_corrected_to_unknown():
     assert "C1" in _correct_plans([e], fixes)
     _assign_plan_ids([e], ReconcileStats())
     assert e["action_date"] is None and e["adoption_date"] is None
+
+
+def test_a_removed_share_count_is_explained_in_the_notes():
+    e = event(1, "adopt", D, 5000) | {"possible_repeat_of": None, "tagged_shares": 5}
+    c = Correction("C1", "accepted", "plans", "1", "aggregate_shares", "5000", "", "This is a dollar amount")
+    assert _correct_plans([e], [c]) == {"C1"} and e["aggregate_shares"] is None
+    assert notes(e) == "A share count of 5,000 was removed. This is a dollar amount."
+
+
+def test_intended_only_and_direction_can_be_corrected():
+    e = {**event(1, "adopt", D), "possible_repeat_of": None, "intended_only": False, "direction": "sale"}
+    fixes = [fix(1, 1, "intended_only", "false", "true"), fix(2, 1, "direction", "sale", "unknown")]
+    assert _correct_plans([e], fixes) == {"C1", "C2"}
+    assert e["intended_only"] is True and e["direction"] == "unknown"

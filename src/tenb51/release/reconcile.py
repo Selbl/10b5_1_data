@@ -81,6 +81,8 @@ DIFFERS = {
     "arrangement_type": "type_differs",
 }
 CHECKBOX_LINK_SCORE = 0.8
+# Plan dates in the footnotes of other rows of a Form 4 speak for a row without one, unless they are this close.
+SAME_FORM_DAYS = 20
 # Rule 10b5-1 as amended: no trade in the first 90 days of an officer's or director's plan
 AMENDED = "2023-02-27"
 COOLING_OFF_DAYS = 90
@@ -1060,6 +1062,8 @@ EARLY = {
     "adoption_date": set(),
     "aggregate_shares": {"shares_differ", "shares_rescaled"},
     "arrangement_type": {"type_differs"},
+    "direction": set(),
+    "intended_only": set(),
 }
 
 
@@ -1091,10 +1095,19 @@ def _correct_plans(events: list[dict], corrections: list[Correction]) -> set[str
                 used.add(c.correction_id)
             continue
         now = e[c.field]
-        kind = {"aggregate_shares": "number", "arrangement_type": "string"}.get(c.field, "date")
+        kind = {
+            "aggregate_shares": "number",
+            "arrangement_type": "string",
+            "direction": "string",
+            "intended_only": "boolean",
+        }.get(c.field, "date")
         if c.old_value and not same_value("" if now is None else str(now), c.old_value, kind):
             continue
-        if not c.new_value or kind == "string":
+        if c.field == "aggregate_shares":
+            e["shares_removed"] = (now, c.reason) if now and not c.new_value else None
+        if kind == "boolean":
+            e[c.field] = c.new_value.lower() == "true"
+        elif not c.new_value or kind == "string":
             e[c.field] = c.new_value or None
         else:
             e[c.field] = float(c.new_value) if kind == "number" else dt.date.fromisoformat(c.new_value)
@@ -1534,6 +1547,10 @@ def _create_links(con) -> None:
         LEFT JOIN plans t ON t.plan_id = a.plan_id AND t.action = 'terminate'
         WHERE a.action IN ('adopt', 'modify') AND a.action_date IS NOT NULL AND NOT a.intended_only
         GROUP BY ALL""")
+    con.execute("""
+        CREATE OR REPLACE TEMP TABLE form_dates AS
+        SELECT accession, insider_id, list(DISTINCT footnote_plan_adoption_date) AS dates
+        FROM trades WHERE footnote_plan_adoption_date IS NOT NULL GROUP BY ALL""")
     con.execute(f"""
         CREATE TABLE plan_trade_links AS
         WITH fn AS (
@@ -1547,7 +1564,7 @@ def _create_links(con) -> None:
         cb AS (
             SELECT w.plan_id, t.trade_id, 'checkbox_window' AS link_method,
                    {CHECKBOX_LINK_SCORE} / count(*) OVER (PARTITION BY t.trade_id) AS link_confidence
-            FROM trades t JOIN plan_windows w
+            FROM trades t LEFT JOIN form_dates d USING (accession, insider_id) JOIN plan_windows w
               ON t.issuer_cik = w.issuer_cik AND t.insider_id = w.insider_id
              AND t.transaction_date >= w.start_date
              AND (w.end_date IS NULL OR t.transaction_date <= w.end_date)
@@ -1558,6 +1575,9 @@ def _create_links(con) -> None:
               -- the footnote names another plan; a few days apart is one plan with a mistyped date
               AND (t.footnote_plan_adoption_date IS NULL
                    OR abs(t.footnote_plan_adoption_date - w.start_date) <= {NEAR_DAYS})
+              -- no footnote of its own, but others on the same Form 4 name plans and none is near this one
+              AND (t.footnote_plan_adoption_date IS NOT NULL OR d.dates IS NULL
+                   OR len(list_filter(d.dates, lambda x: abs(x - w.start_date) <= {SAME_FORM_DAYS})) > 0)
         )
         SELECT * FROM fn UNION ALL SELECT * FROM cb""")
 
@@ -1588,11 +1608,13 @@ def _set_outcomes(con) -> None:
         ),
         other_plan AS (SELECT trade_id FROM plan_trade_links WHERE link_method = 'footnote_date'),
         maybe AS (
-            SELECT DISTINCT pl.plan_id FROM pl JOIN trades t
+            SELECT DISTINCT pl.plan_id FROM trades t LEFT JOIN form_dates d USING (accession, insider_id) JOIN pl
               ON t.issuer_cik = pl.issuer_cik AND t.insider_id = pl.insider_id
              AND t.transaction_date BETWEEN pl.s AND pl.e
             WHERE t.superseded_by IS NULL AND t.trade_id NOT IN (SELECT trade_id FROM other_plan)
               AND (t.footnote_plan_adoption_date IS NULL OR abs(t.footnote_plan_adoption_date - pl.s) <= {NEAR_DAYS})
+              AND (t.footnote_plan_adoption_date IS NOT NULL OR d.dates IS NULL
+                   OR len(list_filter(d.dates, lambda x: abs(x - pl.s) <= {SAME_FORM_DAYS})) > 0)
               AND ((t.transaction_code = 'S' AND NOT (buys AND NOT sells))
                    OR (t.transaction_code = 'P' AND NOT (sells AND NOT buys)))
         )

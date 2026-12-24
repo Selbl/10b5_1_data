@@ -30,7 +30,7 @@ _PERIOD = re.compile(
 )
 _TWO_PERIODS = re.compile(rf"\s*,?\s*(?:and|or|through|to)\s+(?:in\s+)?(?:early\s+|late\s+)?{_MONTH}\s", re.I)
 _PLAN = re.compile(
-    r"10b-?5-?\s?1|\b(?:trading|selling|sales?|stock|diversification|purchase|disposition)\s+"
+    r"10b[-\s(]*5[-\s()]*1\b|\b(?:trading|selling|sales?|stock|diversification|purchase|disposition)\s+"
     r"(?:plans?|programs?|arrangements?)\b|\bplans?\b",
     re.I,
 )
@@ -349,7 +349,10 @@ def notes(e: dict) -> str | None:
         parts.append(
             f"The filing's tag names {e['tagged_name'].strip(' ,')}; the text names {e['insider_name']}."
         )
-    if e.get("tagged_shares"):
+    if e.get("shares_removed"):
+        n, why = e["shares_removed"]
+        parts.append(f"A share count of {n:,.0f} was removed. {why.rstrip('.')}.")
+    elif e.get("tagged_shares") and e["aggregate_shares"]:
         parts.append(
             f"The filing's tag gives {e['tagged_shares']:,.0f} shares; the text gives {e['aggregate_shares']:,.0f}."
         )

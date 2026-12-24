@@ -66,10 +66,10 @@ References: `filing_accession` to `filings.accession`; `insider_id` to `insiders
 | `action_date` | date |  | Date of adoption, modification or termination as disclosed. Empty when the text gives only another date, such as that of the announcement (see announced_date and notes). |
 | `adoption_date` | date |  | Adoption date of the plan: equal to action_date for adoptions, taken from the matched adoption for terminations, or from the filing of the termination when the adoption is not in the data. |
 | `announced_date` | date |  | Date on which the company announced the plan (on termination rows, the termination), when the filing states it ('On May 13, 2002, the Company announced...'). Not the adoption date, which is usually earlier or not given. Empty when the filing gives no such date; first_disclosed_date is then the first date the plan is known to be public. |
-| `plan_end_date` | date |  | Scheduled expiry of the plan, if disclosed. |
+| `plan_end_date` | date |  | Scheduled expiry of the plan, if disclosed. For a plan that covers only options about to expire, it can be the day the options expire, when the filing gives no other end. |
 | `duration_text` | string |  | Duration as written (for example 'until all shares are sold'). |
-| `direction` | string |  | Whether the plan covers sales, purchases or both. Values: `sale`, `purchase`, `both`, `unknown`. |
-| `aggregate_shares` | number |  | Aggregate number of securities the plan covers, if disclosed as a number. |
+| `direction` | string |  | Whether the plan covers sales, purchases or both; unknown when the filing does not say or the plan covers only gifts. Values: `sale`, `purchase`, `both`, `unknown`. |
+| `aggregate_shares` | number |  | Aggregate number of securities the plan covers, if disclosed as a number. Empty when the filing gives only a total for several people, an amount per week, month or quarter, a dollar amount, or shares already traded or left unsold. |
 | `filing_accession` | string | yes | Accession of the 10-K, 10-Q or 8-K that disclosed the event. When both an 8-K and a 10-K or 10-Q did, and the latter gives the date, it is the latter. |
 | `filing_form` | string |  | Form type of the disclosing filing. |
 | `filing_date` | date | yes | Filing date of the disclosing filing. |

@@ -1,6 +1,6 @@
 from datetime import date
 
-from tenb51.fetch.passages import find_section, html_to_text, isolate
+from tenb51.fetch.passages import KEYWORDS, find_section, html_to_text, isolate
 
 
 def test_10q_section_skips_toc(fixtures):
@@ -116,3 +116,10 @@ def test_before_item408_windows_outside_the_section_are_kept():
     assert "Steve Downing" in ps[1].text and "credit agreement" not in ps[1].text
     # once Item 408 applies, the section is the place to look
     assert [p.section for p in isolate(html, "10-Q", date(2024, 5, 1))] == ["item408"]
+
+
+def test_other_spellings_of_the_rule_are_found():
+    for name in ("10b5-1", "10b-5-1", "10b-5(1)", "10b(5)-1", "10b 5-1", "10b5 1"):
+        assert KEYWORDS.search(f"sold under a Rule {name} plan"), name
+    for other in ("Rule 10b-5 of the Exchange Act", "Rules 10b-5, 14e-3", "Rule 10b-5 1934"):
+        assert not KEYWORDS.search(other), other

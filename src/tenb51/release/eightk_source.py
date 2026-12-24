@@ -44,7 +44,7 @@ _PLANNED = re.compile(
 _PLANNED_SALE = re.compile(
     r"\b(?:intends?|intention|expects?|expected|plans? to|anticipates?|proposes?)\b[^.;]{0,250}?"
     r"\b(?:sell|sales?|purchase|buy|exercise|dispose)\b[^.;]{0,200}?"
-    r"\b(?:via|through|under|pursuant to|using|by means of)\s+an?\s+(?:[^\s.;]+\s+){0,5}?(?:10b5-1|trading plan)",
+    r"\b(?:via|through|under|pursuant to|using|by means of)\s+an?\s+(?:[^\s.;]+\s+){0,5}?(?:10b-?5-1|trading plan)",
     re.I,
 )
 _DONE = re.compile(

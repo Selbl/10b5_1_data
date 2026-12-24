@@ -43,7 +43,7 @@ The filing was read first and the earlier decision opened after.
 | Shares the person would keep, stored as the plan's count | 3 | same |
 | Filings that write the rule as "10b-5-1" or "10b-5(1)", which the search missed | about 95 plan rows in 36 filings | `filings_not_read.csv` |
 | Two 8-Ks (Emerald Oil 2012, Halliburton 2022) whose reading was cut off | about 12 to 15 | same |
-| Checkbox links where the trade's own footnote names a plan adopted more than 20 days away | about 4,370 links | a rule can find them |
+| Checkbox links where a footnote on another row of the same Form 4 names a plan adopted more than 20 days away | about 4,370 links | a rule can find them |
 | Terminations dated on the adoption day of the same plan | about 30, most already flagged | a rule can find most |
 
 Of the 475 share counts, 144 already carry `needs_review`. The sample suggests roughly 200 more wrong counts from text that the
@@ -52,6 +52,10 @@ searched for dollar amounts. In 80 of the other tagged counts there were none.
 
 Also to fix: methodology section 1 says coverage starts in 2020 (the data start in 2001) and that there are no tags before
 2024 (filings from 2023 have them). The site address in `CITATION.cff` gives a 404 until the site is published.
+
+*Added while fixing these for v2026.12.9:* two of the 475 are right after all (rows 0001144204-07-031264:01 and :02, each "up to a
+maximum of 800,000 shares"), so 473 were wrong. A search of all other counts read from text found 205 more
+(`more_wrong_share_counts.csv`), close to the 200 estimated above.
 
 ## To state as known limits
 

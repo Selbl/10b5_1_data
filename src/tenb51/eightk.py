@@ -34,9 +34,9 @@ import click
 import requests
 from pydantic import BaseModel, ConfigDict
 
+from tenb51.fetch.fts import PHRASE
 from tenb51.schema import QueueItem
 
-PHRASE = '"10b5-1"'
 ROOT = Path("pipeline/8k")
 SCOPE_DIR = Path("validation/8k")
 DEFAULT_RPS = 2.0
@@ -220,9 +220,10 @@ _root = click.option("--root", type=click.Path(path_type=Path), default=ROOT, sh
 @click.option("--from", "start", default="2001-01-01", show_default=True)
 @click.option("--to", "end", default=None, help="Default: today.")
 @click.option("--max-minutes", type=float, default=None, help="Start no new quarter after this long.")
+@click.option("--again", is_flag=True, help="Search complete quarters again, for documents found since.")
 @_rps
 @_root
-def fetch_cmd(start, end, max_minutes, rps, root) -> None:
+def fetch_cmd(start, end, max_minutes, again, rps, root) -> None:
     """Fetch the passages, quarter by quarter. Needs TENB51_USER_AGENT. Re-run to resume."""
     from tenb51.batch import read_manifest
 
@@ -233,7 +234,8 @@ def fetch_cmd(start, end, max_minutes, rps, root) -> None:
     for _ in range(2):  # EDGAR's search fails now and then: what failed is tried once more
         failed = []
         for name, a, b in todo:
-            if (root / name / "manifest.json").exists() and read_manifest(root / name)["complete"]:
+            m = root / name / "manifest.json"
+            if not again and m.exists() and read_manifest(root / name)["complete"]:
                 continue
             if max_minutes and time.monotonic() - t0 > max_minutes * 60:
                 click.echo(f"stopped before {name} after {max_minutes:g} minutes; re-run to go on")
@@ -281,6 +283,9 @@ def _fetch_quarter(client, out: Path, a: date, b: date, today: date) -> dict:
             queue += found
             d = d.model_copy(update={"n_passages": len(found)})
         docs.append(d)
+    # the search leaves a document out now and then: what was read before stays
+    found_now = {d.source_url for d in docs}
+    docs += [d for url, d in known.items() if url not in found_now and d.n_passages is not None]
     docs.sort(key=lambda d: (d.filed_date, d.source_url))
     write_gz(out / "documents.jsonl.gz", docs)
     write_gz(out / "queue.jsonl.gz", sorted(queue, key=lambda q: (q.accession, q.passage_sha256)))
