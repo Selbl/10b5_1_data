@@ -1,5 +1,10 @@
 # 10b5-1 plans: an open research dataset
 
+[![Dataset DOI](https://img.shields.io/badge/dataset-10.5281%2Fzenodo.25606293-blue)](https://doi.org/10.5281/zenodo.25606293)
+[![Paper DOI](https://img.shields.io/badge/paper-10.5281%2Fzenodo.25616943-blue)](https://doi.org/10.5281/zenodo.25616943)
+
+**[Browse the data](https://selbl.github.io/10b5_1_data/)** · **[Download the latest release](https://github.com/Selbl/10b5_1_data/releases/latest)** · **[Read the paper](https://doi.org/10.5281/zenodo.25616943)**
+
 An open, versioned dataset of Rule 10b5-1 trading plans adopted and terminated by
 officers and directors of US public companies, built only from public SEC EDGAR data:
 
@@ -60,7 +65,20 @@ The shared data contract for all stages is [`src/tenb51/schema.py`](src/tenb51/s
 - [Making a release](docs/releasing.md): build, Zenodo DOI, GitHub release, browse site.
 - [Improving the data](docs/improving.md): where the known errors come from, and what would find more.
 - [Corrections](docs/corrections.md): found an error? Use the *Data correction* issue form.
-- Browse site: `site/`, deployed to GitHub Pages from the latest release.
+- [Browse site](https://selbl.github.io/10b5_1_data/): `site/`, deployed to GitHub Pages from the latest release.
+
+## How to cite
+
+Cite the release you used and the paper that describes the dataset:
+
+- **Dataset:** Elbl Droguett, S. (2026). *Rule 10b5-1 Plan Disclosures and Insider Trades (EDGAR)* (v2026.12.11) [Data set].
+  Zenodo. <https://doi.org/10.5281/zenodo.25606294>
+- **Paper:** Elbl Droguett, S. (2026). *An Open Dataset of Rule 10b5-1 Trading Plans*. Zenodo.
+  <https://doi.org/10.5281/zenodo.25616943>
+
+Every release has its own DOI. <https://doi.org/10.5281/zenodo.25606293> always leads to the latest one.
+The dataset builds on Elbl Droguett, S. (2025), *Strategic Timing of Disclosure and Insider Trading under 10b5-1 Plans*,
+Stanford University, <https://doi.org/10.25740/bw831jc1565>.
 
 ## Licenses
 

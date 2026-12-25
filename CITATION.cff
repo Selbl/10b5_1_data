@@ -1,9 +1,9 @@
 # Citation metadata for the 10b5-1 plans dataset. GitHub shows a "Cite this repository"
-# box from this file. Add the Zenodo concept DOI once the first version is published.
+# box from this file.
 cff-version: 1.2.0
 message: >-
-  If you use this dataset, please cite the release you used (version DOI on Zenodo)
-  and the dissertation it builds on.
+  If you use this dataset, please cite the release you used (version DOI on Zenodo),
+  the paper that describes it and the dissertation it builds on.
 type: dataset
 title: "Rule 10b5-1 Plan Disclosures and Insider Trades (EDGAR)"
 abstract: >-
@@ -14,7 +14,7 @@ abstract: >-
 authors:
   - family-names: "Elbl Droguett"
     given-names: "Stefan"
-    # orcid: "https://orcid.org/0000-0000-0000-0000"
+    orcid: "https://orcid.org/0000-0003-0408-0645"
 repository-code: "https://github.com/Selbl/10b5_1_data"
 url: "https://selbl.github.io/10b5_1_data/"
 license: CC-BY-4.0
@@ -26,10 +26,23 @@ keywords:
   - Regulation S-K Item 408
   - Form 4
   - Form 8-K
-# identifiers:
-#   - type: doi
-#     value: "10.5281/zenodo.TODO"
-#     description: "Concept DOI (all versions)"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25606293"
+    description: "Concept DOI (all versions)"
+  - type: doi
+    value: "10.5281/zenodo.25606294"
+    description: "Release v2026.12.11"
+references:
+  - type: article
+    title: "An Open Dataset of Rule 10b5-1 Trading Plans"
+    authors:
+      - family-names: "Elbl Droguett"
+        given-names: "Stefan"
+        orcid: "https://orcid.org/0000-0003-0408-0645"
+    year: 2026
+    doi: "10.5281/zenodo.25616943"
+    notes: "Working paper that describes the dataset"
 preferred-citation:
   type: thesis
   title: "Strategic Timing of Disclosure and Insider Trading under 10b5-1 Plans"

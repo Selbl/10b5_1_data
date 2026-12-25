@@ -39,8 +39,9 @@ gh release create v2026.12 dist/releases/v2026.12/* --title "Release v2026.12" -
 Publishing the GitHub release triggers the Pages workflow, which downloads the
 release files and redeploys the browse site with the new data and DOI.
 
-After the first release, add the concept DOI to `CITATION.cff` (`identifiers`)
-and the README badge.
+After a release, update the version and its DOI in the README ("How to cite") and in `CITATION.cff`
+(`identifiers`). The concept DOI, 10.5281/zenodo.25606293, covers all versions and never changes. The
+deposition id of v2026.12.11, for the next `--previous`, is 25606294.
 
 ## Fixes
 
