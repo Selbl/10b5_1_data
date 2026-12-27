@@ -20,7 +20,8 @@ def render_data_dictionary(version: str | None = None) -> str:
         "Every table ships as Parquet (typed, recommended) and gzipped CSV (UTF-8, comma-separated, "
         "ISO dates, empty field for missing). `datapackage.json` holds the same schema in Frictionless form.",
         "",
-        "Join keys: `issuer_cik` (all tables) to your own Compustat, CRSP or other data through a CIK link; "
+        "Join keys: `issuer_cik` (every table but plan_trade_links and insiders, which lists companies in issuer_ciks) to "
+        "your own Compustat, CRSP or other data through a CIK link; it is a number with no leading zeros. "
         "`ticker` is provided for convenience but changes over time. `plans.plan_id` joins to "
         "`plan_trade_links.plan_id`, and `trade_id` joins links to `trades`. `insider_id` joins plans, "
         "trades, other_trades, insiders, insider_companies and footnote_plans.",

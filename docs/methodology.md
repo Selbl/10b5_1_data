@@ -309,6 +309,20 @@ been dropped silently. It is not proof: many plans trade only above a set price,
 reported by a trust or fund under its own SEC number is not seen. Before the checkbox (April 2023)
 a Form 4 did not have to say that a trade was under a plan, so `possible_trades` is common then.
 
+Why the 8,329 plans of v2026.12.11 with an `unknown` outcome have it, by the first reason that applies:
+
+| Reason | Plans | Share | Filed before April 2023 |
+|---|---:|---:|---:|
+| No adoption date and no end date | 4,863 | 58.4% | 4,717 |
+| No adoption date | 917 | 11.0% | 844 |
+| No end date | 1,710 | 20.5% | 1,318 |
+| Both dates, but the insider was not matched to Form 4 | 686 | 8.2% | 146 |
+| Form 4 data do not cover the whole plan | 153 | 1.8% | 152 |
+
+So 90% lack a date, because the filing gives none or the reading missed it, and under 2% are a gap in Form 4 data. Of the 153,
+150 were adopted before 2006, when the SEC's data sets start. Plans that end after the last Form 4 are `still_open`, not here.
+Reasons overlap: 1,968 of the 8,329 insiders were not matched.
+
 ## 6. Validation
 
 Each release reports field-level precision and recall of the extractor against a

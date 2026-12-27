@@ -1,0 +1,291 @@
+{
+ "release": "v2026.12.11",
+ "checks": [
+  {
+   "check": "filings: CSV has as many rows as Parquet",
+   "breaches": 0,
+   "of": 340809
+  },
+  {
+   "check": "plans: CSV has as many rows as Parquet",
+   "breaches": 0,
+   "of": 30387
+  },
+  {
+   "check": "trades: CSV has as many rows as Parquet",
+   "breaches": 0,
+   "of": 1517836
+  },
+  {
+   "check": "other_trades: CSV has as many rows as Parquet",
+   "breaches": 0,
+   "of": 9931257
+  },
+  {
+   "check": "plan_trade_links: CSV has as many rows as Parquet",
+   "breaches": 0,
+   "of": 263405
+  },
+  {
+   "check": "insiders: CSV has as many rows as Parquet",
+   "breaches": 0,
+   "of": 227303
+  },
+  {
+   "check": "insider_companies: CSV has as many rows as Parquet",
+   "breaches": 0,
+   "of": 357326
+  },
+  {
+   "check": "footnote_plans: CSV has as many rows as Parquet",
+   "breaches": 0,
+   "of": 48629
+  },
+  {
+   "check": "issuer_cik has one type in every table",
+   "breaches": 0,
+   "of": 6
+  },
+  {
+   "check": "filings: issuer_cik is filled and has 1 to 10 digits",
+   "breaches": 0,
+   "of": 340809
+  },
+  {
+   "check": "filings: issuer_cik in the CSV is plain digits, no leading zeros",
+   "breaches": 0,
+   "of": 340809
+  },
+  {
+   "check": "plans: issuer_cik is filled and has 1 to 10 digits",
+   "breaches": 0,
+   "of": 30387
+  },
+  {
+   "check": "plans: issuer_cik in the CSV is plain digits, no leading zeros",
+   "breaches": 0,
+   "of": 30387
+  },
+  {
+   "check": "plans: every issuer_cik is in insider_companies",
+   "breaches": 0,
+   "of": 30387
+  },
+  {
+   "check": "trades: issuer_cik is filled and has 1 to 10 digits",
+   "breaches": 0,
+   "of": 1517836
+  },
+  {
+   "check": "trades: issuer_cik in the CSV is plain digits, no leading zeros",
+   "breaches": 0,
+   "of": 1517836
+  },
+  {
+   "check": "trades: every issuer_cik is in insider_companies",
+   "breaches": 0,
+   "of": 1517836
+  },
+  {
+   "check": "other_trades: issuer_cik is filled and has 1 to 10 digits",
+   "breaches": 0,
+   "of": 9931257
+  },
+  {
+   "check": "other_trades: issuer_cik in the CSV is plain digits, no leading zeros",
+   "breaches": 0,
+   "of": 9931257
+  },
+  {
+   "check": "other_trades: every issuer_cik is in insider_companies",
+   "breaches": 0,
+   "of": 9931257
+  },
+  {
+   "check": "insider_companies: issuer_cik is filled and has 1 to 10 digits",
+   "breaches": 0,
+   "of": 357326
+  },
+  {
+   "check": "insider_companies: issuer_cik in the CSV is plain digits, no leading zeros",
+   "breaches": 0,
+   "of": 357326
+  },
+  {
+   "check": "footnote_plans: issuer_cik is filled and has 1 to 10 digits",
+   "breaches": 0,
+   "of": 48629
+  },
+  {
+   "check": "footnote_plans: issuer_cik in the CSV is plain digits, no leading zeros",
+   "breaches": 0,
+   "of": 48629
+  },
+  {
+   "check": "footnote_plans: every issuer_cik is in insider_companies",
+   "breaches": 0,
+   "of": 48629
+  },
+  {
+   "check": "insiders: issuer_ciks lists exactly the companies in insider_companies",
+   "breaches": 0,
+   "of": 227303
+  },
+  {
+   "check": "superseded_by names a 4/A in the data, same company, filed no earlier",
+   "breaches": 0,
+   "of": 157919
+  },
+  {
+   "check": "no link uses a superseded trade",
+   "breaches": 0,
+   "of": 263405
+  },
+  {
+   "check": "is_joint_filer_copy is never empty",
+   "breaches": 0,
+   "of": 11449093
+  },
+  {
+   "check": "a joint-filer copy repeats a first owner's row in the same Form 4",
+   "breaches": 0,
+   "of": 1496732
+  }
+ ],
+ "info": {
+  "rows": {
+   "filings": 340809,
+   "plans": 30387,
+   "trades": 1517836,
+   "other_trades": 9931257,
+   "plan_trade_links": 263405,
+   "insiders": 227303,
+   "insider_companies": 357326,
+   "footnote_plans": 48629
+  },
+  "tables without issuer_cik": [
+   "plan_trade_links",
+   "insiders"
+  ],
+  "issuer_cik type": {
+   "filings": "BIGINT",
+   "plans": "BIGINT",
+   "trades": "BIGINT",
+   "other_trades": "BIGINT",
+   "insider_companies": "BIGINT",
+   "footnote_plans": "BIGINT"
+  },
+  "trades: rows to leave out": [
+   {
+    "superseded": 12106,
+    "joint_copies": 130196,
+    "flagged_as_both": 1534,
+    "kept": 1377068
+   }
+  ],
+  "other_trades: rows to leave out": [
+   {
+    "superseded": 145813,
+    "joint_copies": 1366536,
+    "flagged_as_both": 23145,
+    "kept": 8442053
+   }
+  ],
+  "links to joint-filer copies": 2714,
+  "trades linked to more than one plan": 9925,
+  "counts of plans": [
+   {
+    "upper_bound": 28609,
+    "undated_adoptions": 5972,
+    "lower_bound": 25061,
+    "dated_adoptions": 21600,
+    "not_marked_as_repeat": 26223,
+    "undated_marked": 2307,
+    "rows_marked": 2457,
+    "dated_not_marked_not_intended": 21507
+   }
+  ],
+  "plans by outcome": [
+   {
+    "plan_outcome": "traded",
+    "plans": 12481
+   },
+   {
+    "plan_outcome": "unknown",
+    "plans": 8329
+   },
+   {
+    "plan_outcome": "still_open",
+    "plans": 2545
+   },
+   {
+    "plan_outcome": "terminated",
+    "plans": 2188
+   },
+   {
+    "plan_outcome": "no_trades_seen",
+    "plans": 1708
+   },
+   {
+    "plan_outcome": "possible_trades",
+    "plans": 1201
+   },
+   {
+    "plan_outcome": "intended",
+    "plans": 157
+   }
+  ],
+  "unknown plans by reason": [
+   {
+    "reason": "1 no adoption date and no end date",
+    "plans": 4863,
+    "pct": 58.4,
+    "filed_before_april_2023": 4717
+   },
+   {
+    "reason": "2 no adoption date",
+    "plans": 917,
+    "pct": 11.0,
+    "filed_before_april_2023": 844
+   },
+   {
+    "reason": "3 no end date",
+    "plans": 1710,
+    "pct": 20.5,
+    "filed_before_april_2023": 1318
+   },
+   {
+    "reason": "4 insider not matched to Form 4",
+    "plans": 686,
+    "pct": 8.2,
+    "filed_before_april_2023": 146
+   },
+   {
+    "reason": "5 Form 4 data do not cover the plan",
+    "plans": 153,
+    "pct": 1.8,
+    "filed_before_april_2023": 152
+   }
+  ],
+  "unknown plans, reasons that overlap": [
+   {
+    "plans": 8329,
+    "no_adoption_date": 5780,
+    "no_end_date": 6573,
+    "insider_not_matched": 1968,
+    "termination_only": 2
+   }
+  ],
+  "unknown plans not covered by Form 4": [
+   {
+    "n": 153,
+    "first_start": "2001-04-09",
+    "last_start": "2024-09-25",
+    "first_end": "2001-07-15",
+    "last_end": "2021-06-10",
+    "adopted_before_2006": 150,
+    "ends_before_start": 4
+   }
+  ]
+ }
+}

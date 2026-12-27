@@ -320,8 +320,8 @@ PLANS = Table(
             "possible_repeat_of",
             "string",
             "plan_event_id of an earlier event that may be the same one, when the filings do not say enough "
-            "to be sure (usually no exact date). Keep only rows where this is empty for a conservative count "
-            "of plans.",
+            "to be sure (usually no exact date). Rows where this is not empty can be left out, but many "
+            "undated repeats are not marked: to count plans, also keep only adoptions with an action_date.",
         ),
         Column(
             "xbrl_llm_agree",
